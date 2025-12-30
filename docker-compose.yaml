@@ -1,7 +1,7 @@
 ﻿services:
   posgres:
     container_name: studim_postgres
-    image: postgres:latest
+    image: postgres:18
     environment:
       POSTGRES_DB: Studim
       POSTGRES_USER: studim_user
@@ -9,7 +9,16 @@
     ports:
       - "5432:5432" 
     volumes:
-      - db_data:/var/lib/postgresql/data
+       - db_data:/var/lib/postgresql
+    restart: unless-stopped
+  
+  frontend:
+    container_name: studim_frontend
+    build:
+      context: ./src/Studim.Ui/client-side
+      dockerfile: Dockerfile
+    ports:
+      - "3000:80"
     restart: unless-stopped
   
   azurite:

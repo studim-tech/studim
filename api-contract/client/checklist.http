@@ -1,0 +1,109 @@
+GET student/{studentId}/document
+
+//200 
+{
+    "documents": [
+        {
+            "requiredFor": "APPLICATION", // StudentState: APPLICATION, ADMISSION, LEGALIZATION, ARCHIVED
+            
+            "typeId": "1",
+            "typeName": "Passport",
+            "typeDescription": "",
+            
+            "id": "1",
+            "state": "Uploaded",
+            
+            "deadlineAt": "2025-05-29",
+            "expireAt": null,
+            "blobs": [
+                {
+                    "path": "https://xxx.com",
+                    "fileName": "name",
+                    "contentType": "application/pdf",
+                    "uploadedAt": "2025-05-28T17:36:00Z"
+                }
+            ]
+        },
+        {   
+            "requiredFor": "ADMISSION", // StudentState
+            
+            "typeId": "2",
+            "typeName": "CV",
+            "typeDescription": "",
+            
+            "id": "2",
+            "state": "Rejected",
+            
+            "deadlineAt": "2025-05-29",
+            "expireAt": null,
+            "blobs": [
+                {
+                    "path": "https://xxx.com",
+                    "fileName": "name",
+                    "contentType": "application/pdf",
+                    "uploadedAt": "2025-05-28T17:36:00Z"
+                }
+            ]
+        }
+    ]
+}
+
+//404
+{
+    "error": "Not found"
+}
+
+
+//Adding document
+
+#######################################################################################################################
+
+
+//Get metadata for the modal windows
+GET /document-type/{typeId}
+
+//200
+{
+    "id": "",
+    "name": "Životopis",
+    "description": "",
+    "requirements": "Автобіографія студента словацькою мовою. Ми надамо вам шаблон для заповнення.",
+}
+
+//404
+{
+    "error": "Not found"
+}
+
+
+#######################################################################################################################
+
+PUT /document-type/{typeId}/document
+// in parameters we need to attach file
+
+//200
+{
+    "id": "1", 
+    "state": "Uploaded", //Uploaded, Pending, Approved, Rejected
+    "deadlineAt": "2025-05-29",
+    "expireAt": null,
+    "blobs": [
+        {
+            "path": "https://xxx.com",
+            "fileName": "name",
+            "contentType": "application/pdf",
+            "uploadedAt": "2025-05-28T17:36:00Z"
+        }
+    ]
+}
+//404
+{
+    "error": "Not found"
+}
+
+//413
+{
+    "error": "File is too large"
+}
+
+#######################################################################################################################
