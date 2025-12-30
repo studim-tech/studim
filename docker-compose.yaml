@@ -1,5 +1,5 @@
 ﻿services:
-  posgres:
+  postgres:
     container_name: studim_postgres
     image: postgres:18
     environment:
