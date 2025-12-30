@@ -1,0 +1,19 @@
+# Binaries
+deploy-manager
+*.exe
+*.dll
+*.so
+*.dylib
+.env
+
+# Go
+*.test
+*.out
+go.sum
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

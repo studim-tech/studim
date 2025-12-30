@@ -39,6 +39,20 @@
       --debug /data/debug.log
       --loose
     restart: unless-stopped
+
+  deploy-manager:
+    container_name: studim_deploy_manager
+    build:
+      context: ./deploy-manager
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - DOCKER_USERNAME=${DOCKER_USERNAME}
+      - DOCKER_PASSWORD=${DOCKER_PASSWORD}
+    restart: unless-stopped
     
 volumes:
   db_data:
