@@ -9,7 +9,6 @@ deploy-manager
 # Go
 *.test
 *.out
-go.sum
 
 # IDE
 .vscode/
