@@ -1,7 +1,6 @@
 FROM golang:1.24-alpine AS builder
 WORKDIR /app
 COPY go.mod ./
-COPY go.su[m] ./
 RUN go mod download
 COPY *.go ./
 COPY web ./web
