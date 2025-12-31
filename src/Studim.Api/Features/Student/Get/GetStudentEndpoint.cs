@@ -1,3 +1,5 @@
+using Studim.Api.Common;
+
 namespace Studim.Api.Features.Student.Get;
 
 public static class GetStudentEndpoint
@@ -8,23 +10,24 @@ public static class GetStudentEndpoint
             IGetStudentHandler handler,
             CancellationToken ct) =>
         {
-            var response = await handler.GetAll(ct);
-            return Results.Ok(response);
+            var response = await handler.GetAllAsync(ct);
+            return response.ToApiResult();
         })
         .WithName("GetAllStudents")
-        .WithTags("Students");
+        .WithTags("Students")
+        .Produces<GetAllStudentsResponse>();
 
         app.MapGet("/{id:long}", async (
             long id,
             IGetStudentHandler handler,
             CancellationToken ct) =>
         {
-            var response = await handler.GetById(id, ct);
-            return response is null
-                ? Results.NotFound()
-                : Results.Ok(response);
+            var response = await handler.GetByIdAsync(id, ct);
+            return response.ToApiResult();
         })
         .WithName("GetStudentById")
-        .WithTags("Students");
+        .WithTags("Students")
+        .Produces<GetStudentResponse>()
+        .Produces<ProblemResponse>(StatusCodes.Status404NotFound);
     }
 }

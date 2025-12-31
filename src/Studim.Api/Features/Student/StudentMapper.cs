@@ -8,20 +8,8 @@ public static class StudentMapper
 {
     #region ToDomain
 
-    public static Domain.Student ToDomain(this CreateStudentRequest request) =>
-        new()
-        {
-            FirstName = request.FirstName,
-            LastName = request.LastName
-        };
-
-    public static Domain.Student ToDomain(this UpdateStudentRequest request, long id) =>
-        new()
-        {
-            Id = id,
-            FirstName = request.FirstName,
-            LastName = request.LastName
-        };
+    public static Domain.Student ToDomain(this CreateStudentRequest request, long invitationId) =>
+        Domain.Student.CreateFromInvitation(request.Email, request.FirstName, request.LastName, invitationId);
     
     #endregion
     
@@ -30,18 +18,21 @@ public static class StudentMapper
     public static CreateStudentResponse ToResponse(this Domain.Student student) =>
         new(
             student.Id,
+            student.Email,
             student.FirstName,
             student.LastName);
 
     public static GetStudentResponse ToGetResponse(this Domain.Student student) =>
         new(
             student.Id,
+            student.Email,
             student.FirstName,
             student.LastName);
 
     public static UpdateStudentResponse ToUpdateResponse(this Domain.Student student) =>
         new(
             student.Id,
+            student.Email,
             student.FirstName,
             student.LastName);
     

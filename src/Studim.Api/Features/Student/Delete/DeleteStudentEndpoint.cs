@@ -1,3 +1,5 @@
+using Studim.Api.Common;
+
 namespace Studim.Api.Features.Student.Delete;
 
 public static class DeleteStudentEndpoint
@@ -8,11 +10,11 @@ public static class DeleteStudentEndpoint
             long id, IDeleteStudentHandler handler, CancellationToken ct) =>
         {
             var result = await handler.Handle(id, ct);
-            return result
-                ? Results.NoContent()
-                : Results.NotFound();
+            return result.ToApiResult();
         })
         .WithName("DeleteStudent")
-        .WithTags("Students");
+        .WithTags("Students")
+        .Produces(StatusCodes.Status204NoContent)
+        .Produces<ProblemResponse>(StatusCodes.Status404NotFound);
     }
 }
