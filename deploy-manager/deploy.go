@@ -79,7 +79,7 @@ func updateEnvFile(service *Service, tag string) error {
 func runDockerComposeUp(serviceName string) error {
 	fmt.Printf("🐳 Running docker compose up for %s...\n", serviceName)
 
-	cmd := exec.Command("docker", "compose", "-f", DockerComposeFile, "up", "-d", serviceName)
+	cmd := exec.Command("docker", "compose", "-f", DockerComposeFile, "-p", "study-crm", "up", "-d", serviceName)
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 

@@ -2,9 +2,9 @@ package main
 
 const (
 	// DockerComposeFile is the path to the production docker-compose file
-	DockerComposeFile = "../docker-compose.prod.yaml"
+	DockerComposeFile = "/app/docker-compose.prod.yaml"
 	// EnvFile is the path to the .env file for docker-compose
-	EnvFile = "../.env"
+	EnvFile = "/app/.env"
 )
 
 // Service represents a deployable service

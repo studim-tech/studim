@@ -7,7 +7,7 @@ COPY web ./web
 RUN go build -o deploy-manager
 
 FROM alpine:latest
-RUN apk --no-cache add ca-certificates
+RUN apk --no-cache add ca-certificates docker-cli docker-cli-compose
 WORKDIR /app
 COPY --from=builder /app/deploy-manager .
 COPY web ./web
