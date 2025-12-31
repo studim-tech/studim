@@ -1,0 +1,51 @@
+﻿services:
+  postgres:
+    container_name: studim_postgres_dev
+    image: postgres:18
+    environment:
+      POSTGRES_DB: studim_db
+      POSTGRES_USER: studim_user
+      POSTGRES_PASSWORD: studim_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data_dev:/var/lib/postgresql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U studim_user"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  client_frontend:
+    container_name: studim_client_frontend_dev
+    build:
+      context: ./src/Studim.Client.Ui/
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: http://localhost:5049
+        VITE_ENV: docker
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  backend:
+    container_name: studim_backend_dev
+    build:
+      context: .
+      dockerfile: src/Studim.Api/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Docker"
+    ports:
+      - "5049:8080" # http
+      - "5050:8081" # https
+    volumes:
+      - ./src/Studim.Api:/app/src
+    depends_on:
+      - postgres
+    restart: unless-stopped
+    
+volumes:
+  db_data_dev:

@@ -1,0 +1,56 @@
+﻿services:
+  postgres:
+    container_name: studim_postgres
+    image: postgres:18
+    environment:
+      POSTGRES_DB: studim_db
+      POSTGRES_USER: studim_user
+      POSTGRES_PASSWORD: studim_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U studim_user" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  
+#  client_frontend:
+#    container_name: studim_client_frontend
+#    build:
+#      context: ./src/Studim.Client.Ui/
+#      dockerfile: Dockerfile
+#      args:
+#        VITE_API_URL: ${VITE_API_URL:-/api}
+#        VITE_ENV: production
+#    image: ${DOCKER_REGISTRY:-}studim-client-frontend:${TAG:-latest}
+#    ports:
+#      - "3000:80"
+#    restart: unless-stopped
+#
+#  backend:
+#    container_name: studim_backend
+#    image: ${DOCKER_REGISTRY:-}studim-backend:${TAG:-latest}
+#    environment:
+#      ASPNETCORE_ENVIRONMENT: "Production" # todo: change appsettings in prod backend
+#    ports:
+#      - "5000:8080"
+#    depends_on:
+#      - postgres
+#    restart: unless-stopped
+#
+#  deploy-manager:
+#    container_name: studim_deploy_manager
+#    image: ${DOCKER_REGISTRY:-}studim-deploy-manager:${TAG:-latest}
+#    ports:
+#      - "3001:3001"
+#    volumes:
+#      - /var/run/docker.sock:/var/run/docker.sock
+#    environment:
+#      - DOCKER_USERNAME=${DOCKER_USERNAME}
+#      - DOCKER_PASSWORD=${DOCKER_PASSWORD}
+#    restart: unless-stopped
+volumes:
+  db_data:
