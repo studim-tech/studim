@@ -24,7 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../../shared/select";
-import { StatusBadge } from "../../StatusBadge";
+import { StatusBadge } from "../../../shared/status-badge";
 import { AssignPhoneModal } from "./assign-phone-modal";
 import { AddDocumentModal } from "./add-document-modal";
 import { AddAddressModal } from "./add-address-modal";

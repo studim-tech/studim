@@ -1,7 +1,7 @@
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Users, AlertCircle } from "lucide-react";
-import { TopBar } from './TopBar';
-import {useHealthCheck} from "../hooks/useHealthCheck";
+import { TopBar } from './top-bar';
+import {useHealthCheck} from "../../hooks/useHealthCheck";
 
 const menuItems = [
   { id: "/", path: "/", label: "Студенти", icon: Users },

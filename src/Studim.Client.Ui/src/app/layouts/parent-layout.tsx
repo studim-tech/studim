@@ -9,16 +9,16 @@ import {
   Menu,
   X
 } from 'lucide-react';
-import { Button } from '../shared/button';
-import { Avatar, AvatarFallback } from '../shared/avatar';
+import { Button } from '../../shared/button';
+import { Avatar, AvatarFallback } from '../../shared/avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '../shared/dropdown-menu';
-import { currentStudent, currentParent } from '../shared/api/parentMockData';
+} from '../../shared/dropdown-menu';
+import { currentStudent, currentParent } from '../../shared/api/parentMockData';
 
 interface ParentLayoutProps {
   children: React.ReactNode;

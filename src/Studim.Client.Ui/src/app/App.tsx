@@ -1,14 +1,14 @@
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { AdminLayout } from '../features/AdminLayout';
+import { AdminLayout } from './layouts/admin-layout';
 import { StudentList } from '../features/admin-panel/student-list/student-list.page';
 import { StudentDetail } from '../features/admin-panel/student-detail/student-detail.page';
 import { ExpiringDocuments } from '../features/admin-panel/document-list/document-list.page';
 import { DocumentDetailPage } from '../features/admin-panel/document-detail/document-detail.page';
-import { ParentLayout } from '../features/ParentLayout';
+import { ParentLayout } from './layouts/parent-layout';
 import { ParentLoginPage } from '../features/parent-panel/parent-login/parent-login.page';
 import { ParentChecklistPage } from '../features/parent-panel/parent-checklist/parent-checklist.page';
 import { ParentProfilePage } from '../features/parent-panel/parent-profile/parent-profile.page';
-import { DevModeToggle } from '../features/DevModeToggle';
+import { DevModeToggle } from '../shared/dev-mode-toggle';
 
 export default function App() {
   return (

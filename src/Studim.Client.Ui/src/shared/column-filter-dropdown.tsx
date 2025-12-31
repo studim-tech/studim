@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Filter, X, Check } from 'lucide-react';
-import { Button } from '../shared/button';
+import { Button } from './button';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from '../shared/popover';
+} from './popover';
 
 interface ColumnFilterDropdownProps {
   title: string;

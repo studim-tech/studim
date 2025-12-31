@@ -26,7 +26,7 @@ import {
   CardHeader,
   CardTitle,
 } from "../../../shared/card";
-import { StatusBadge } from "../../StatusBadge";
+import { StatusBadge } from "../../../shared/status-badge";
 import {
   Select,
   SelectContent,

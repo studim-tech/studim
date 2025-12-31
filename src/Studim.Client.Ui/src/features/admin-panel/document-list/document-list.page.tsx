@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Eye, Plus } from "lucide-react";
 import { Button } from "../../../shared/button";
 import { Card, CardContent } from "../../../shared/card";
-import { StatusBadge } from "../../StatusBadge";
+import { StatusBadge } from "../../../shared/status-badge";
 import {
   students,
   documents,
@@ -19,8 +19,8 @@ import {
   SelectValue,
 } from "../../../shared/select";
 import { AddDocumentModal } from "../student-detail/add-document-modal";
-import { ColumnFilterDropdown } from "../../ColumnFilterDropdown";
-import { Pagination } from "../../Pagination";
+import { ColumnFilterDropdown } from "../../../shared/column-filter-dropdown";
+import { Pagination } from "../../../shared/pagination";
 
 export function ExpiringDocuments() {
   const navigate = useNavigate();

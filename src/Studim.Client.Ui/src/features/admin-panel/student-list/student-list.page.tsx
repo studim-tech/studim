@@ -3,12 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { Plus, Eye, Phone, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { Button } from '../../../shared/button';
 import { Card, CardContent } from '../../../shared/card';
-import { StatusBadge } from '../../StatusBadge';
+import { StatusBadge } from '../../../shared/status-badge';
 import { students, slovakPhones, type Stage } from '../../../shared/api/mockData';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../shared/select';
 import { AddStudentModal } from './add-student-modal';
-import { ColumnFilterDropdown } from '../../ColumnFilterDropdown';
-import { Pagination } from '../../Pagination';
+import { ColumnFilterDropdown } from '../../../shared/column-filter-dropdown';
+import { Pagination } from '../../../shared/pagination';
 
 export function StudentList() {
   const navigate = useNavigate();

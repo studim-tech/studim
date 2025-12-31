@@ -1,5 +1,5 @@
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Button } from '../shared/button';
+import { Button } from './button';
 import { Users, User } from 'lucide-react';
 
 export function DevModeToggle() {

@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { Button } from '../shared/button';
+import { Button } from './button';
 
 interface PaginationProps {
   currentPage: number;
