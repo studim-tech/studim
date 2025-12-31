@@ -1,14 +1,14 @@
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { AdminLayout } from './components/AdminLayout';
-import { StudentList } from './components/pages/StudentList';
-import { StudentDetail } from './components/pages/StudentDetail';
-import { ExpiringDocuments } from './components/pages/ExpiringDocuments';
-import { DocumentDetailPage } from './components/pages/DocumentDetailPage';
-import { ParentLayout } from './components/ParentLayout';
-import { ParentLoginPage } from './components/pages/ParentLoginPage';
-import { ParentChecklistPage } from './components/pages/ParentChecklistPage';
-import { ParentProfilePage } from './components/pages/ParentProfilePage';
-import { DevModeToggle } from './components/DevModeToggle';
+import { AdminLayout } from './features/AdminLayout';
+import { StudentList } from './features/pages/StudentList';
+import { StudentDetail } from './features/pages/StudentDetail';
+import { ExpiringDocuments } from './features/pages/ExpiringDocuments';
+import { DocumentDetailPage } from './features/pages/DocumentDetailPage';
+import { ParentLayout } from './features/ParentLayout';
+import { ParentLoginPage } from './features/pages/ParentLoginPage';
+import { ParentChecklistPage } from './features/pages/ParentChecklistPage';
+import { ParentProfilePage } from './features/pages/ParentProfilePage';
+import { DevModeToggle } from './features/DevModeToggle';
 
 export default function App() {
   return (

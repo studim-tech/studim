@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Upload, X, AlertCircle, CheckCircle2 } from 'lucide-react';
-import { Button } from './ui/button';
+import { Button } from '../../../shared/button';
 import {
   Dialog,
   DialogContent,
@@ -8,11 +8,11 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from './ui/dialog';
-import { Input } from './ui/input';
-import { Checkbox } from './ui/checkbox';
-import { Label } from './ui/label';
-import type { ParentDocument } from '../lib/parentMockData';
+} from '../../../shared/dialog';
+import { Input } from '../../../shared/input';
+import { Checkbox } from '../../../shared/checkbox';
+import { Label } from '../../../shared/label';
+import type { ParentDocument } from '../../../shared/api/parentMockData';
 
 interface DocumentUploadModalProps {
   open: boolean;

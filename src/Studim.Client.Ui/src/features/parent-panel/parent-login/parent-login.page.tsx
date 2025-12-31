@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Mail, ArrowRight } from 'lucide-react';
-import { Button } from '../ui/button';
-import { Input } from '../ui/input';
-import { Label } from '../ui/label';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../ui/card';
+import { Button } from '../../../shared/button';
+import { Input } from '../../../shared/input';
+import { Label } from '../../../shared/label';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../../../shared/card';
 
 export function ParentLoginPage() {
   const [email, setEmail] = useState('');

@@ -1,5 +1,5 @@
 import { Search, Bell, User, Wifi, WifiOff, Loader2 } from 'lucide-react';
-import { Avatar, AvatarFallback } from './ui/avatar';
+import { Avatar, AvatarFallback } from '../shared/avatar';
 
 export function TopBar() {
 

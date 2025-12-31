@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback } from 'react';
-import { checkHealth, HealthCheckResponse } from '../lib/api';
+import { useState, useEffect, useCallback } from "react";
+import { checkHealth, HealthCheckResponse } from "../shared/api/api";
 
 interface UseHealthCheckResult {
   isHealthy: boolean | null;
@@ -18,13 +18,13 @@ export function useHealthCheck(): UseHealthCheckResult {
   const fetchHealth = useCallback(async () => {
     setIsLoading(true);
     setError(null);
-    
+
     try {
       const response = await checkHealth();
       setData(response);
-      setIsHealthy(response.status === 'Healthy');
+      setIsHealthy(response.status === "Healthy");
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Health check failed');
+      setError(err instanceof Error ? err.message : "Health check failed");
       setIsHealthy(false);
       setData(null);
     } finally {

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { X, Mail } from 'lucide-react';
-import { Button } from './ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from './ui/dialog';
-import { Input } from './ui/input';
+import { Button } from '../../../shared/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '../../../shared/dialog';
+import { Input } from '../../../shared/input';
 
 interface AddStudentModalProps {
   open: boolean;

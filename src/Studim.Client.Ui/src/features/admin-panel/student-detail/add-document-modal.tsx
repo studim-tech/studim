@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { X, Upload } from 'lucide-react';
-import { Button } from './ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from './ui/dialog';
-import { Input } from './ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
-import { Textarea } from './ui/textarea';
-import { Label } from './ui/label';
-import type { DocumentType, DocumentStatus } from '../lib/mockData';
+import { Button } from '../../../shared/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '../../../shared/dialog';
+import { Input } from '../../../shared/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../shared/select';
+import { Textarea } from '../../../shared/textarea';
+import { Label } from '../../../shared/label';
+import type { DocumentType, DocumentStatus } from '../../../shared/api/mockData';
 
 interface AddDocumentModalProps {
   open: boolean;
