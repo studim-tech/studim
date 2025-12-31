@@ -10,6 +10,7 @@ builder.Services.AddDatabase(builder.Configuration);
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 
 builder.Services.AddStudentServices();
+builder.Services.AddInvitationServices();
 
 var app = builder.Build();
 await app.ApplyMigrationsAsync();
@@ -18,14 +19,11 @@ app.UseSwaggerInDevelopment();
 app.UseCorsPolicy();
 app.UseHttpsRedirection();
 
-app.MapGet("/health", () => Results.Ok(new 
-{ 
-    Status = "Healthy", 
-    Timestamp = DateTime.UtcNow,
-    Service = "Studim API"
-}))
-.WithName("HealthCheck")
-.WithTags("Health");
-
+app.MapHealthCheckEndpoint();
 app.MapStudentEndpoints();
+app.MapInvitationEndpoints();
+
 app.Run();
+
+// Make Program class accessible for WebApplicationFactory in tests
+public partial class Program { };

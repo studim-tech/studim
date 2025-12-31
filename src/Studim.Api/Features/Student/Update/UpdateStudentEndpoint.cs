@@ -1,3 +1,5 @@
+using Studim.Api.Common;
+
 namespace Studim.Api.Features.Student.Update;
 
 public static class UpdateStudentEndpoint
@@ -10,12 +12,12 @@ public static class UpdateStudentEndpoint
             IUpdateStudentHandler handler,
             CancellationToken ct) =>
         {
-            var response = await handler.Handle(id, request, ct);
-            return response is null
-                ? Results.NotFound()
-                : Results.Ok(response);
+            var result = await handler.HandleAsync(id, request, ct);
+            return result.ToApiResult();
         })
         .WithName("UpdateStudent")
-        .WithTags("Students");
+        .WithTags("Students")
+        .Produces<UpdateStudentResponse>()
+        .Produces<ProblemResponse>(StatusCodes.Status404NotFound);
     }
 }

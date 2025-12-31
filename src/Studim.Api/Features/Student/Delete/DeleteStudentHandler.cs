@@ -1,3 +1,4 @@
+using Studim.Api.Common;
 using Studim.Api.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
@@ -5,22 +6,28 @@ namespace Studim.Api.Features.Student.Delete;
 
 public interface IDeleteStudentHandler
 {
-    Task<bool> Handle(long id, CancellationToken cancellationToken);
+    /// <summary>
+    /// Deletes an existing student.
+    /// </summary>
+    /// <param name="id"></param>
+    /// <param name="ct"></param>
+    /// <returns></returns>
+    Task<Result> Handle(long id, CancellationToken ct);
 }
 
 public class DeleteStudentHandler(AppDbContext dbContext) : IDeleteStudentHandler
 {
-    public async Task<bool> Handle(long id, CancellationToken cancellationToken)
+    public async Task<Result> Handle(long id, CancellationToken ct)
     {
         var student = await dbContext.Students
-            .FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
+            .FirstOrDefaultAsync(s => s.Id == id, ct);
 
         if (student is null)
-            return false;
+            return StudentErrors.NotFound(id);
 
-        dbContext.Students.Remove(student);
-        await dbContext.SaveChangesAsync(cancellationToken);
-
-        return true;
+        student.Delete();
+        await dbContext.SaveChangesAsync(ct);
+        
+        return Result.Success();
     }
 }

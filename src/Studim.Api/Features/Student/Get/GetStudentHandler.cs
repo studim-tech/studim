@@ -1,48 +1,40 @@
+using Studim.Api.Common;
 using Studim.Api.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
 namespace Studim.Api.Features.Student.Get;
 
 public record GetStudentResponse(
-    long Id, string FirstName, string LastName);
+    long Id, string Email, string FirstName, string LastName);
 
 public record GetAllStudentsResponse(
     IEnumerable<GetStudentResponse> Students);
 
 public interface IGetStudentHandler
 {
-    /// <summary>
-    /// Get student by Id
-    /// </summary>
-    /// <param name="id"></param>
-    /// <param name="cancellationToken"></param>
-    /// <returns></returns>
-    Task<GetStudentResponse?> GetById(long id, CancellationToken cancellationToken);
-    
-    /// <summary>
-    /// Get all students
-    /// </summary>
-    /// <param name="cancellationToken"></param>
-    /// <returns></returns>
-    Task<GetAllStudentsResponse> GetAll(CancellationToken cancellationToken);
+    Task<Result<GetStudentResponse>> GetByIdAsync(long id, CancellationToken ct = default);
+    Task<Result<GetAllStudentsResponse>> GetAllAsync(CancellationToken ct = default);
 }
 
 public class GetStudentHandler(AppDbContext dbContext) : IGetStudentHandler
 {
-    public async Task<GetStudentResponse?> GetById(long id, CancellationToken cancellationToken)
+    public async Task<Result<GetStudentResponse>> GetByIdAsync(long id, CancellationToken ct = default)
     {
         var student = await dbContext.Students
             .AsNoTracking()
-            .FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
+            .FirstOrDefaultAsync(s => s.Id == id, ct);
 
-        return student?.ToGetResponse();
+        if (student is null)
+            return StudentErrors.NotFound(id);
+
+        return student.ToGetResponse();
     }
 
-    public async Task<GetAllStudentsResponse> GetAll(CancellationToken cancellationToken)
+    public async Task<Result<GetAllStudentsResponse>> GetAllAsync(CancellationToken ct = default)
     {
         var students = await dbContext.Students
             .AsNoTracking()
-            .ToListAsync(cancellationToken);
+            .ToListAsync(ct);
 
         return students.ToGetResponse();
     }

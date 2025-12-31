@@ -1,4 +1,5 @@
 using FluentValidation;
+using Studim.Api.Common;
 using Studim.Api.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,40 +9,41 @@ public record UpdateStudentRequest(
     string FirstName, string LastName);
 
 public record UpdateStudentResponse(
-    long Id, string FirstName, string LastName);
+    long Id, string Email, string FirstName, string LastName);
 
 public interface IUpdateStudentHandler
 {
-    Task<UpdateStudentResponse?> Handle(
+    /// <summary>
+    /// Updates an existing student profile.
+    /// </summary>
+    Task<Result<UpdateStudentResponse>> HandleAsync(
         long id,
         UpdateStudentRequest request,
-        CancellationToken cancellationToken);
+        CancellationToken ct = default);
 }
 
 public class UpdateStudentHandler(
     IValidator<UpdateStudentRequest> validator,
     AppDbContext dbContext) : IUpdateStudentHandler
 {
-    public async Task<UpdateStudentResponse?> Handle(
+    public async Task<Result<UpdateStudentResponse>> HandleAsync(
         long id,
         UpdateStudentRequest request,
-        CancellationToken cancellationToken)
+        CancellationToken ct = default)
     {
-        var validationResult = await validator.ValidateAsync(request, cancellationToken);
+        var validationResult = await validator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)
-            return null;
+            return validationResult.ToError();
 
         var student = await dbContext.Students
-            .FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
+            .FirstOrDefaultAsync(s => s.Id == id, ct);
 
         if (student is null)
-            return null;
+            return StudentErrors.NotFound(id);
 
-        var updatedStudent = request.ToDomain(id);
+        student.UpdateProfile(request.FirstName, request.LastName);
+        await dbContext.SaveChangesAsync(ct);
 
-        dbContext.Entry(student).CurrentValues.SetValues(updatedStudent);
-        await dbContext.SaveChangesAsync(cancellationToken);
-
-        return updatedStudent.ToUpdateResponse();
+        return student.ToUpdateResponse();
     }
 }
