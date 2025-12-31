@@ -37,8 +37,8 @@ jobs:
     - name: Build and push Docker image
       uses: docker/build-push-action@v5
       with:
-        context: ./src/Studim.Ui/client-side
-        file: ./src/Studim.Ui/client-side/Dockerfile
+        context: ./src/Studim.Client.Ui
+        file: ./src/Studim.Client.Ui/Dockerfile
         push: true
         tags: ${{ steps.meta.outputs.tags }}
         labels: ${{ steps.meta.outputs.labels }}
