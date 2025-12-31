@@ -1,8 +1,6 @@
-using FluentValidation;
-using Studim.Api.Common;
 using Studim.Api.Common.Result;
 
-namespace Studim.Api.Features.Student.StatusUpdate;
+namespace Studim.Api.Features.Student.UpdateStatus;
 
 public static class UpdateStudentStatusEndpoint
 {
@@ -11,7 +9,6 @@ public static class UpdateStudentStatusEndpoint
         app.MapPatch("/{id:long}/status", async (
             long id,
             UpdateStatusRequest request,
-            IValidator<UpdateStatusRequest> validator,
             IUpdateStatusHandler handler,
             CancellationToken ct) =>
         {

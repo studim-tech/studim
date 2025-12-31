@@ -1,8 +1,8 @@
 using Studim.Api.Features.Student.Create;
 using Studim.Api.Features.Student.Get;
-using Studim.Api.Features.Student.StatusGet;
-using Studim.Api.Features.Student.StatusUpdate;
+using Studim.Api.Features.Student.GetStatus;
 using Studim.Api.Features.Student.Update;
+using Studim.Api.Features.Student.UpdateStatus;
 
 namespace Studim.Api.Features.Student;
 
@@ -14,7 +14,7 @@ public static class StudentExtensions
         services.AddScoped<IGetStudentHandler, GetStudentHandler>();
         services.AddScoped<IUpdateStudentHandler, UpdateStudentHandler>();
         services.AddScoped<IUpdateStatusHandler, UpdateStudentStatusHandler>();
-        services.AddScoped<IGetStatusHistoryHandler, GetStudentStatusHistoryHandler>();
+        services.AddScoped<IGetStatusHandler, GetStudentStatusHandler>();
     }
 
     public static void MapStudentEndpoints(this IEndpointRouteBuilder app)

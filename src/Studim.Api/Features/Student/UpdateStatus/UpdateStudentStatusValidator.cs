@@ -1,7 +1,6 @@
 using FluentValidation;
-using Studim.Api.Domain;
 
-namespace Studim.Api.Features.Student.StatusUpdate;
+namespace Studim.Api.Features.Student.UpdateStatus;
 
 public class UpdateStudentStatusValidator : AbstractValidator<UpdateStatusRequest>
 {

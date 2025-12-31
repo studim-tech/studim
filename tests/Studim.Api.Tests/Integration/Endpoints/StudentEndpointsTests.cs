@@ -6,9 +6,9 @@ using Studim.Api.Common.Pagination;
 using Studim.Api.Domain;
 using Studim.Api.Features.Student.Create;
 using Studim.Api.Features.Student.Get;
-using Studim.Api.Features.Student.StatusGet;
-using Studim.Api.Features.Student.StatusUpdate;
+using Studim.Api.Features.Student.GetStatus;
 using Studim.Api.Features.Student.Update;
+using Studim.Api.Features.Student.UpdateStatus;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Tests.Integration.Endpoints;

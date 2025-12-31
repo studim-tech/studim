@@ -1,8 +1,9 @@
 ﻿using Studim.Api.Domain;
 using Studim.Api.Features.Student.Create;
 using Studim.Api.Features.Student.Get;
-using Studim.Api.Features.Student.StatusGet;
+using Studim.Api.Features.Student.GetStatus;
 using Studim.Api.Features.Student.Update;
+using Studim.Api.Features.Student.UpdateStatus;
 
 namespace Studim.Api.Features.Student;
 
@@ -48,7 +49,7 @@ public static class StudentMapper
     
     #region Student Status History ToDomain
     public static StudentStatusHistory ToDomain(
-        this StatusUpdate.UpdateStatusRequest request, 
+        this UpdateStatusRequest request, 
         long studentId, 
         StudentStatus previousStatus) 
         => StudentStatusHistory.Create(
@@ -59,7 +60,7 @@ public static class StudentMapper
     #endregion
     
     #region Student Status History ToResponse
-    public static StatusUpdate.UpdateStatusResponse ToResponse(
+    public static UpdateStatusResponse ToResponse(
         this Domain.Student student,
         StudentStatus previousStatus,
         IReadOnlyList<StudentStatus> allowedNextStatuses)

@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Studim.Api.Domain;
-using Studim.Api.Features.Student.StatusGet;
+using Studim.Api.Features.Student.GetStatus;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Tests.Unit.Handlers;
@@ -8,7 +8,7 @@ namespace Studim.Api.Tests.Unit.Handlers;
 public class GetStatusHistoryHandlerTests : IAsyncLifetime
 {
     private readonly AppDbContext _dbContext;
-    private readonly GetStudentStatusHistoryHandler _handler;
+    private readonly GetStudentStatusHandler _handler;
 
     public GetStatusHistoryHandlerTests()
     {
@@ -17,7 +17,7 @@ public class GetStatusHistoryHandlerTests : IAsyncLifetime
             .Options;
 
         _dbContext = new AppDbContext(options);
-        _handler = new GetStudentStatusHistoryHandler(_dbContext);
+        _handler = new GetStudentStatusHandler(_dbContext);
     }
 
     public Task InitializeAsync() => Task.CompletedTask;

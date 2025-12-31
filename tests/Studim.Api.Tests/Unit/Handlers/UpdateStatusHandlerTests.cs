@@ -3,7 +3,7 @@ using FluentValidation.Results;
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using Studim.Api.Domain;
-using Studim.Api.Features.Student.StatusUpdate;
+using Studim.Api.Features.Student.UpdateStatus;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Tests.Unit.Handlers;

@@ -4,7 +4,7 @@ using Studim.Api.Common.Result;
 using Studim.Api.Domain;
 using Studim.Api.Infrastructure;
 
-namespace Studim.Api.Features.Student.StatusUpdate;
+namespace Studim.Api.Features.Student.UpdateStatus;
 
 public record UpdateStatusRequest(
     StudentStatus Status, 

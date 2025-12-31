@@ -1,6 +1,6 @@
 using FluentValidation.TestHelper;
 using Studim.Api.Domain;
-using Studim.Api.Features.Student.StatusUpdate;
+using Studim.Api.Features.Student.UpdateStatus;
 
 namespace Studim.Api.Tests.Unit.Validators;
 

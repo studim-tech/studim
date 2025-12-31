@@ -30,8 +30,8 @@ public sealed class Result<TValue>
         ? _error!
         : throw new InvalidOperationException("Cannot access Error on a successful result.");
 
-    private static Result<TValue> Success(TValue value) => new(value);
-    private static Result<TValue> Failure(Error error) => new(error);
+    public static Result<TValue> Success(TValue value) => new(value);
+    public static Result<TValue> Failure(Error error) => new(error);
 
     public static implicit operator Result<TValue>(TValue value) => Success(value);
     public static implicit operator Result<TValue>(Error error) => Failure(error);
