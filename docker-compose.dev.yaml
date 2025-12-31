@@ -18,8 +18,8 @@
       retries: 10
       start_period: 10s
 
-  client_frontend:
-    container_name: studim_client_frontend_dev
+  frontend:
+    container_name: studim_frontend_dev
     build:
       context: ./src/Studim.Client.Ui/
       dockerfile: Dockerfile

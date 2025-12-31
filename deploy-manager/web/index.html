@@ -3,58 +3,56 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Deploy Manager</title>
+    <title>Studim Deploy Manager</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: system-ui, -apple-system, sans-serif; background: #0d1117; color: #c9d1d9; padding: 20px; }
-        .container { max-width: 800px; margin: 0 auto; }
+        .container { max-width: 1000px; margin: 0 auto; }
         h1 { margin-bottom: 30px; color: #58a6ff; }
+        h2 { margin-bottom: 15px; color: #c9d1d9; font-size: 18px; }
         .section { background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 20px; margin-bottom: 20px; }
-        .current { display: flex; justify-content: space-between; align-items: center; }
-        .status { display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 14px; }
+        .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px; }
+        .service-card { background: #0d1117; border: 1px solid #30363d; border-radius: 6px; padding: 15px; }
+        .service-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .service-name { font-size: 16px; font-weight: 600; text-transform: capitalize; }
+        .status { display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 12px; }
         .status.running { background: #238636; }
-        .status.stopped { background: #6e7681; }
-        .deploy-form { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
-        select { background: #0d1117; color: #c9d1d9; border: 1px solid #30363d; padding: 8px 12px; border-radius: 6px; font-size: 14px; min-width: 300px; }
-        input { background: #0d1117; color: #c9d1d9; border: 1px solid #30363d; padding: 8px 12px; border-radius: 6px; font-size: 14px; flex: 1; min-width: 200px; }
-        button { background: #238636; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; white-space: nowrap; }
+        .status.exited, .status.stopped { background: #6e7681; }
+        .status.not { background: #f85149; }
+        .version { color: #8b949e; font-size: 14px; margin: 5px 0; }
+        .deploy-controls { margin-top: 15px; }
+        .input-group { display: flex; gap: 8px; margin-bottom: 8px; }
+        input { background: #0d1117; color: #c9d1d9; border: 1px solid #30363d; padding: 6px 10px; border-radius: 6px; font-size: 13px; flex: 1; }
+        select { background: #0d1117; color: #c9d1d9; border: 1px solid #30363d; padding: 6px 10px; border-radius: 6px; font-size: 13px; width: 100%; margin-bottom: 8px; }
+        button { background: #238636; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; white-space: nowrap; width: 100%; }
         button:hover { background: #2ea043; }
         button:disabled { background: #6e7681; cursor: not-allowed; }
-        .loading { display: none; color: #58a6ff; margin-top: 10px; }
-        .error { color: #f85149; margin-top: 10px; }
-        .success { color: #238636; margin-top: 10px; }
+        button.secondary { background: #21262d; }
+        button.secondary:hover { background: #30363d; }
+        .loading { color: #58a6ff; font-size: 12px; margin-top: 8px; }
+        .error { color: #f85149; font-size: 12px; margin-top: 8px; }
+        .success { color: #238636; font-size: 12px; margin-top: 8px; }
+        .refresh-btn { float: right; }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>Deploy Manager</h1>
+        <h1>🚀 Studim Deploy Manager</h1>
         
         <div class="section">
-            <h2 style="margin-bottom: 15px;">Current Deployment</h2>
-            <div class="current">
-                <div>
-                    <div id="currentImage">Loading...</div>
-                    <div id="currentStatus"></div>
-                </div>
-                <button onclick="refresh()">Refresh</button>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h2>Services Status</h2>
+                <button class="secondary" onclick="loadStatus()" style="width: auto;">🔄 Refresh</button>
             </div>
-        </div>
-
-        <div class="section">
-            <h2 style="margin-bottom: 15px;">Deploy Version</h2>
-            <div class="deploy-form">
-                <input type="text" id="filter" placeholder="Filter versions..." oninput="filterTags()">
-                <select id="tagSelect" size="1"></select>
-                <button onclick="deploy()" id="deployBtn">Deploy</button>
+            <div class="services-grid" id="servicesGrid">
+                <div style="color: #8b949e;">Loading...</div>
             </div>
-            <div id="loading" class="loading">Deploying...</div>
-            <div id="error" class="error"></div>
-            <div id="success" class="success"></div>
         </div>
     </div>
 
     <script>
-        let allTags = [];
+        let services = [];
+        let allTags = {};
         
         async function fetchJSON(url, options) {
             const res = await fetch(url, options);
@@ -62,80 +60,131 @@
             return res.json();
         }
 
-        async function loadCurrent() {
+        async function loadServices() {
             try {
-                const data = await fetchJSON('/api/current');
-                document.getElementById('currentImage').textContent = data.image || 'No container running';
-                const statusEl = document.getElementById('currentStatus');
-                if (data.status) {
-                    statusEl.innerHTML = `<span class="status ${data.status}">${data.status}</span>`;
-                } else {
-                    statusEl.innerHTML = '';
-                }
+                services = await fetchJSON('/api/services');
             } catch (e) {
-                document.getElementById('currentImage').textContent = 'Error loading status';
+                console.error('Error loading services:', e);
             }
         }
 
-        async function loadTags() {
+        async function loadStatus() {
             try {
-                allTags = await fetchJSON('/api/tags');
-                filterTags();
+                const statuses = await fetchJSON('/api/status');
+                renderServices(statuses);
             } catch (e) {
-                document.getElementById('error').textContent = 'Error loading tags';
+                document.getElementById('servicesGrid').innerHTML = '<div class="error">Error loading status</div>';
             }
         }
 
-        function filterTags() {
-            const filter = document.getElementById('filter').value.toLowerCase();
-            const select = document.getElementById('tagSelect');
-            const filtered = allTags.filter(t => t.name.toLowerCase().includes(filter));
+        async function loadTags(serviceName) {
+            if (allTags[serviceName]) return allTags[serviceName];
             
-            select.innerHTML = filtered.map(t => 
+            try {
+                const tags = await fetchJSON(`/api/tags?service=${serviceName}`);
+                allTags[serviceName] = tags;
+                return tags;
+            } catch (e) {
+                throw new Error(`Failed to load tags: ${e.message}`);
+            }
+        }
+
+        function renderServices(statuses) {
+            const grid = document.getElementById('servicesGrid');
+            grid.innerHTML = statuses.map(svc => `
+                <div class="service-card">
+                    <div class="service-header">
+                        <div class="service-name">${svc.name}</div>
+                        <span class="status ${svc.status.replace(' ', '-')}">${svc.status}</span>
+                    </div>
+                    <div class="version">
+                        Version: ${svc.version || 'not deployed'}
+                    </div>
+                    <div class="deploy-controls">
+                        <div class="input-group">
+                            <input type="text" 
+                                id="filter-${svc.name}" 
+                                placeholder="Filter versions..." 
+                                oninput="filterTags('${svc.name}')">
+                            <button class="secondary" style="width: auto; padding: 6px;" onclick="refreshTags('${svc.name}')">🔄</button>
+                        </div>
+                        <select id="tags-${svc.name}" size="1">
+                            <option value="">Load versions...</option>
+                        </select>
+                        <button onclick="deploy('${svc.name}')" id="deploy-${svc.name}">Deploy</button>
+                        <div id="status-${svc.name}"></div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Auto-load tags for each service
+            statuses.forEach(svc => loadAndRenderTags(svc.name));
+        }
+
+        async function loadAndRenderTags(serviceName) {
+            try {
+                const tags = await loadTags(serviceName);
+                renderTags(serviceName, tags);
+            } catch (e) {
+                document.getElementById(`status-${serviceName}`).innerHTML = 
+                    `<div class="error">${e.message}</div>`;
+            }
+        }
+
+        async function refreshTags(serviceName) {
+            delete allTags[serviceName];
+            await loadAndRenderTags(serviceName);
+        }
+
+        function renderTags(serviceName, tags) {
+            const select = document.getElementById(`tags-${serviceName}`);
+            if (!select) return;
+            
+            select.innerHTML = tags.map(t => 
                 `<option value="${t.name}">${t.name} (${t.updated})</option>`
             ).join('');
         }
 
-        async function deploy() {
-            const select = document.getElementById('tagSelect');
+        function filterTags(serviceName) {
+            const filter = document.getElementById(`filter-${serviceName}`).value.toLowerCase();
+            const tags = allTags[serviceName] || [];
+            const filtered = tags.filter(t => t.name.toLowerCase().includes(filter));
+            renderTags(serviceName, filtered);
+        }
+
+        async function deploy(serviceName) {
+            const select = document.getElementById(`tags-${serviceName}`);
             const tag = select.value;
             if (!tag) return;
             
-            const loading = document.getElementById('loading');
-            const error = document.getElementById('error');
-            const success = document.getElementById('success');
-            const btn = document.getElementById('deployBtn');
+            const statusDiv = document.getElementById(`status-${serviceName}`);
+            const btn = document.getElementById(`deploy-${serviceName}`);
             
-            loading.style.display = 'block';
-            error.textContent = '';
-            success.textContent = '';
+            statusDiv.innerHTML = '<div class="loading">⏳ Deploying...</div>';
             btn.disabled = true;
             
             try {
                 await fetchJSON('/api/deploy', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ tag })
+                    body: JSON.stringify({ service: serviceName, tag })
                 });
-                await loadCurrent();
-                loading.style.display = 'none';
-                success.textContent = '✅ Deployed successfully!';
-                btn.disabled = false;
+                await loadStatus();
+                statusDiv.innerHTML = '<div class="success">✅ Deployed successfully!</div>';
+                setTimeout(() => statusDiv.innerHTML = '', 5000);
             } catch (e) {
-                loading.style.display = 'none';
-                error.textContent = 'Deployment failed: ' + e.message;
+                statusDiv.innerHTML = `<div class="error">❌ ${e.message}</div>`;
+            } finally {
                 btn.disabled = false;
             }
         }
 
-        function refresh() {
-            loadCurrent();
-            loadTags();
-        }
-
-        loadCurrent();
-        loadTags();
-        setInterval(loadCurrent, 10000);
+        // Initialize
+        (async () => {
+            await loadServices();
+            await loadStatus();
+            setInterval(loadStatus, 30000); // Refresh every 30s
+        })();
     </script>
 </body>
 </html>

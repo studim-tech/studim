@@ -1,196 +1,147 @@
 package main
 
 import (
+	"bufio"
 	"context"
 	"fmt"
-	"io"
-	"log"
 	"os"
+	"os/exec"
 	"strings"
-	"time"
 
-	"github.com/docker/docker/api/types"
 	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/api/types/image"
 	"github.com/docker/docker/client"
-	"github.com/docker/go-connections/nat"
 )
 
-// DeployContainer pulls a Docker image and deploys it as a container
-func DeployContainer(ctx context.Context, cli *client.Client, imageName string) error {
-	fmt.Printf("\n🚀 Deploying %s...\n", imageName)
-
-	if err := pullImage(ctx, cli, imageName); err != nil {
-		return err
+// DeployService updates the .env file with the new image tag and redeploys using docker-compose
+func DeployService(serviceName string, tag string) error {
+	service := GetServiceByName(serviceName)
+	if service == nil {
+		return fmt.Errorf("unknown service: %s", serviceName)
 	}
 
-	if err := stopAndRemoveContainer(ctx, cli); err != nil {
-		return err
+	fmt.Printf("\n🚀 Deploying %s:%s...\n", service.Name, tag)
+
+	// Update .env file
+	if err := updateEnvFile(service, tag); err != nil {
+		return fmt.Errorf("failed to update .env file: %w", err)
 	}
 
-	if err := createAndStartContainer(ctx, cli, imageName); err != nil {
-		return err
+	// Run docker-compose up for the specific service
+	if err := runDockerComposeUp(service.Name); err != nil {
+		return fmt.Errorf("failed to deploy with docker-compose: %w", err)
 	}
 
-	fmt.Printf("\n✅ Successfully deployed %s!\n", imageName)
-	fmt.Printf("🌐 Frontend is now running on http://localhost:%s\n\n", ContainerPort)
+	fmt.Printf("✅ Successfully deployed %s:%s!\n\n", service.Name, tag)
 	return nil
 }
 
-func pullImage(ctx context.Context, cli *client.Client, imageName string) error {
-	fmt.Println("📥 Pulling image from Docker Hub...")
+// updateEnvFile updates the .env file with new image tag
+func updateEnvFile(service *Service, tag string) error {
+	fmt.Println("📝 Updating .env file...")
 
-	pullOptions := image.PullOptions{}
-	if dockerHubAuthToken != "" {
-		pullOptions.RegistryAuth = dockerHubAuthToken
-	}
-
-	reader, err := cli.ImagePull(ctx, imageName, pullOptions)
-	if err != nil {
-		return fmt.Errorf("failed to pull image: %w", err)
-	}
-	defer reader.Close()
-
-	io.Copy(os.Stdout, reader)
-	return nil
-}
-
-func stopAndRemoveContainer(ctx context.Context, cli *client.Client) error {
-	fmt.Println("\n🛑 Stopping existing container...")
-
-	// First, try to find the container by name
-	containers, err := cli.ContainerList(ctx, container.ListOptions{All: true})
-	if err != nil {
-		return fmt.Errorf("failed to list containers: %w", err)
-	}
-
-	var containerID string
-	for _, c := range containers {
-		for _, name := range c.Names {
-			if strings.TrimPrefix(name, "/") == ContainerName {
-				containerID = c.ID
-				break
+	// Read existing .env file
+	envVars := make(map[string]string)
+	if file, err := os.Open(EnvFile); err == nil {
+		defer file.Close()
+		scanner := bufio.NewScanner(file)
+		for scanner.Scan() {
+			line := strings.TrimSpace(scanner.Text())
+			if line == "" || strings.HasPrefix(line, "#") {
+				continue
+			}
+			parts := strings.SplitN(line, "=", 2)
+			if len(parts) == 2 {
+				envVars[parts[0]] = parts[1]
 			}
 		}
-		if containerID != "" {
-			break
-		}
 	}
 
-	if containerID != "" {
-		// Force stop
-		timeout := 10
-		if err := cli.ContainerStop(ctx, containerID, container.StopOptions{Timeout: &timeout}); err != nil {
-			fmt.Printf("Warning: Could not stop container: %v\n", err)
-		}
+	// Update the tag for this service
+	envVars[service.EnvVarTag] = tag
+	fullImage := fmt.Sprintf("%s:%s", service.DockerRepo, tag)
+	envVars[service.EnvVarImage] = fullImage
 
-		// Force remove
-		if err := cli.ContainerRemove(ctx, containerID, container.RemoveOptions{Force: true}); err != nil {
-			return fmt.Errorf("failed to remove container: %w", err)
-		}
-		fmt.Printf("✅ Removed container %s\n", containerID[:12])
-	} else {
-		fmt.Println("No existing container found")
+	// Write back to .env file
+	file, err := os.Create(EnvFile)
+	if err != nil {
+		return err
 	}
+	defer file.Close()
 
-	return nil
+	writer := bufio.NewWriter(file)
+	for key, value := range envVars {
+		fmt.Fprintf(writer, "%s=%s\n", key, value)
+	}
+	return writer.Flush()
 }
 
-func createAndStartContainer(ctx context.Context, cli *client.Client, imageName string) error {
-	fmt.Println("🔧 Creating new container...")
+// runDockerComposeUp runs docker-compose up for a specific service
+func runDockerComposeUp(serviceName string) error {
+	fmt.Printf("🐳 Running docker compose up for %s...\n", serviceName)
 
-	port, err := nat.NewPort("tcp", "80")
-	if err != nil {
-		return fmt.Errorf("failed to create port: %w", err)
-	}
+	cmd := exec.Command("docker", "compose", "-f", DockerComposeFile, "up", "-d", serviceName)
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
 
-	resp, err := cli.ContainerCreate(ctx, &container.Config{
-		Image: imageName,
-		ExposedPorts: nat.PortSet{
-			port: struct{}{},
-		},
-	}, &container.HostConfig{
-		PortBindings: nat.PortMap{
-			port: []nat.PortBinding{
-				{HostIP: "0.0.0.0", HostPort: ContainerPort},
-			},
-		},
-		RestartPolicy: container.RestartPolicy{
-			Name: "unless-stopped",
-		},
-	}, nil, nil, ContainerName)
-
-	if err != nil {
-		return fmt.Errorf("failed to create container: %w", err)
-	}
-
-	fmt.Println("▶️  Starting container...")
-	if err := cli.ContainerStart(ctx, resp.ID, container.StartOptions{}); err != nil {
-		return fmt.Errorf("failed to start container: %w", err)
-	}
-
-	return nil
+	return cmd.Run()
 }
 
-// CheckCurrentVersion displays information about the currently running container
-func CheckCurrentVersion(ctx context.Context, cli *client.Client) error {
-	fmt.Println("\n🔍 Checking current deployment...")
+// GetCurrentVersions returns the current deployed versions of all services
+func GetCurrentVersions() (map[string]string, error) {
+	versions := make(map[string]string)
 
+	// Read from .env file
+	file, err := os.Open(EnvFile)
+	if err != nil {
+		// If .env doesn't exist, return empty versions
+		return versions, nil
+	}
+	defer file.Close()
+
+	scanner := bufio.NewScanner(file)
+	for scanner.Scan() {
+		line := strings.TrimSpace(scanner.Text())
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		parts := strings.SplitN(line, "=", 2)
+		if len(parts) == 2 {
+			// Check if this is a tag variable
+			for _, svc := range Services {
+				if parts[0] == svc.EnvVarTag {
+					versions[svc.Name] = parts[1]
+				}
+			}
+		}
+	}
+
+	return versions, scanner.Err()
+}
+
+// GetServiceStatus returns the status of a service from docker-compose
+func GetServiceStatus(serviceName string) (string, error) {
+	ctx := context.Background()
+	cli, err := client.NewClientWithOpts(client.FromEnv, client.WithAPIVersionNegotiation())
+	if err != nil {
+		return "", err
+	}
+	defer cli.Close()
+
+	// Get container info
 	containers, err := cli.ContainerList(ctx, container.ListOptions{All: true})
 	if err != nil {
-		return fmt.Errorf("failed to list containers: %w", err)
+		return "", err
 	}
 
+	// Find container by name pattern (docker-compose creates containers with prefix)
+	containerName := "studim_" + serviceName
 	for _, c := range containers {
-		if containerMatchesName(c.Names) {
-			displayContainerInfo(c)
-			return nil
+		for _, name := range c.Names {
+			if strings.Contains(strings.TrimPrefix(name, "/"), containerName) {
+				return c.State, nil
+			}
 		}
 	}
 
-	fmt.Printf("⚠️  Container '%s' not found\n\n", ContainerName)
-	return nil
-}
-
-func containerMatchesName(names []string) bool {
-	for _, name := range names {
-		if strings.TrimPrefix(name, "/") == ContainerName {
-			return true
-		}
-	}
-	return false
-}
-
-func displayContainerInfo(c types.Container) {
-	status := c.State
-	if status == "running" {
-		status = "✅ " + status
-	} else {
-		status = "⚠️  " + status
-	}
-
-	fmt.Printf("\nContainer: %s\n", ContainerName)
-	fmt.Printf("Image:     %s\n", c.Image)
-	fmt.Printf("Status:    %s\n", status)
-	fmt.Printf("Created:   %s\n\n", time.Unix(c.Created, 0).Format(time.RFC1123))
-} // ListTags displays all available tags from Docker Hub
-func ListTags() {
-	fmt.Println("\nFetching available tags from Docker Hub...")
-
-	tags, err := FetchDockerHubTags()
-	if err != nil {
-		log.Printf("Error fetching tags: %v", err)
-		return
-	}
-
-	if len(tags) == 0 {
-		fmt.Println("No tags found")
-		return
-	}
-
-	fmt.Println("\nAvailable tags:")
-	for _, tag := range tags {
-		fmt.Printf("  - %s (Updated: %s)\n", tag.Name, FormatTime(tag.LastUpdated))
-	}
-	fmt.Println()
+	return "not running", nil
 }

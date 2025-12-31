@@ -7,8 +7,13 @@ import (
 	"net/http"
 )
 
-// FetchDockerHubTags retrieves all tags for the configured repository from Docker Hub
-func FetchDockerHubTags() ([]DockerHubTag, error) {
+// FetchDockerHubTags retrieves all tags for a specific service repository from Docker Hub
+func FetchDockerHubTags(serviceName string) ([]DockerHubTag, error) {
+	service := GetServiceByName(serviceName)
+	if service == nil {
+		return nil, fmt.Errorf("unknown service: %s", serviceName)
+	}
+
 	if dockerHubAuthToken == "" {
 		return nil, fmt.Errorf("authentication required for private repositories.\n   Set DOCKER_USERNAME and DOCKER_PASSWORD environment variables")
 	}
@@ -18,11 +23,11 @@ func FetchDockerHubTags() ([]DockerHubTag, error) {
 		return nil, fmt.Errorf("failed to authenticate: %w", err)
 	}
 
-	return fetchTagsWithToken(loginToken)
+	return fetchTagsWithToken(service.DockerRepo, loginToken)
 }
 
-func fetchTagsWithToken(token string) ([]DockerHubTag, error) {
-	url := fmt.Sprintf("https://hub.docker.com/v2/repositories/%s/tags/?page_size=50", DockerHubRepo)
+func fetchTagsWithToken(repo string, token string) ([]DockerHubTag, error) {
+	url := fmt.Sprintf("https://hub.docker.com/v2/repositories/%s/tags/?page_size=50", repo)
 
 	req, err := http.NewRequest("GET", url, nil)
 	if err != nil {
@@ -37,12 +42,12 @@ func fetchTagsWithToken(token string) ([]DockerHubTag, error) {
 	}
 	defer resp.Body.Close()
 
-	return parseTagsResponse(resp)
+	return parseTagsResponse(resp, repo)
 }
 
-func parseTagsResponse(resp *http.Response) ([]DockerHubTag, error) {
+func parseTagsResponse(resp *http.Response, repo string) ([]DockerHubTag, error) {
 	if resp.StatusCode == 404 {
-		return nil, fmt.Errorf("repository '%s' not found. Make sure:\n  1. Repository exists on Docker Hub\n  2. You have access to it\n  3. Repository name is correct", DockerHubRepo)
+		return nil, fmt.Errorf("repository '%s' not found. Make sure:\n  1. Repository exists on Docker Hub\n  2. You have access to it\n  3. Repository name is correct", repo)
 	}
 
 	if resp.StatusCode != http.StatusOK {

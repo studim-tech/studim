@@ -17,40 +17,43 @@
       timeout: 5s
       retries: 5
   
-#  client_frontend:
-#    container_name: studim_client_frontend
-#    build:
-#      context: ./src/Studim.Client.Ui/
-#      dockerfile: Dockerfile
-#      args:
-#        VITE_API_URL: ${VITE_API_URL:-/api}
-#        VITE_ENV: production
-#    image: ${DOCKER_REGISTRY:-}studim-client-frontend:${TAG:-latest}
-#    ports:
-#      - "3000:80"
-#    restart: unless-stopped
-#
-#  backend:
-#    container_name: studim_backend
-#    image: ${DOCKER_REGISTRY:-}studim-backend:${TAG:-latest}
-#    environment:
-#      ASPNETCORE_ENVIRONMENT: "Production" # todo: change appsettings in prod backend
-#    ports:
-#      - "5000:8080"
-#    depends_on:
-#      - postgres
-#    restart: unless-stopped
-#
-#  deploy-manager:
-#    container_name: studim_deploy_manager
-#    image: ${DOCKER_REGISTRY:-}studim-deploy-manager:${TAG:-latest}
-#    ports:
-#      - "3001:3001"
-#    volumes:
-#      - /var/run/docker.sock:/var/run/docker.sock
-#    environment:
-#      - DOCKER_USERNAME=${DOCKER_USERNAME}
-#      - DOCKER_PASSWORD=${DOCKER_PASSWORD}
-#    restart: unless-stopped
+  frontend:
+    container_name: studim_frontend
+    image: ${FRONTEND_IMAGE:-studim/studim-frontend:latest}
+    ports:
+      - "3000:80"
+    restart: unless-stopped
+    depends_on:
+      - backend
+
+  backend:
+    container_name: studim_backend
+    image: ${BACKEND_IMAGE:-studim/studim-backend:latest}
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Production"
+    ports:
+      - "5049:8080" # http
+      - "5050:8081" # https
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  deploy-manager:
+    container_name: studim_deploy_manager
+    build:
+      context: ./deploy-manager
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./docker-compose.prod.yaml:/app/docker-compose.prod.yaml:ro
+      - ./.env:/app/.env
+    environment:
+      - DOCKER_USERNAME=${DOCKER_USERNAME}
+      - DOCKER_PASSWORD=${DOCKER_PASSWORD}
+    restart: unless-stopped
+
 volumes:
   db_data:

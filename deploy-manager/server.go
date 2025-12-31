@@ -1,24 +1,21 @@
 package main
 
 import (
-	"context"
 	"encoding/json"
 	"fmt"
 	"log"
 	"net/http"
-	"strings"
-
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/client"
 )
 
 type DeployRequest struct {
-	Tag string `json:"tag"`
+	Service string `json:"service"`
+	Tag     string `json:"tag"`
 }
 
-type CurrentStatus struct {
-	Image  string `json:"image"`
-	Status string `json:"status"`
+type ServiceStatus struct {
+	Name    string `json:"name"`
+	Version string `json:"version"`
+	Status  string `json:"status"`
 }
 
 type TagInfo struct {
@@ -31,7 +28,8 @@ func startWebServer(port string) {
 		http.ServeFile(w, r, "web/index.html")
 	})
 
-	http.HandleFunc("/api/current", handleGetCurrent)
+	http.HandleFunc("/api/services", handleGetServices)
+	http.HandleFunc("/api/status", handleGetStatus)
 	http.HandleFunc("/api/tags", handleGetTags)
 	http.HandleFunc("/api/deploy", handleDeploy)
 
@@ -40,41 +38,52 @@ func startWebServer(port string) {
 	log.Fatal(http.ListenAndServe(addr, nil))
 }
 
-func handleGetCurrent(w http.ResponseWriter, r *http.Request) {
+func handleGetServices(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
-	ctx := context.Background()
-	cli, err := client.NewClientWithOpts(client.FromEnv, client.WithAPIVersionNegotiation())
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
-	defer cli.Close()
-
-	containers, err := cli.ContainerList(ctx, container.ListOptions{All: true})
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
-
-	status := CurrentStatus{}
-	for _, c := range containers {
-		for _, name := range c.Names {
-			if strings.TrimPrefix(name, "/") == ContainerName {
-				status.Image = c.Image
-				status.Status = c.State
-				break
-			}
+	serviceList := make([]map[string]string, len(Services))
+	for i, svc := range Services {
+		serviceList[i] = map[string]string{
+			"name": svc.Name,
+			"repo": svc.DockerRepo,
 		}
 	}
 
-	json.NewEncoder(w).Encode(status)
+	json.NewEncoder(w).Encode(serviceList)
+}
+
+func handleGetStatus(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+
+	versions, err := GetCurrentVersions()
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	statuses := make([]ServiceStatus, len(Services))
+	for i, svc := range Services {
+		status, _ := GetServiceStatus(svc.Name)
+		statuses[i] = ServiceStatus{
+			Name:    svc.Name,
+			Version: versions[svc.Name],
+			Status:  status,
+		}
+	}
+
+	json.NewEncoder(w).Encode(statuses)
 }
 
 func handleGetTags(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
-	tags, err := FetchDockerHubTags()
+	serviceName := r.URL.Query().Get("service")
+	if serviceName == "" {
+		http.Error(w, "service parameter required", http.StatusBadRequest)
+		return
+	}
+
+	tags, err := FetchDockerHubTags(serviceName)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -103,16 +112,12 @@ func handleDeploy(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	ctx := context.Background()
-	cli, err := client.NewClientWithOpts(client.FromEnv, client.WithAPIVersionNegotiation())
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+	if req.Service == "" || req.Tag == "" {
+		http.Error(w, "service and tag are required", http.StatusBadRequest)
 		return
 	}
-	defer cli.Close()
 
-	imageName := fmt.Sprintf("%s:%s", DockerHubRepo, req.Tag)
-	if err := DeployContainer(ctx, cli, imageName); err != nil {
+	if err := DeployService(req.Service, req.Tag); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
