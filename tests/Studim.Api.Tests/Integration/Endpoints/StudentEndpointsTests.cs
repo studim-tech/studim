@@ -438,11 +438,11 @@ public class StudentEndpointsTests : IClassFixture<StudimApiFactory>, IAsyncLife
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         
-        var result = await response.Content.ReadFromJsonAsync<List<StatusHistoryResponse>>();
-        result.Should().HaveCount(1);
-        result![0].FromStatus.Should().Be(StudentStatus.Application);
-        result[0].ToStatus.Should().Be(StudentStatus.Relocation);
-        result[0].Comment.Should().Be("First transition");
+        var result = await response.Content.ReadFromJsonAsync<HistoryStatusesResponse>();
+        result.StatusHistories.Should().HaveCount(1);
+        result!.StatusHistories[0].FromStatus.Should().Be(StudentStatus.Application);
+        result.StatusHistories[0].ToStatus.Should().Be(StudentStatus.Relocation);
+        result.StatusHistories[0].Comment.Should().Be("First transition");
     }
 
     [Fact]
@@ -457,8 +457,8 @@ public class StudentEndpointsTests : IClassFixture<StudimApiFactory>, IAsyncLife
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         
-        var result = await response.Content.ReadFromJsonAsync<List<StatusHistoryResponse>>();
-        result.Should().BeEmpty();
+        var result = await response.Content.ReadFromJsonAsync<HistoryStatusesResponse>();
+        result.StatusHistories.Should().BeEmpty();
     }
 
     [Fact]
@@ -487,10 +487,10 @@ public class StudentEndpointsTests : IClassFixture<StudimApiFactory>, IAsyncLife
         var response = await _client.GetAsync($"/students/{studentId}/status/history");
 
         // Assert
-        var result = await response.Content.ReadFromJsonAsync<List<StatusHistoryResponse>>();
-        result.Should().HaveCount(2);
-        result![0].ToStatus.Should().Be(StudentStatus.Legalization); // Most recent first
-        result[1].ToStatus.Should().Be(StudentStatus.Relocation);
+        var result = await response.Content.ReadFromJsonAsync<HistoryStatusesResponse>();
+        result.StatusHistories.Should().HaveCount(2);
+        result!.StatusHistories[0].ToStatus.Should().Be(StudentStatus.Legalization); // Most recent first
+        result.StatusHistories[1].ToStatus.Should().Be(StudentStatus.Relocation);
     }
 
     #endregion
