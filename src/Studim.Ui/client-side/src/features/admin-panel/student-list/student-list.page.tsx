@@ -1,16 +1,16 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, Eye, Phone, AlertCircle, CheckCircle2 } from 'lucide-react';
-import { Button } from '../ui/button';
-import { Card, CardContent } from '../ui/card';
-import { StatusBadge } from '../StatusBadge';
-import { students, slovakPhones, type Stage } from '../../lib/mockData';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
-import { AddStudentModal } from '../AddStudentModal';
-import { ColumnFilterDropdown } from '../ColumnFilterDropdown';
-import { Pagination } from '../Pagination';
+import { Button } from '../../../shared/button';
+import { Card, CardContent } from '../../../shared/card';
+import { StatusBadge } from '../../StatusBadge';
+import { students, slovakPhones, type Stage } from '../../../shared/api/mockData';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../shared/select';
+import { AddStudentModal } from './add-student-modal';
+import { ColumnFilterDropdown } from '../../ColumnFilterDropdown';
+import { Pagination } from '../../Pagination';
 
-export function StudentList() {
+export function StudentListPage() {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);

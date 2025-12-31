@@ -11,20 +11,20 @@ import {
   Info,
   FileCheck,
 } from 'lucide-react';
-import { Button } from '../ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
+import { Button } from '../../../shared/button';
+import { Card, CardContent, CardHeader, CardTitle } from '../../../shared/card';
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from '../ui/collapsible';
+} from '../../../shared/collapsible';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from '../ui/tooltip';
-import { DocumentUploadModal } from '../DocumentUploadModal';
+} from '../../../shared/tooltip';
+import { DocumentUploadModal } from './document-upload-modal';
 import {
   parentDocuments,
   getNextDeadline,
@@ -33,7 +33,7 @@ import {
   getPhaseProgress,
   type ParentDocument,
   type DocumentStatus,
-} from '../../lib/parentMockData';
+} from '../../../shared/api/parentMockData';
 
 export function ParentChecklistPage() {
   const [documents, setDocuments] = useState(parentDocuments);

@@ -1,28 +1,21 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Eye, Plus } from "lucide-react";
-import { Button } from "../ui/button";
-import { Card, CardContent } from "../ui/card";
-import { StatusBadge } from "../StatusBadge";
+import { Button } from "../../../shared/button";
+import { Card, CardContent } from "../../../shared/card";
+import { StatusBadge } from "../../StatusBadge";
 import {
   students,
   documents,
   getDaysUntil,
   type DocumentType,
   type DocumentStatus,
-} from "../../lib/mockData";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../ui/select";
-import { AddDocumentModal } from "../AddDocumentModal";
-import { ColumnFilterDropdown } from "../ColumnFilterDropdown";
-import { Pagination } from "../Pagination";
+} from "../../../shared/api/mockData";
+import { AddDocumentModal } from "../student-detail/add-document-modal";
+import { ColumnFilterDropdown } from "../../ColumnFilterDropdown";
+import { Pagination } from "../../Pagination";
 
-export function ExpiringDocuments() {
+export function DocumentsListPage() {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const [isAddDocumentModalOpen, setIsAddDocumentModalOpen] =
@@ -136,7 +129,6 @@ export function ExpiringDocuments() {
   // Get unique values for new filters
   const expiryDates = Array.from(new Set(documents.map(d => d.expiryDate))).sort();
   const statuses: DocumentStatus[] = ['Завантажено', 'Надіслано', 'Отримано', 'Прийнято', 'Відхилено'];
-  const daysLeftOptions = ['7', '14', '30', '60', '90'];
 
   const handleAddDocument = (documentData: {
     type: DocumentType;

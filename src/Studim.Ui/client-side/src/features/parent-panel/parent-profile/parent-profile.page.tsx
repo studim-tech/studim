@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { User, Phone, Mail, MessageSquare, Send, Edit, Save, X } from 'lucide-react';
-import { Button } from '../ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
+import { Button } from '../../../shared/button';
+import { Card, CardContent, CardHeader, CardTitle } from '../../../shared/card';
 import {
   Dialog,
   DialogContent,
@@ -9,18 +9,18 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from '../ui/dialog';
-import { Textarea } from '../ui/textarea';
-import { Label } from '../ui/label';
-import { Input } from '../ui/input';
+} from '../../../shared/dialog';
+import { Textarea } from '../../../shared/textarea';
+import { Label } from '../../../shared/label';
+import { Input } from '../../../shared/input';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '../ui/select';
-import { currentStudent, currentParent } from '../../lib/parentMockData';
+} from '../../../shared/select';
+import { currentStudent, currentParent } from '../../../shared/api/parentMockData';
 
 export function ParentProfilePage() {
   const [messageModalOpen, setMessageModalOpen] = useState(false);

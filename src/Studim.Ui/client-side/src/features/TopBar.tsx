@@ -1,5 +1,5 @@
 import { Search, Bell, User } from 'lucide-react';
-import { Avatar, AvatarFallback } from './ui/avatar';
+import { Avatar, AvatarFallback } from '../shared/avatar';
 
 export function TopBar() {
   return (

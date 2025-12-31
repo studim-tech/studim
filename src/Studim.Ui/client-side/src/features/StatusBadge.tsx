@@ -1,5 +1,5 @@
-import { Badge } from './ui/badge';
-import type { Stage, DocumentStatus, VisitStatus, PhoneStatus } from '../lib/mockData';
+import { Badge } from '../shared/badge';
+import type { Stage, DocumentStatus, VisitStatus, PhoneStatus } from '../shared/api/mockData';
 
 interface StatusBadgeProps {
   status: Stage | DocumentStatus | VisitStatus | PhoneStatus | string;

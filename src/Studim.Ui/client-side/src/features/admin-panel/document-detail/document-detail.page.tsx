@@ -19,21 +19,21 @@ import {
   X,
   Upload,
 } from "lucide-react";
-import { Button } from "../ui/button";
+import { Button } from "../../../shared/button";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from "../ui/card";
-import { StatusBadge } from "../StatusBadge";
+} from "../../../shared/card";
+import { StatusBadge } from "../../StatusBadge";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "../ui/select";
+} from "../../../shared/select";
 import {
   Dialog,
   DialogContent,
@@ -41,20 +41,20 @@ import {
   DialogTitle,
   DialogFooter,
   DialogDescription,
-} from "../ui/dialog";
+} from "../../../shared/dialog";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "../ui/collapsible";
-import { Input } from "../ui/input";
-import { Label } from "../ui/label";
-import type { DocumentStatus } from "../../lib/mockData";
+} from "../../../shared/collapsible";
+import { Input } from "../../../shared/input";
+import { Label } from "../../../shared/label";
+import type { DocumentStatus } from "../../../shared/api/mockData";
 import {
   students,
   documents,
   getDaysUntil,
-} from "../../lib/mockData";
+} from "../../../shared/api/mockData";
 
 export function DocumentDetailPage() {
   const { documentId } = useParams<{ documentId: string }>();

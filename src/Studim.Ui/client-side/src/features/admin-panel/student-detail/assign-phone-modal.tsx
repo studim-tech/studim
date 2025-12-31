@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Phone } from 'lucide-react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from './ui/dialog';
-import { Button } from './ui/button';
-import { slovakPhones } from '../lib/mockData';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '../shared/dialog';
+import { Button } from '../shared/button';
+import { slovakPhones } from '../shared/api/mockData';
 
 interface AssignPhoneModalProps {
   open: boolean;

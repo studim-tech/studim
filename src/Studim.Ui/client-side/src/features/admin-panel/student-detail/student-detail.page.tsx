@@ -15,26 +15,26 @@ import {
   Save,
   X,
 } from "lucide-react";
-import { Button } from "../ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
+import { Button } from "../../../shared/button";
+import { Card, CardContent, CardHeader, CardTitle } from "../../../shared/card";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "../ui/select";
-import { StatusBadge } from "../StatusBadge";
-import { AssignPhoneModal } from "../AssignPhoneModal";
-import { AddDocumentModal } from "../AddDocumentModal";
-import { AddAddressModal } from "../AddAddressModal";
-import { Input } from "../ui/input";
-import { Label } from "../ui/label";
+} from "../../../shared/select";
+import { StatusBadge } from "../../StatusBadge";
+import { AssignPhoneModal } from "./assign-phone-modal";
+import { AddDocumentModal } from "./add-document-modal";
+import { AddAddressModal } from "./add-address-modal";
+import { Input } from "../../../shared/input";
+import { Label } from "../../../shared/label";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "../ui/collapsible";
+} from "../../../shared/collapsible";
 import {
   getStudentById,
   getDocumentsByStudentId,
@@ -44,9 +44,9 @@ import {
   getDaysUntil,
   type DocumentStatus,
   type Stage,
-} from "../../lib/mockData";
+} from "../../../shared/api/mockData";
 
-export function StudentDetail() {
+export function StudentDetailPage() {
   const { studentId } = useParams<{ studentId: string }>();
   const navigate = useNavigate();
   

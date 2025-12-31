@@ -5,17 +5,17 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
-} from "./ui/dialog";
-import { Button } from "./ui/button";
-import { Input } from "./ui/input";
-import { Label } from "./ui/label";
+} from "../shared/dialog";
+import { Button } from "../shared/button";
+import { Input } from "../shared/input";
+import { Label } from "../shared/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "./ui/select";
+} from "../shared/select";
 
 interface AddAddressModalProps {
   open: boolean;
