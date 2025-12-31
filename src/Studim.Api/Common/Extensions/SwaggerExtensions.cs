@@ -1,4 +1,4 @@
-namespace Studim.Api.Extensions;
+namespace Studim.Api.Common.Extensions;
 
 public static class SwaggerExtensions
 {

@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Studim.Api.Common;
+using Studim.Api.Common.Pagination;
 using Studim.Api.Domain;
 using Studim.Api.Features.Student.Get;
 using Studim.Api.Infrastructure;
@@ -10,6 +10,7 @@ public class GetStudentHandlerTests : IDisposable
 {
     private readonly AppDbContext _dbContext;
     private readonly GetStudentHandler _handler;
+    private readonly PaginationRequest _defaultPagination = new();
 
     public GetStudentHandlerTests()
     {
@@ -38,7 +39,7 @@ public class GetStudentHandlerTests : IDisposable
         await _dbContext.SaveChangesAsync();
 
         // Act
-        var result = await _handler.GetByIdAsync(student.Id);
+        var result = await _handler.GetByIdAsync(student.Id, CancellationToken.None);
 
         // Assert
         result.IsSuccess.Should().BeTrue();
@@ -54,31 +55,13 @@ public class GetStudentHandlerTests : IDisposable
         var nonExistentId = 999L;
 
         // Act
-        var result = await _handler.GetByIdAsync(nonExistentId);
+        var result = await _handler.GetByIdAsync(nonExistentId, CancellationToken.None);
 
         // Assert
         result.IsFailure.Should().BeTrue();
         result.Error.Code.Should().Be("NotFound");
         result.Error.Description.Should().Contain("999");
     }
-
-    [Fact]
-    public async Task GetByIdAsync_WithDeletedStudent_ShouldReturnNotFoundError()
-    {
-        // Arrange
-        var student = Student.CreateFromInvitation("test@example.com", "John", "Doe", 1);
-        student.Delete(); // Soft delete
-        _dbContext.Students.Add(student);
-        await _dbContext.SaveChangesAsync();
-
-        // Act
-        var result = await _handler.GetByIdAsync(student.Id);
-
-        // Assert - EF Core InMemory provider applies query filters
-        result.IsFailure.Should().BeTrue();
-        result.Error.Code.Should().Be("NotFound");
-    }
-
     #endregion
 
     #region GetAllAsync Tests
@@ -87,11 +70,12 @@ public class GetStudentHandlerTests : IDisposable
     public async Task GetAllAsync_WithNoStudents_ShouldReturnEmptyList()
     {
         // Act
-        var result = await _handler.GetAllAsync();
+        var result = await _handler.GetAllAsync(_defaultPagination);
 
         // Assert
         result.IsSuccess.Should().BeTrue();
         result.Value.Students.Should().BeEmpty();
+        result.Value.Pagination.Total.Should().Be(0);
     }
 
     [Fact]
@@ -106,11 +90,12 @@ public class GetStudentHandlerTests : IDisposable
         await _dbContext.SaveChangesAsync();
 
         // Act
-        var result = await _handler.GetAllAsync();
+        var result = await _handler.GetAllAsync(_defaultPagination);
 
         // Assert
         result.IsSuccess.Should().BeTrue();
         result.Value.Students.Should().HaveCount(3);
+        result.Value.Pagination.Total.Should().Be(3);
     }
 
     [Fact]
@@ -122,7 +107,7 @@ public class GetStudentHandlerTests : IDisposable
         await _dbContext.SaveChangesAsync();
 
         // Act
-        var result = await _handler.GetAllAsync();
+        var result = await _handler.GetAllAsync(_defaultPagination);
 
         // Assert
         result.IsSuccess.Should().BeTrue();
@@ -130,6 +115,120 @@ public class GetStudentHandlerTests : IDisposable
         returnedStudent.Email.Should().Be("test@example.com");
         returnedStudent.FirstName.Should().Be("John");
         returnedStudent.LastName.Should().Be("Doe");
+    }
+
+    [Fact]
+    public async Task GetAllAsync_WithPagination_ShouldReturnCorrectPage()
+    {
+        // Arrange
+        for (int i = 1; i <= 25; i++)
+        {
+            var student = Student.CreateFromInvitation($"student{i}@example.com", $"First{i}", $"Last{i}", i);
+            _dbContext.Students.Add(student);
+        }
+        await _dbContext.SaveChangesAsync();
+
+        var pagination = new PaginationRequest(Page: 2, Limit: 10);
+
+        // Act
+        var result = await _handler.GetAllAsync(pagination);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Students.Should().HaveCount(10);
+        result.Value.Pagination.Total.Should().Be(25);
+        result.Value.Pagination.Page.Should().Be(2);
+        result.Value.Pagination.Limit.Should().Be(10);
+        result.Value.Pagination.TotalPages.Should().Be(3);
+    }
+
+    [Fact]
+    public async Task GetAllAsync_WithSorting_ShouldReturnSortedResults()
+    {
+        // Arrange
+        var studentA = Student.CreateFromInvitation("a@example.com", "Alice", "Zeta", 1);
+        var studentB = Student.CreateFromInvitation("b@example.com", "Bob", "Alpha", 2);
+        var studentC = Student.CreateFromInvitation("c@example.com", "Charlie", "Beta", 3);
+        
+        _dbContext.Students.AddRange(studentA, studentB, studentC);
+        await _dbContext.SaveChangesAsync();
+
+        var pagination = new PaginationRequest(OrderBy: "lastName:asc");
+
+        // Act
+        var result = await _handler.GetAllAsync(pagination);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        var students = result.Value.Students.ToList();
+        students[0].LastName.Should().Be("Alpha");
+        students[1].LastName.Should().Be("Beta");
+        students[2].LastName.Should().Be("Zeta");
+    }
+
+    [Fact]
+    public async Task GetAllAsync_WithDescendingSorting_ShouldReturnDescendingResults()
+    {
+        // Arrange
+        var studentA = Student.CreateFromInvitation("a@example.com", "Alice", "Zeta", 1);
+        var studentB = Student.CreateFromInvitation("b@example.com", "Bob", "Alpha", 2);
+        
+        _dbContext.Students.AddRange(studentA, studentB);
+        await _dbContext.SaveChangesAsync();
+
+        var pagination = new PaginationRequest(OrderBy: "lastName:desc");
+
+        // Act
+        var result = await _handler.GetAllAsync(pagination);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        var students = result.Value.Students.ToList();
+        students[0].LastName.Should().Be("Zeta");
+        students[1].LastName.Should().Be("Alpha");
+    }
+
+    [Fact]
+    public async Task GetAllAsync_WithMultipleSorting_ShouldApplyAllSorts()
+    {
+        // Arrange
+        var student1 = Student.CreateFromInvitation("a@example.com", "Alice", "Smith", 1);
+        var student2 = Student.CreateFromInvitation("b@example.com", "Bob", "Smith", 2);
+        var student3 = Student.CreateFromInvitation("c@example.com", "Charlie", "Doe", 3);
+        
+        _dbContext.Students.AddRange(student1, student2, student3);
+        await _dbContext.SaveChangesAsync();
+
+        var pagination = new PaginationRequest(OrderBy: "lastName:asc,firstName:desc");
+
+        // Act
+        var result = await _handler.GetAllAsync(pagination);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        var students = result.Value.Students.ToList();
+        students[0].LastName.Should().Be("Doe");
+        students[1].FirstName.Should().Be("Bob"); // Smith, Bob before Alice (desc)
+        students[2].FirstName.Should().Be("Alice");
+    }
+
+    [Fact]
+    public async Task GetAllAsync_WithInvalidSortField_ShouldUseDefaultSort()
+    {
+        // Arrange
+        var student = Student.CreateFromInvitation("test@example.com", "John", "Doe", 1);
+        _dbContext.Students.Add(student);
+        await _dbContext.SaveChangesAsync();
+
+        var pagination = new PaginationRequest(OrderBy: "invalidField:asc");
+
+        // Act
+        var result = await _handler.GetAllAsync(pagination);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Students.Should().HaveCount(1);
+        result.Value.Pagination.OrderBy.Should().ContainKey("id"); // Default sort
     }
 
     #endregion

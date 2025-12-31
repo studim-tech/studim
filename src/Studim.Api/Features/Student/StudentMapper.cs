@@ -1,19 +1,27 @@
-﻿using Studim.Api.Features.Student.Create;
+﻿using Studim.Api.Domain;
+using Studim.Api.Features.Student.Create;
 using Studim.Api.Features.Student.Get;
+using Studim.Api.Features.Student.StatusGet;
 using Studim.Api.Features.Student.Update;
 
 namespace Studim.Api.Features.Student;
 
 public static class StudentMapper
 {
-    #region ToDomain
+    #region Student ToDomain
 
-    public static Domain.Student ToDomain(this CreateStudentRequest request, long invitationId) =>
-        Domain.Student.CreateFromInvitation(request.Email, request.FirstName, request.LastName, invitationId);
+    public static Domain.Student ToDomain(
+        this CreateStudentRequest request, 
+        long invitationId) 
+        => Domain.Student.CreateFromInvitation(
+            email: request.Email, 
+            firstName: request.FirstName, 
+            lastName: request.LastName, 
+            invitationId: invitationId);
     
     #endregion
     
-    #region ToResponse
+    #region Student ToResponse
     
     public static CreateStudentResponse ToResponse(this Domain.Student student) =>
         new(
@@ -36,9 +44,39 @@ public static class StudentMapper
             student.FirstName,
             student.LastName);
     
-    public static GetAllStudentsResponse ToGetResponse(this IEnumerable<Domain.Student> students) =>
-        new(
-            students.Select(s => s.ToGetResponse()));
+    #endregion
+    
+    #region Student Status History ToDomain
+    public static StudentStatusHistory ToDomain(
+        this StatusUpdate.UpdateStatusRequest request, 
+        long studentId, 
+        StudentStatus previousStatus) 
+        => StudentStatusHistory.Create(
+            studentId: studentId, 
+            fromStatus: previousStatus, 
+            toStatus: request.Status, 
+            comment: request.Comment);
+    #endregion
+    
+    #region Student Status History ToResponse
+    public static StatusUpdate.UpdateStatusResponse ToResponse(
+        this Domain.Student student,
+        StudentStatus previousStatus,
+        IReadOnlyList<StudentStatus> allowedNextStatuses)
+        => new(
+            StudentId: student.Id,
+            PreviousStatus: previousStatus,
+            CurrentStatus: student.Status,
+            AllowedNextStatuses: allowedNextStatuses);
+    
+    public static StatusHistoryResponse ToResponse(
+        this StudentStatusHistory history)
+        => new(
+            history.Id,
+            history.FromStatus,
+            history.ToStatus,
+            history.Comment,
+            history.CreatedAt);
     
     #endregion
 }

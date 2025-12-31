@@ -1,4 +1,6 @@
-namespace Studim.Api.Common;
+using Studim.Api.Domain;
+
+namespace Studim.Api.Common.Result;
 
 /// <summary>
 /// Represents an error with a code and description.
@@ -48,4 +50,7 @@ public static class StudentErrors
     
     public static Error ValidationFailed(string message)
         => Error.Validation(message);
+    
+    public static Error InvalidStatusTransition(long studentId, StudentStatus fromStatus, StudentStatus toStatus) 
+        => Error.Validation($"Invalid status transition for student ID '{studentId}': from '{fromStatus}' to '{toStatus}'.");
 }

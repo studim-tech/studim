@@ -2,9 +2,12 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Studim.Api.Common.Pagination;
 using Studim.Api.Domain;
 using Studim.Api.Features.Student.Create;
 using Studim.Api.Features.Student.Get;
+using Studim.Api.Features.Student.StatusGet;
+using Studim.Api.Features.Student.StatusUpdate;
 using Studim.Api.Features.Student.Update;
 using Studim.Api.Infrastructure;
 
@@ -137,6 +140,7 @@ public class StudentEndpointsTests : IClassFixture<StudimApiFactory>, IAsyncLife
         
         var result = await response.Content.ReadFromJsonAsync<GetAllStudentsResponse>();
         result!.Students.Should().BeEmpty();
+        result.Pagination.Total.Should().Be(0);
     }
 
     [Fact]
@@ -154,25 +158,70 @@ public class StudentEndpointsTests : IClassFixture<StudimApiFactory>, IAsyncLife
         
         var result = await response.Content.ReadFromJsonAsync<GetAllStudentsResponse>();
         result!.Students.Should().HaveCount(2);
+        result.Pagination.Total.Should().Be(2);
     }
 
     [Fact]
-    public async Task GetAllStudents_ShouldNotReturnDeletedStudents()
+    public async Task GetAllStudents_WithPagination_ShouldReturnCorrectPage()
     {
         // Arrange
-        var studentId = await CreateStudentAsync("john@example.com", "John", "Doe");
-        await SoftDeleteStudentAsync(studentId);
-        await CreateStudentAsync("jane@example.com", "Jane", "Smith");
+        for (int i = 1; i <= 15; i++)
+        {
+            await CreateStudentAsync($"student{i}@example.com", $"First{i}", $"Last{i}");
+        }
 
         // Act
-        var response = await _client.GetAsync("/students");
+        var response = await _client.GetAsync("/students?page=2&limit=5");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         
         var result = await response.Content.ReadFromJsonAsync<GetAllStudentsResponse>();
-        result!.Students.Should().HaveCount(1);
-        result.Students.First().Email.Should().Be("jane@example.com");
+        result!.Students.Should().HaveCount(5);
+        result.Pagination.Page.Should().Be(2);
+        result.Pagination.Limit.Should().Be(5);
+        result.Pagination.Total.Should().Be(15);
+        result.Pagination.TotalPages.Should().Be(3);
+    }
+
+    [Fact]
+    public async Task GetAllStudents_WithSorting_ShouldReturnSortedResults()
+    {
+        // Arrange
+        await CreateStudentAsync("z@example.com", "Zack", "Alpha");
+        await CreateStudentAsync("a@example.com", "Alice", "Zeta");
+
+        // Act
+        var response = await _client.GetAsync("/students?orderBy=lastName:asc");
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        
+        var result = await response.Content.ReadFromJsonAsync<GetAllStudentsResponse>();
+        result!.Students.Should().HaveCount(2);
+        result.Students.First().LastName.Should().Be("Alpha");
+        result.Students.Last().LastName.Should().Be("Zeta");
+    }
+
+    [Fact]
+    public async Task GetAllStudents_WithMultipleSorting_ShouldApplyAllSorts()
+    {
+        // Arrange
+        await CreateStudentAsync("a@example.com", "Alice", "Smith");
+        await CreateStudentAsync("b@example.com", "Bob", "Smith");
+        await CreateStudentAsync("c@example.com", "Charlie", "Doe");
+
+        // Act
+        var response = await _client.GetAsync("/students?orderBy=lastName:asc,firstName:desc");
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        
+        var result = await response.Content.ReadFromJsonAsync<GetAllStudentsResponse>();
+        result!.Students.Should().HaveCount(3);
+        result.Students[0].LastName.Should().Be("Doe");
+        result.Students[1].FirstName.Should().Be("Bob"); // Smith, Bob before Alice (desc)
+        result.Students[2].FirstName.Should().Be("Alice");
     }
 
     #endregion
@@ -202,20 +251,6 @@ public class StudentEndpointsTests : IClassFixture<StudimApiFactory>, IAsyncLife
     {
         // Act
         var response = await _client.GetAsync("/students/999");
-
-        // Assert
-        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
-    }
-
-    [Fact]
-    public async Task GetStudentById_WithDeletedStudent_ShouldReturn404()
-    {
-        // Arrange
-        var studentId = await CreateStudentAsync("test@example.com", "John", "Doe");
-        await SoftDeleteStudentAsync(studentId);
-
-        // Act
-        var response = await _client.GetAsync($"/students/{studentId}");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
@@ -290,52 +325,172 @@ public class StudentEndpointsTests : IClassFixture<StudimApiFactory>, IAsyncLife
 
     #endregion
 
-    #region DELETE /students/{id}
+    #region PATCH /students/{id}/status
 
     [Fact]
-    public async Task DeleteStudent_WithExistingStudent_ShouldReturn204()
+    public async Task UpdateStatus_WithValidTransition_ShouldReturn200()
     {
         // Arrange
         var studentId = await CreateStudentAsync("test@example.com", "John", "Doe");
+        var request = new UpdateStatusRequest(StudentStatus.Relocation);
 
         // Act
-        var response = await _client.DeleteAsync($"/students/{studentId}");
+        var response = await _client.PatchAsJsonAsync($"/students/{studentId}/status", request);
 
         // Assert
-        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        
+        var result = await response.Content.ReadFromJsonAsync<UpdateStatusResponse>();
+        result!.PreviousStatus.Should().Be(StudentStatus.Application);
+        result.CurrentStatus.Should().Be(StudentStatus.Relocation);
+        result.AllowedNextStatuses.Should().Contain(StudentStatus.Legalization);
+        result.AllowedNextStatuses.Should().Contain(StudentStatus.Archived);
     }
 
     [Fact]
-    public async Task DeleteStudent_WithNonExistentStudent_ShouldReturn404()
+    public async Task UpdateStatus_WithInvalidTransition_ShouldReturn400()
     {
+        // Arrange
+        var studentId = await CreateStudentAsync("test@example.com", "John", "Doe");
+        var request = new UpdateStatusRequest(StudentStatus.Legalization); // Can't skip Relocation
+
         // Act
-        var response = await _client.DeleteAsync("/students/999");
+        var response = await _client.PatchAsJsonAsync($"/students/{studentId}/status", request);
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task UpdateStatus_WithNonExistentStudent_ShouldReturn404()
+    {
+        // Arrange
+        var request = new UpdateStatusRequest(StudentStatus.Relocation);
+
+        // Act
+        var response = await _client.PatchAsJsonAsync("/students/999/status", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
     [Fact]
-    public async Task DeleteStudent_ShouldSoftDelete()
+    public async Task UpdateStatus_ShouldCreateHistoryRecord()
+    {
+        // Arrange
+        var studentId = await CreateStudentAsync("test@example.com", "John", "Doe");
+        var request = new UpdateStatusRequest(StudentStatus.Relocation, "Moving to relocation");
+
+        // Act
+        await _client.PatchAsJsonAsync($"/students/{studentId}/status", request);
+
+        // Assert
+        using var scope = _factory.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var history = await dbContext.StudentStatusHistory
+            .FirstOrDefaultAsync(h => h.StudentId == studentId);
+        
+        history.Should().NotBeNull();
+        history!.FromStatus.Should().Be(StudentStatus.Application);
+        history.ToStatus.Should().Be(StudentStatus.Relocation);
+        history.Comment.Should().Be("Moving to relocation");
+    }
+
+    [Fact]
+    public async Task UpdateStatus_MultipleTransitions_ShouldTrackAllHistory()
+    {
+        // Arrange
+        var studentId = await CreateStudentAsync("test@example.com", "John", "Doe");
+
+        // Act - Transition through all statuses
+        await _client.PatchAsJsonAsync($"/students/{studentId}/status", 
+            new UpdateStatusRequest(StudentStatus.Relocation, "Step 1"));
+        await _client.PatchAsJsonAsync($"/students/{studentId}/status", 
+            new UpdateStatusRequest(StudentStatus.Legalization, "Step 2"));
+        await _client.PatchAsJsonAsync($"/students/{studentId}/status", 
+            new UpdateStatusRequest(StudentStatus.Archived, "Step 3"));
+
+        // Assert
+        using var scope = _factory.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var historyCount = await dbContext.StudentStatusHistory
+            .Where(h => h.StudentId == studentId)
+            .CountAsync();
+        
+        historyCount.Should().Be(3);
+    }
+
+    #endregion
+
+    #region GET /students/{id}/status/history
+
+    [Fact]
+    public async Task GetStatusHistory_WithExistingStudent_ShouldReturn200()
+    {
+        // Arrange
+        var studentId = await CreateStudentAsync("test@example.com", "John", "Doe");
+        await _client.PatchAsJsonAsync($"/students/{studentId}/status", 
+            new UpdateStatusRequest(StudentStatus.Relocation, "First transition"));
+
+        // Act
+        var response = await _client.GetAsync($"/students/{studentId}/status/history");
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        
+        var result = await response.Content.ReadFromJsonAsync<List<StatusHistoryResponse>>();
+        result.Should().HaveCount(1);
+        result![0].FromStatus.Should().Be(StudentStatus.Application);
+        result[0].ToStatus.Should().Be(StudentStatus.Relocation);
+        result[0].Comment.Should().Be("First transition");
+    }
+
+    [Fact]
+    public async Task GetStatusHistory_WithNoHistory_ShouldReturnEmptyList()
     {
         // Arrange
         var studentId = await CreateStudentAsync("test@example.com", "John", "Doe");
 
         // Act
-        await _client.DeleteAsync($"/students/{studentId}");
+        var response = await _client.GetAsync($"/students/{studentId}/status/history");
 
-        // Assert - Student should not be found via API
-        var getResponse = await _client.GetAsync($"/students/{studentId}");
-        getResponse.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        
+        var result = await response.Content.ReadFromJsonAsync<List<StatusHistoryResponse>>();
+        result.Should().BeEmpty();
+    }
 
-        // But should still exist in database
-        using var scope = _factory.Services.CreateScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var student = await dbContext.Students
-            .IgnoreQueryFilters()
-            .FirstOrDefaultAsync(s => s.Id == studentId);
-        student.Should().NotBeNull();
-        student!.DeletedAt.Should().NotBeNull();
+    [Fact]
+    public async Task GetStatusHistory_WithNonExistentStudent_ShouldReturn404()
+    {
+        // Act
+        var response = await _client.GetAsync("/students/999/status/history");
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task GetStatusHistory_ShouldReturnOrderedByMostRecentFirst()
+    {
+        // Arrange
+        var studentId = await CreateStudentAsync("test@example.com", "John", "Doe");
+        
+        await _client.PatchAsJsonAsync($"/students/{studentId}/status", 
+            new UpdateStatusRequest(StudentStatus.Relocation, "First"));
+        await Task.Delay(10);
+        await _client.PatchAsJsonAsync($"/students/{studentId}/status", 
+            new UpdateStatusRequest(StudentStatus.Legalization, "Second"));
+
+        // Act
+        var response = await _client.GetAsync($"/students/{studentId}/status/history");
+
+        // Assert
+        var result = await response.Content.ReadFromJsonAsync<List<StatusHistoryResponse>>();
+        result.Should().HaveCount(2);
+        result![0].ToStatus.Should().Be(StudentStatus.Legalization); // Most recent first
+        result[1].ToStatus.Should().Be(StudentStatus.Relocation);
     }
 
     #endregion
@@ -400,16 +555,6 @@ public class StudentEndpointsTests : IClassFixture<StudimApiFactory>, IAsyncLife
         await dbContext.SaveChangesAsync();
         
         return student.Id;
-    }
-
-    private async Task SoftDeleteStudentAsync(long studentId)
-    {
-        using var scope = _factory.Services.CreateScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        
-        var student = await dbContext.Students.FindAsync(studentId);
-        student!.Delete();
-        await dbContext.SaveChangesAsync();
     }
 
     #endregion

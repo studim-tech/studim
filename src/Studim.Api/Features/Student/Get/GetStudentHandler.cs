@@ -1,6 +1,7 @@
-using Studim.Api.Common;
+using Studim.Api.Common.Pagination;
 using Studim.Api.Infrastructure;
 using Microsoft.EntityFrameworkCore;
+using Studim.Api.Common.Result;
 
 namespace Studim.Api.Features.Student.Get;
 
@@ -8,17 +9,36 @@ public record GetStudentResponse(
     long Id, string Email, string FirstName, string LastName);
 
 public record GetAllStudentsResponse(
-    IEnumerable<GetStudentResponse> Students);
+    IReadOnlyList<GetStudentResponse> Students,
+    PaginationMeta Pagination);
 
 public interface IGetStudentHandler
 {
-    Task<Result<GetStudentResponse>> GetByIdAsync(long id, CancellationToken ct = default);
-    Task<Result<GetAllStudentsResponse>> GetAllAsync(CancellationToken ct = default);
+    /// <summary>
+    /// Gets a student by ID.
+    /// </summary>
+    /// <param name="id"></param>
+    /// <param name="ct"></param>
+    /// <returns></returns>
+    Task<Result<GetStudentResponse>> GetByIdAsync(
+        long id, CancellationToken ct = default);
+    
+    /// <summary>
+    /// Gets all students with pagination.
+    /// </summary>
+    /// <param name="pagination"></param>
+    /// <param name="ct"></param>
+    /// <returns></returns>
+    Task<Result<GetAllStudentsResponse>> GetAllAsync(
+        PaginationRequest pagination, 
+        CancellationToken ct);
 }
 
 public class GetStudentHandler(AppDbContext dbContext) : IGetStudentHandler
 {
-    public async Task<Result<GetStudentResponse>> GetByIdAsync(long id, CancellationToken ct = default)
+    private static readonly StudentSortConfiguration SortConfig = new();
+
+    public async Task<Result<GetStudentResponse>> GetByIdAsync(long id, CancellationToken ct)
     {
         var student = await dbContext.Students
             .AsNoTracking()
@@ -30,12 +50,12 @@ public class GetStudentHandler(AppDbContext dbContext) : IGetStudentHandler
         return student.ToGetResponse();
     }
 
-    public async Task<Result<GetAllStudentsResponse>> GetAllAsync(CancellationToken ct = default)
+    public async Task<Result<GetAllStudentsResponse>> GetAllAsync(PaginationRequest pagination, CancellationToken ct = default)
     {
-        var students = await dbContext.Students
+        var result = await dbContext.Students
             .AsNoTracking()
-            .ToListAsync(ct);
+            .ToPaginatedAsync(pagination, SortConfig, s => s.ToGetResponse(), ct);
 
-        return students.ToGetResponse();
+        return new GetAllStudentsResponse(result.Items, result.Pagination);
     }
 }

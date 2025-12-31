@@ -1,6 +1,7 @@
 ﻿using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common;
+using Studim.Api.Common.Result;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Student.Create;

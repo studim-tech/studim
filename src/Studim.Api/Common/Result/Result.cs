@@ -1,8 +1,5 @@
-namespace Studim.Api.Common;
+namespace Studim.Api.Common.Result;
 
-/// <summary>
-/// Represents a result of an operation that can either succeed or fail.
-/// </summary>
 public sealed class Result<TValue>
 {
     private readonly TValue? _value;
@@ -33,8 +30,8 @@ public sealed class Result<TValue>
         ? _error!
         : throw new InvalidOperationException("Cannot access Error on a successful result.");
 
-    public static Result<TValue> Success(TValue value) => new(value);
-    public static Result<TValue> Failure(Error error) => new(error);
+    private static Result<TValue> Success(TValue value) => new(value);
+    private static Result<TValue> Failure(Error error) => new(error);
 
     public static implicit operator Result<TValue>(TValue value) => Success(value);
     public static implicit operator Result<TValue>(Error error) => Failure(error);
@@ -45,9 +42,6 @@ public sealed class Result<TValue>
         => IsSuccess ? onSuccess(_value!) : onFailure(_error!);
 }
 
-/// <summary>
-/// Represents a result of an operation without a return value.
-/// </summary>
 public sealed class Result
 {
     private readonly Error? _error;

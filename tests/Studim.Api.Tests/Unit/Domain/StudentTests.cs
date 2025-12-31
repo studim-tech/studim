@@ -23,9 +23,10 @@ public class StudentTests
         student.FirstName.Should().Be("John");
         student.LastName.Should().Be("Doe");
         student.InvitationId.Should().Be(invitationId);
+        student.Status.Should().Be(StudentStatus.Application);
         student.CreatedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(1));
+        student.StatusChangedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(1));
         student.UpdatedAt.Should().BeNull();
-        student.DeletedAt.Should().BeNull();
     }
 
     [Fact]
@@ -109,37 +110,145 @@ public class StudentTests
 
     #endregion
 
-    #region Delete Tests
+    #region ChangeStatus Tests
 
-    [Fact]
-    public void Delete_ShouldSetDeletedAt()
+    [Theory]
+    [InlineData(StudentStatus.Application, StudentStatus.Relocation, true)]
+    [InlineData(StudentStatus.Application, StudentStatus.Archived, true)]
+    [InlineData(StudentStatus.Application, StudentStatus.Legalization, false)]
+    [InlineData(StudentStatus.Relocation, StudentStatus.Legalization, true)]
+    [InlineData(StudentStatus.Relocation, StudentStatus.Archived, true)]
+    [InlineData(StudentStatus.Relocation, StudentStatus.Application, false)]
+    [InlineData(StudentStatus.Legalization, StudentStatus.Archived, true)]
+    [InlineData(StudentStatus.Legalization, StudentStatus.Relocation, false)]
+    [InlineData(StudentStatus.Archived, StudentStatus.Application, false)]
+    [InlineData(StudentStatus.Archived, StudentStatus.Relocation, false)]
+    [InlineData(StudentStatus.Archived, StudentStatus.Legalization, false)]
+    public void ChangeStatus_ShouldValidateTransitions(StudentStatus from, StudentStatus to, bool expected)
     {
         // Arrange
-        var student = Student.CreateFromInvitation("test@example.com", "John", "Doe", 1);
+        var student = CreateStudentWithStatus(from);
 
         // Act
-        student.Delete();
+        var result = student.ChangeStatus(to);
 
         // Assert
-        student.DeletedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(1));
+        result.Should().Be(expected);
+        if (expected)
+        {
+            student.Status.Should().Be(to);
+            student.StatusChangedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(1));
+        }
+        else
+        {
+            student.Status.Should().Be(from);
+        }
     }
 
     [Fact]
-    public void Delete_CalledMultipleTimes_ShouldUpdateDeletedAt()
+    public void ChangeStatus_WhenSuccessful_ShouldUpdateStatusChangedAt()
     {
         // Arrange
         var student = Student.CreateFromInvitation("test@example.com", "John", "Doe", 1);
-        student.Delete();
-        var firstDeletedAt = student.DeletedAt;
-        
-        // Small delay to ensure different timestamp
-        Thread.Sleep(10);
+        var initialStatusChangedAt = student.StatusChangedAt;
 
         // Act
-        student.Delete();
+        Thread.Sleep(10); // Small delay to ensure time difference
+        var result = student.ChangeStatus(StudentStatus.Relocation);
 
         // Assert
-        student.DeletedAt.Should().NotBe(firstDeletedAt);
+        result.Should().BeTrue();
+        student.StatusChangedAt.Should().BeAfter(initialStatusChangedAt!.Value);
+    }
+
+    [Fact]
+    public void ChangeStatus_WhenFailed_ShouldNotUpdateStatusChangedAt()
+    {
+        // Arrange
+        var student = Student.CreateFromInvitation("test@example.com", "John", "Doe", 1);
+        var initialStatusChangedAt = student.StatusChangedAt;
+
+        // Act
+        var result = student.ChangeStatus(StudentStatus.Legalization); // Invalid transition
+
+        // Assert
+        result.Should().BeFalse();
+        student.StatusChangedAt.Should().Be(initialStatusChangedAt);
+    }
+
+    #endregion
+
+    #region GetAllowedNextStatuses Tests
+
+    [Fact]
+    public void GetAllowedNextStatuses_FromApplication_ShouldReturnRelocationAndArchived()
+    {
+        // Arrange
+        var student = Student.CreateFromInvitation("test@example.com", "John", "Doe", 1);
+
+        // Act
+        var result = student.GetAllowedNextStatuses();
+
+        // Assert
+        result.Should().BeEquivalentTo([StudentStatus.Relocation, StudentStatus.Archived]);
+    }
+
+    [Fact]
+    public void GetAllowedNextStatuses_FromRelocation_ShouldReturnLegalizationAndArchived()
+    {
+        // Arrange
+        var student = CreateStudentWithStatus(StudentStatus.Relocation);
+
+        // Act
+        var result = student.GetAllowedNextStatuses();
+
+        // Assert
+        result.Should().BeEquivalentTo([StudentStatus.Legalization, StudentStatus.Archived]);
+    }
+
+    [Fact]
+    public void GetAllowedNextStatuses_FromLegalization_ShouldReturnArchived()
+    {
+        // Arrange
+        var student = CreateStudentWithStatus(StudentStatus.Legalization);
+
+        // Act
+        var result = student.GetAllowedNextStatuses();
+
+        // Assert
+        result.Should().BeEquivalentTo([StudentStatus.Archived]);
+    }
+
+    [Fact]
+    public void GetAllowedNextStatuses_FromArchived_ShouldReturnEmpty()
+    {
+        // Arrange
+        var student = CreateStudentWithStatus(StudentStatus.Archived);
+
+        // Act
+        var result = student.GetAllowedNextStatuses();
+
+        // Assert
+        result.Should().BeEmpty();
+    }
+
+    #endregion
+
+    #region Helper Methods
+
+    private static Student CreateStudentWithStatus(StudentStatus status)
+    {
+        var student = Student.CreateFromInvitation("test@example.com", "John", "Doe", 1);
+        
+        // Transition through states to reach the target status
+        if (status >= StudentStatus.Relocation)
+            student.ChangeStatus(StudentStatus.Relocation);
+        if (status >= StudentStatus.Legalization)
+            student.ChangeStatus(StudentStatus.Legalization);
+        if (status == StudentStatus.Archived)
+            student.ChangeStatus(StudentStatus.Archived);
+        
+        return student;
     }
 
     #endregion

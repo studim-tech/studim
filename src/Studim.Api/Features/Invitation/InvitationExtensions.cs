@@ -1,6 +1,6 @@
 using Studim.Api.Features.Invitation.Create;
 
-namespace Studim.Api.Extensions;
+namespace Studim.Api.Features.Invitation;
 
 public static class InvitationExtensions
 {

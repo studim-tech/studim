@@ -1,4 +1,5 @@
 ﻿using Studim.Api.Common;
+using Studim.Api.Common.Result;
 
 namespace Studim.Api.Features.Invitation.Create;
 

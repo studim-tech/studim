@@ -1,10 +1,10 @@
-using FluentValidation;
 using Studim.Api.Features.Student.Create;
-using Studim.Api.Features.Student.Delete;
 using Studim.Api.Features.Student.Get;
+using Studim.Api.Features.Student.StatusGet;
+using Studim.Api.Features.Student.StatusUpdate;
 using Studim.Api.Features.Student.Update;
 
-namespace Studim.Api.Extensions;
+namespace Studim.Api.Features.Student;
 
 public static class StudentExtensions
 {
@@ -13,7 +13,8 @@ public static class StudentExtensions
         services.AddScoped<ICreateStudentHandler, CreateStudentHandler>();
         services.AddScoped<IGetStudentHandler, GetStudentHandler>();
         services.AddScoped<IUpdateStudentHandler, UpdateStudentHandler>();
-        services.AddScoped<IDeleteStudentHandler, DeleteStudentHandler>();
+        services.AddScoped<IUpdateStatusHandler, UpdateStudentStatusHandler>();
+        services.AddScoped<IGetStatusHistoryHandler, GetStudentStatusHistoryHandler>();
     }
 
     public static void MapStudentEndpoints(this IEndpointRouteBuilder app)
@@ -23,6 +24,7 @@ public static class StudentExtensions
         group.MapCreateStudentEndpoint();
         group.MapGetStudentEndpoints();
         group.MapUpdateStudentEndpoint();
-        group.MapDeleteStudentEndpoint();
+        group.MapUpdateStatusEndpoint();
+        group.MapGetStatusHistoryEndpoint();
     }
 }

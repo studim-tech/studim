@@ -2,6 +2,7 @@ using FluentValidation;
 using Studim.Api.Common;
 using Studim.Api.Infrastructure;
 using Microsoft.EntityFrameworkCore;
+using Studim.Api.Common.Result;
 
 namespace Studim.Api.Features.Student.Update;
 
