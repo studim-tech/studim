@@ -33,7 +33,7 @@ public class GetStatusHistoryHandlerTests : IAsyncLifetime
     public async Task HandleAsync_WithNonExistentStudent_ShouldReturnNotFoundError()
     {
         // Act
-        var result = await _handler.HandleAsync(999, CancellationToken.None);
+        var result = await _handler.HandleHistoryStatusesAsync(999, CancellationToken.None);
 
         // Assert
         result.IsSuccess.Should().BeFalse();
@@ -47,11 +47,11 @@ public class GetStatusHistoryHandlerTests : IAsyncLifetime
         var student = await CreateStudentAsync();
 
         // Act
-        var result = await _handler.HandleAsync(student.Id, CancellationToken.None);
+        var result = await _handler.HandleHistoryStatusesAsync(student.Id, CancellationToken.None);
 
         // Assert
         result.IsSuccess.Should().BeTrue();
-        result.Value.Should().BeEmpty();
+        result.Value!.StatusHistories.Should().BeEmpty();
     }
 
     [Fact]
@@ -63,11 +63,11 @@ public class GetStatusHistoryHandlerTests : IAsyncLifetime
         await CreateHistoryRecordAsync(student.Id, StudentStatus.Relocation, StudentStatus.Legalization, "Second transition");
 
         // Act
-        var result = await _handler.HandleAsync(student.Id, CancellationToken.None);
+        var result = await _handler.HandleHistoryStatusesAsync(student.Id, CancellationToken.None);
 
         // Assert
         result.IsSuccess.Should().BeTrue();
-        result.Value.Should().HaveCount(2);
+        result.Value!.StatusHistories.Should().HaveCount(2);
     }
 
     [Fact]
@@ -80,12 +80,12 @@ public class GetStatusHistoryHandlerTests : IAsyncLifetime
         await CreateHistoryRecordAsync(student.Id, StudentStatus.Relocation, StudentStatus.Legalization, "Second");
 
         // Act
-        var result = await _handler.HandleAsync(student.Id, CancellationToken.None);
+        var result = await _handler.HandleHistoryStatusesAsync(student.Id, CancellationToken.None);
 
         // Assert
         result.IsSuccess.Should().BeTrue();
-        result.Value![0].ToStatus.Should().Be(StudentStatus.Legalization);
-        result.Value[1].ToStatus.Should().Be(StudentStatus.Relocation);
+        result.Value!.StatusHistories[0].ToStatus.Should().Be(StudentStatus.Legalization);
+        result.Value.StatusHistories[1].ToStatus.Should().Be(StudentStatus.Relocation);
     }
 
     [Fact]
@@ -96,11 +96,11 @@ public class GetStatusHistoryHandlerTests : IAsyncLifetime
         await CreateHistoryRecordAsync(student.Id, StudentStatus.Application, StudentStatus.Relocation, "Test comment");
 
         // Act
-        var result = await _handler.HandleAsync(student.Id, CancellationToken.None);
+        var result = await _handler.HandleHistoryStatusesAsync(student.Id, CancellationToken.None);
 
         // Assert
         result.IsSuccess.Should().BeTrue();
-        var history = result.Value!.Single();
+        var history = result.Value!.StatusHistories.Single();
         history.FromStatus.Should().Be(StudentStatus.Application);
         history.ToStatus.Should().Be(StudentStatus.Relocation);
         history.Comment.Should().Be("Test comment");
@@ -118,12 +118,12 @@ public class GetStatusHistoryHandlerTests : IAsyncLifetime
         await CreateHistoryRecordAsync(student2.Id, StudentStatus.Application, StudentStatus.Archived, "Student 2");
 
         // Act
-        var result = await _handler.HandleAsync(student1.Id, CancellationToken.None);
+        var result = await _handler.HandleHistoryStatusesAsync(student1.Id, CancellationToken.None);
 
         // Assert
         result.IsSuccess.Should().BeTrue();
-        result.Value.Should().HaveCount(1);
-        result.Value!.Single().Comment.Should().Be("Student 1");
+        result.Value.StatusHistories.Should().HaveCount(1);
+        result.Value!.StatusHistories.Single().Comment.Should().Be("Student 1");
     }
 
     #endregion
