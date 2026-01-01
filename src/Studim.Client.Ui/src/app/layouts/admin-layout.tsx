@@ -4,7 +4,7 @@ import { TopBar } from './top-bar';
 import {useHealthCheck} from "../../hooks/useHealthCheck";
 
 const menuItems = [
-  { id: "/", path: "/", label: "Студенти1", icon: Users },
+  { id: "/", path: "/", label: "Студенти", icon: Users },
   { id: "/documents", path: "/documents", label: "Документи", icon: AlertCircle },
 ];
 
