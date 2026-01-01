@@ -1,4 +1,4 @@
-name: Deploy to Production
+name: Manual Deploy
 
 on:
   workflow_dispatch:
@@ -11,8 +11,9 @@ on:
           - frontend
           - backend
           - both
+        default: both
       tag:
-        description: 'Docker image tag (leave empty for latest from main branch)'
+        description: 'Docker image tag (leave empty for latest from Docker Hub)'
         required: false
         default: ''
         type: string
@@ -20,6 +21,9 @@ on:
 jobs:
   deploy:
     runs-on: self-hosted
+    environment:
+      name: production
+      url: https://app.vsakhnenko.uk
     
     steps:
       - name: Determine Tag
