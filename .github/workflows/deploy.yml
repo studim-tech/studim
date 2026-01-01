@@ -47,19 +47,11 @@ jobs:
             docker-compose -f docker-compose.prod.yaml pull ${{ inputs.service }}
           fi
           
-          echo "� Stopping old containers..."
-          docker stop studim_${{ inputs.service }} 2>/dev/null || true
-          docker rm studim_${{ inputs.service }} 2>/dev/null || true
+          echo "🛑 Stopping all containers..."
+          docker-compose -f docker-compose.prod.yaml down
           
-          # Clean up any orphaned containers
-          docker ps -a --filter "name=studim_" --filter "status=exited" -q | xargs -r docker rm
-          
-          echo "🚀 Deploying..."
-          if [ "${{ inputs.service }}" = "both" ]; then
-            docker-compose -f docker-compose.prod.yaml up -d frontend backend
-          else
-            docker-compose -f docker-compose.prod.yaml up -d ${{ inputs.service }}
-          fi
+          echo "🚀 Starting services..."
+          docker-compose -f docker-compose.prod.yaml up -d
           
           echo "🧹 Cleaning up..."
           docker image prune -f
