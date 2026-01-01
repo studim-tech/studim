@@ -42,23 +42,23 @@ jobs:
           
           echo "🐳 Pulling new images..."
           if [ "${{ inputs.service }}" = "both" ]; then
-            sudo docker-compose -f docker-compose.prod.yaml pull frontend backend
+            docker-compose -f docker-compose.prod.yaml pull frontend backend
           else
-            sudo docker-compose -f docker-compose.prod.yaml pull ${{ inputs.service }}
+            docker-compose -f docker-compose.prod.yaml pull ${{ inputs.service }}
           fi
           
           echo "🚀 Deploying..."
           if [ "${{ inputs.service }}" = "both" ]; then
-            sudo docker-compose -f docker-compose.prod.yaml up -d frontend backend
+            docker-compose -f docker-compose.prod.yaml up -d frontend backend
           else
-            sudo docker-compose -f docker-compose.prod.yaml up -d ${{ inputs.service }}
+            docker-compose -f docker-compose.prod.yaml up -d ${{ inputs.service }}
           fi
           
           echo "🧹 Cleaning up..."
-          sudo docker image prune -f
+          docker image prune -f
           
           echo "✅ Deployment complete!"
-          sudo docker ps --filter name=studim
+          docker ps --filter name=studim
       
       - name: Deployment Summary
         if: success()
