@@ -121,7 +121,7 @@ jobs:
           docker-compose -f docker-compose.prod.yaml pull frontend backend
           
           echo "🛑 Stopping all containers..."
-          docker-compose -f docker-compose.prod.yaml down
+          docker-compose -f docker-compose.prod.yaml down --remove-orphans
           
           echo "🚀 Starting services..."
           docker-compose -f docker-compose.prod.yaml up -d
