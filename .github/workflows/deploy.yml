@@ -49,8 +49,12 @@ jobs:
           
           echo "🚀 Deploying..."
           if [ "${{ inputs.service }}" = "both" ]; then
+            docker-compose -f docker-compose.prod.yaml stop frontend backend
+            docker-compose -f docker-compose.prod.yaml rm -f frontend backend
             docker-compose -f docker-compose.prod.yaml up -d frontend backend
           else
+            docker-compose -f docker-compose.prod.yaml stop ${{ inputs.service }}
+            docker-compose -f docker-compose.prod.yaml rm -f ${{ inputs.service }}
             docker-compose -f docker-compose.prod.yaml up -d ${{ inputs.service }}
           fi
           
