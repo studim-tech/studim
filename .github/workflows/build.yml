@@ -1,0 +1,93 @@
+name: Build and Push Docker Images
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+
+jobs:
+  test-backend:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      
+      - name: Restore dependencies
+        run: dotnet restore
+      
+      - name: Build
+        run: dotnet build --no-restore --configuration Release
+      
+      - name: Run tests
+        run: dotnet test --no-build --configuration Release --verbosity normal --logger "trx;LogFileName=test-results.trx"
+      
+      - name: Upload test results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: '**/TestResults/**/*.trx'
+  
+  build-images:
+    runs-on: ubuntu-latest
+    needs: test-backend  # Only build if tests pass
+    if: github.ref == 'refs/heads/main'  # Only on main branch
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+      
+      - name: Get short SHA
+        id: sha
+        run: echo "short=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
+      
+      - name: Build and Push Backend
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: src/Studim.Api/Dockerfile
+          push: true
+          tags: |
+            studim/studim-backend:main-${{ steps.sha.outputs.short }}
+            studim/studim-backend:latest
+          cache-from: type=registry,ref=studim/studim-backend:latest
+          cache-to: type=inline
+      
+      - name: Build and Push Frontend
+        uses: docker/build-push-action@v5
+        with:
+          context: src/Studim.Client.Ui
+          file: src/Studim.Client.Ui/Dockerfile
+          push: true
+          tags: |
+            studim/studim-frontend:main-${{ steps.sha.outputs.short }}
+            studim/studim-frontend:latest
+          cache-from: type=registry,ref=studim/studim-frontend:latest
+          cache-to: type=inline
+      
+      - name: Summary
+        run: |
+          echo "### ✅ Images Built and Pushed" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- **Backend:** \`studim/studim-backend:main-${{ steps.sha.outputs.short }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **Frontend:** \`studim/studim-frontend:main-${{ steps.sha.outputs.short }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "🚀 Deploy via [Manual Deploy workflow](../actions/workflows/deploy.yml)" >> $GITHUB_STEP_SUMMARY
