@@ -1,0 +1,79 @@
+name: Deploy to Production
+
+on:
+  workflow_dispatch:
+    inputs:
+      service:
+        description: 'Service to deploy'
+        required: true
+        type: choice
+        options:
+          - frontend
+          - backend
+          - both
+      tag:
+        description: 'Docker image tag (e.g., main-abc123, latest)'
+        required: true
+        default: 'latest'
+        type: string
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    
+    steps:
+      - name: Deploy on Server
+        run: |
+          set -e
+          cd /home/vlad/studim/study-crm
+          
+          echo "📝 Updating configuration..."
+          
+          # Update .env file with new tags
+          if [ "${{ inputs.service }}" = "frontend" ] || [ "${{ inputs.service }}" = "both" ]; then
+            sed -i 's/FRONTEND_TAG=.*/FRONTEND_TAG=${{ inputs.tag }}/' .env || echo "FRONTEND_TAG=${{ inputs.tag }}" >> .env
+            sed -i 's|FRONTEND_IMAGE=.*|FRONTEND_IMAGE=studim/studim-frontend:${{ inputs.tag }}|' .env || echo "FRONTEND_IMAGE=studim/studim-frontend:${{ inputs.tag }}" >> .env
+          fi
+          
+          if [ "${{ inputs.service }}" = "backend" ] || [ "${{ inputs.service }}" = "both" ]; then
+            sed -i 's/BACKEND_TAG=.*/BACKEND_TAG=${{ inputs.tag }}/' .env || echo "BACKEND_TAG=${{ inputs.tag }}" >> .env
+            sed -i 's|BACKEND_IMAGE=.*|BACKEND_IMAGE=studim/studim-backend:${{ inputs.tag }}|' .env || echo "BACKEND_IMAGE=studim/studim-backend:${{ inputs.tag }}" >> .env
+          fi
+          
+          echo "🐳 Pulling new images..."
+          if [ "${{ inputs.service }}" = "both" ]; then
+            sudo docker-compose -f docker-compose.prod.yaml pull frontend backend
+          else
+            sudo docker-compose -f docker-compose.prod.yaml pull ${{ inputs.service }}
+          fi
+          
+          echo "🚀 Deploying..."
+          if [ "${{ inputs.service }}" = "both" ]; then
+            sudo docker-compose -f docker-compose.prod.yaml up -d frontend backend
+          else
+            sudo docker-compose -f docker-compose.prod.yaml up -d ${{ inputs.service }}
+          fi
+          
+          echo "🧹 Cleaning up..."
+          sudo docker image prune -f
+          
+          echo "✅ Deployment complete!"
+          sudo docker ps --filter name=studim
+      
+      - name: Deployment Summary
+        if: success()
+        run: |
+          echo "### ✅ Deployment Successful" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- **Service:** ${{ inputs.service }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Tag:** \`${{ inputs.tag }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **Time:** $(date -u +'%Y-%m-%d %H:%M:%S UTC')" >> $GITHUB_STEP_SUMMARY
+          echo "- **Deployed by:** @${{ github.actor }}" >> $GITHUB_STEP_SUMMARY
+      
+      - name: Deployment Failed
+        if: failure()
+        run: |
+          echo "### ❌ Deployment Failed" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Check the logs above for details." >> $GITHUB_STEP_SUMMARY
+          exit 1
