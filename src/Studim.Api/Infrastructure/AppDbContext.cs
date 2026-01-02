@@ -11,4 +11,5 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Domain.DocumentRequirement> DocumentRequirements { get; init; }
     public DbSet<Domain.StudentDocument> StudentDocuments { get; init; }
     public DbSet<Domain.DocumentBlob> DocumentBlobs { get; init; }
+    public DbSet<Domain.DocumentStateHistory> DocumentStateHistory { get; init; }
 }
