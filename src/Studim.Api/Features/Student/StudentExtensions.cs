@@ -1,8 +1,12 @@
-using Studim.Api.Features.Student.Create;
-using Studim.Api.Features.Student.Get;
+using FluentValidation;
+using Studim.Api.Features.Student.CreateStudent;
+using Studim.Api.Features.Student.GetAllStudents;
+using Studim.Api.Features.Student.GetDocuments;
 using Studim.Api.Features.Student.GetStatus;
-using Studim.Api.Features.Student.Update;
+using Studim.Api.Features.Student.GetStudent;
 using Studim.Api.Features.Student.UpdateStatus;
+using Studim.Api.Features.Student.UpdateStudent;
+using Studim.Api.Features.Student.UploadDocument;
 
 namespace Studim.Api.Features.Student;
 
@@ -12,19 +16,27 @@ public static class StudentExtensions
     {
         services.AddScoped<ICreateStudentHandler, CreateStudentHandler>();
         services.AddScoped<IGetStudentHandler, GetStudentHandler>();
+        services.AddScoped<IGetAllStudentsHandler, GetAllStudentsHandler>();
         services.AddScoped<IUpdateStudentHandler, UpdateStudentHandler>();
         services.AddScoped<IUpdateStatusHandler, UpdateStudentStatusHandler>();
         services.AddScoped<IGetStatusHandler, GetStudentStatusHandler>();
+        services.AddScoped<IGetStudentDocumentsHandler, GetStudentDocumentsHandler>();
+        services.AddScoped<IUploadStudentDocumentHandler, UploadStudentDocumentHandler>();
     }
 
     public static void MapStudentEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/students");
+        var group = app
+            .MapGroup("/students")
+            .WithTags("Students");
         
         group.MapCreateStudentEndpoint();
         group.MapGetStudentEndpoints();
+        group.MapGetAllStudentsEndpoints();
         group.MapUpdateStudentEndpoint();
         group.MapUpdateStatusEndpoint();
         group.MapGetStatusHistoryEndpoint();
+        group.MapGetStudentDocumentsEndpoints();
+        group.MapUploadStudentDocumentEndpoints();
     }
 }

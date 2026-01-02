@@ -1,10 +1,9 @@
 ﻿using FluentValidation;
 using Microsoft.EntityFrameworkCore;
-using Studim.Api.Common;
 using Studim.Api.Common.Result;
 using Studim.Api.Infrastructure;
 
-namespace Studim.Api.Features.Student.Create;
+namespace Studim.Api.Features.Student.CreateStudent;
 
 public record CreateStudentRequest(
     string Email, string FirstName, string LastName);
@@ -54,6 +53,6 @@ public class CreateStudentHandler(
         dbContext.Students.Add(student);
         
         await dbContext.SaveChangesAsync(ct);
-        return student.ToResponse();
+        return student.ToCreateStudentResponse();
     }
 }

@@ -1,10 +1,10 @@
-﻿using FluentValidation;
+using FluentValidation;
 
-namespace Studim.Api.Features.Student.Create;
+namespace Studim.Api.Features.Student.UpdateStudent;
 
-public class CreateStudentValidator : AbstractValidator<CreateStudentRequest>
+public class UpdateStudentValidator : AbstractValidator<UpdateStudentRequest>
 {
-    public CreateStudentValidator()
+    public UpdateStudentValidator()
     {
         RuleFor(x => x.FirstName)
             .NotEmpty()

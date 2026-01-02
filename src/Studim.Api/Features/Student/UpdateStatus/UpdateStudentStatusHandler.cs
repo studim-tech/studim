@@ -31,14 +31,11 @@ public interface IUpdateStatusHandler
         CancellationToken ct);
 }
 
-public class UpdateStudentStatusHandler(
-    IValidator<UpdateStatusRequest> validator,
-    AppDbContext dbContext) : IUpdateStatusHandler
+public sealed class UpdateStudentStatusHandler(
+    IValidator<UpdateStatusRequest> validator, AppDbContext dbContext) : IUpdateStatusHandler
 {
     public async Task<Result<UpdateStatusResponse>> HandleAsync(
-        long studentId, 
-        UpdateStatusRequest request, 
-        CancellationToken ct)
+        long studentId, UpdateStatusRequest request, CancellationToken ct)
     {
         var validationResult = await validator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)
@@ -54,12 +51,9 @@ public class UpdateStudentStatusHandler(
         if (!isSuccess)
             return StudentErrors.InvalidStatusTransition(studentId, previousStatus, request.Status);
         
-        var domain = request.ToDomain(studentId, previousStatus);
-
-        dbContext.StudentStatusHistory.Add(domain);
         await dbContext.SaveChangesAsync(ct);
 
         var allowedNextStatuses = student.GetAllowedNextStatuses();
-        return student.ToResponse(previousStatus, allowedNextStatuses);
+        return student.ToUpdateStatusResponse(previousStatus, allowedNextStatuses);
     }
 }

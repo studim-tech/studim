@@ -1,7 +1,6 @@
-using Studim.Api.Common;
 using Studim.Api.Common.Result;
 
-namespace Studim.Api.Features.Student.Update;
+namespace Studim.Api.Features.Student.UpdateStudent;
 
 public static class UpdateStudentEndpoint
 {
@@ -16,8 +15,6 @@ public static class UpdateStudentEndpoint
             var result = await handler.HandleAsync(id, request, ct);
             return result.ToApiResult();
         })
-        .WithName("UpdateStudent")
-        .WithTags("Students")
         .Produces<UpdateStudentResponse>()
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound);
     }

@@ -1,10 +1,9 @@
 using FluentValidation;
-using Studim.Api.Common;
-using Studim.Api.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Result;
+using Studim.Api.Infrastructure;
 
-namespace Studim.Api.Features.Student.Update;
+namespace Studim.Api.Features.Student.UpdateStudent;
 
 public record UpdateStudentRequest(
     string FirstName, string LastName);
@@ -42,9 +41,12 @@ public class UpdateStudentHandler(
         if (student is null)
             return StudentErrors.NotFound(id);
 
-        student.UpdateProfile(request.FirstName, request.LastName);
+        student.Update(
+            request.FirstName, 
+            request.LastName);
+        
         await dbContext.SaveChangesAsync(ct);
 
-        return student.ToUpdateResponse();
+        return student.ToUpdateStudentResponse();
     }
 }

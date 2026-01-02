@@ -1,10 +1,7 @@
-using Studim.Api.Common.Pagination;
+﻿using Studim.Api.Common.Pagination;
 
-namespace Studim.Api.Features.Student;
+namespace Studim.Api.Features.Student.GetAllStudents;
 
-/// <summary>
-/// Sort configuration for Student entity.
-/// </summary>
 public class StudentSortConfiguration : SortConfiguration<Domain.Student>
 {
     protected override void Configure()

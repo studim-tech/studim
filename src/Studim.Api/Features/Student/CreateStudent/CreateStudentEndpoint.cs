@@ -1,7 +1,6 @@
-﻿using Studim.Api.Common;
-using Studim.Api.Common.Result;
+﻿using Studim.Api.Common.Result;
 
-namespace Studim.Api.Features.Student.Create;
+namespace Studim.Api.Features.Student.CreateStudent;
 
 public static class CreateStudentEndpoint
 {
@@ -17,8 +16,6 @@ public static class CreateStudentEndpoint
             return result.ToApiResult(
                 createdUri: result.IsSuccess ? $"/students/{result.Value.Id}" : null);
         })
-        .WithName("CreateStudent")
-        .WithTags("Students")
         .Produces<CreateStudentResponse>(StatusCodes.Status201Created)
         .Produces<ProblemResponse>(StatusCodes.Status400BadRequest)
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound);

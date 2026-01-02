@@ -15,10 +15,6 @@ public static class UpdateStudentStatusEndpoint
             var result = await handler.HandleAsync(id, request, ct);
             return result.ToApiResult();
         })
-        .WithName("UpdateStudentStatus")
-        .WithTags("Students")
-        .WithSummary("Update student status (legalization workflow)")
-        .WithDescription("Transitions student to a new status. Valid transitions: Application → Relocation → Legalization → Archived. Can also archive from any non-archived status.")
         .Produces<UpdateStatusResponse>()
         .Produces<ProblemResponse>(StatusCodes.Status400BadRequest)
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound);

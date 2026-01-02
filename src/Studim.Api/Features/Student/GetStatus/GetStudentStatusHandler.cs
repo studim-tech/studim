@@ -9,7 +9,6 @@ public record StatusHistoryResponse(
     long Id,
     StudentStatus FromStatus,
     StudentStatus ToStatus,
-    string? Comment,
     DateTime CreatedAt);
 
 public record HistoryStatusesResponse(
@@ -54,10 +53,9 @@ public class GetStudentStatusHandler(AppDbContext dbContext) : IGetStatusHandler
             .AsNoTracking()
             .Where(h => h.StudentId == studentId)
             .OrderByDescending(h => h.CreatedAt)
-            .Select(h => h.ToResponse())
             .ToListAsync(ct);
 
-        return new HistoryStatusesResponse(history);
+        return history.ToHistoryStatusesResponse();
     }
 
     public async Task<Result<AvailableStatusesResponse>> HandleAvailableStatusesAsync(
@@ -70,6 +68,6 @@ public class GetStudentStatusHandler(AppDbContext dbContext) : IGetStatusHandler
         if (student is null)
             return StudentErrors.NotFound(studentId);
 
-        return new AvailableStatusesResponse(student.GetAllowedNextStatuses());
+        return student.GetAllowedNextStatuses().ToAvailableStatusesResponse();
     }
 }
