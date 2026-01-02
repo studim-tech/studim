@@ -6,7 +6,7 @@ using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Student.UpdateStatus;
 
-public record UpdateStatusRequest(
+public record UpdateStudentStatusRequest(
     StudentStatus Status, 
     string? Comment = null);
 
@@ -27,15 +27,15 @@ public interface IUpdateStatusHandler
     /// <returns></returns>
     Task<Result<UpdateStatusResponse>> HandleAsync(
         long studentId, 
-        UpdateStatusRequest request, 
+        UpdateStudentStatusRequest request, 
         CancellationToken ct);
 }
 
 public sealed class UpdateStudentStatusHandler(
-    IValidator<UpdateStatusRequest> validator, AppDbContext dbContext) : IUpdateStatusHandler
+    IValidator<UpdateStudentStatusRequest> validator, AppDbContext dbContext) : IUpdateStatusHandler
 {
     public async Task<Result<UpdateStatusResponse>> HandleAsync(
-        long studentId, UpdateStatusRequest request, CancellationToken ct)
+        long studentId, UpdateStudentStatusRequest request, CancellationToken ct)
     {
         var validationResult = await validator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)

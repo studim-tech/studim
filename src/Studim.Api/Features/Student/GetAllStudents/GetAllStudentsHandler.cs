@@ -19,19 +19,26 @@ public interface IGetAllStudentsHandler
     /// </summary>
     Task<Result<GetAllStudentsPaginatedResponse>> HandleAsync(
         PaginationRequest pagination, 
+        string? filter,
         CancellationToken ct);
 }
 
 public class GetAllStudentsHandler(AppDbContext dbContext) : IGetAllStudentsHandler
 {
     private static readonly StudentSortConfiguration SortConfig = new();
-
+    private static readonly StudentFilterConfiguration FilterConfig = new();
+    
     public async Task<Result<GetAllStudentsPaginatedResponse>> HandleAsync(
-        PaginationRequest pagination, CancellationToken ct = default)
+        PaginationRequest pagination, string? filter, CancellationToken ct = default)
     {
         var result = await dbContext.Students
             .AsNoTracking()
-            .ToPaginatedAsync(pagination, SortConfig, s => s.ToGetAllStudentsResponse(), ct);
+            .ToPaginatedAsync(
+                pagination, 
+                SortConfig,
+                FilterConfig,
+                filter,
+                s => s.ToGetAllStudentsResponse(), ct);
 
         return result.ToGetAllStudentsPaginatedResponse();
     }

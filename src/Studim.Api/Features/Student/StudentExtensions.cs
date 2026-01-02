@@ -22,6 +22,12 @@ public static class StudentExtensions
         services.AddScoped<IGetStatusHandler, GetStudentStatusHandler>();
         services.AddScoped<IGetStudentDocumentsHandler, GetStudentDocumentsHandler>();
         services.AddScoped<IUploadStudentDocumentHandler, UploadStudentDocumentHandler>();
+        
+        services.AddScoped<IValidator<CreateStudentRequest>, CreateStudentValidator>();
+        services.AddScoped<IValidator<UpdateStudentRequest>, UpdateStudentValidator>();
+        services.AddScoped<IValidator<UpdateStudentStatusRequest>, UpdateStudentStatusValidator>();
+        
+        services.AddScoped<IValidator<IFormFileCollection>, UploadStudentDocumentValidator>();
     }
 
     public static void MapStudentEndpoints(this IEndpointRouteBuilder app)

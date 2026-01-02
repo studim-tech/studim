@@ -1,4 +1,5 @@
-﻿using Studim.Api.Common.Result;
+﻿using Microsoft.AspNetCore.Mvc;
+using Studim.Api.Common.Result;
 
 namespace Studim.Api.Features.Student.CreateStudent;
 
@@ -7,9 +8,9 @@ public static class CreateStudentEndpoint
     public static void MapCreateStudentEndpoint(this IEndpointRouteBuilder app)
     {
         app.MapPost("/{invitationToken}", async (
-            string invitationToken,
-            CreateStudentRequest request, 
-            ICreateStudentHandler handler, 
+            [FromRoute] string invitationToken,
+            [FromBody] CreateStudentRequest request, 
+            [FromServices] ICreateStudentHandler handler, 
             CancellationToken ct) =>
         {
             var result = await handler.HandleAsync(invitationToken, request, ct);

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using Studim.Api.Common.Result;
 
 namespace Studim.Api.Features.Student.UploadDocument;
@@ -7,10 +8,10 @@ public static class UploadStudentDocumentEndpoint
     public static void MapUploadStudentDocumentEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapPost("/{studentId:long}/documents/{requirementId:long}", async (
-            long studentId,
-            long requirementId,
+            [FromRoute] long studentId,
+            [FromRoute] long requirementId,
             IFormFileCollection files,
-            IUploadStudentDocumentHandler handler,
+            [FromServices] IUploadStudentDocumentHandler handler,
             CancellationToken ct) =>
         {
             var result = await handler.HandleAsync(studentId, requirementId, files, ct);

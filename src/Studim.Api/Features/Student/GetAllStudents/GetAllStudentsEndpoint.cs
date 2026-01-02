@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using Studim.Api.Common.Pagination;
 using Studim.Api.Common.Result;
 
@@ -9,10 +10,11 @@ public static class GetAllStudentsEndpoint
     {
         app.MapGet("/", async (
             [AsParameters] PaginationRequest pagination,
-            IGetAllStudentsHandler handler,
+            [FromQuery] string? filter,
+            [FromServices] IGetAllStudentsHandler handler,
             CancellationToken ct) =>
         {
-            var response = await handler.HandleAsync(pagination, ct);
+            var response = await handler.HandleAsync(pagination, filter, ct);
             return response.ToApiResult();
         })
         .Produces<GetAllStudentsPaginatedResponse>();

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using Studim.Api.Common.Result;
 
 namespace Studim.Api.Features.Student.UpdateStudent;
@@ -7,9 +8,9 @@ public static class UpdateStudentEndpoint
     public static void MapUpdateStudentEndpoint(this IEndpointRouteBuilder app)
     {
         app.MapPut("/{id:long}", async (
-            long id,
-            UpdateStudentRequest request,
-            IUpdateStudentHandler handler,
+            [FromRoute] long id,
+            [FromBody] UpdateStudentRequest request,
+            [FromServices] IUpdateStudentHandler handler,
             CancellationToken ct) =>
         {
             var result = await handler.HandleAsync(id, request, ct);
