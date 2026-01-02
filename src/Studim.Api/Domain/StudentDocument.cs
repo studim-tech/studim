@@ -78,6 +78,11 @@ public class StudentDocument
     /// </summary>
     public virtual ICollection<DocumentBlob> Blobs { get; init; } = [];
     
+    /// <summary>
+    /// History of all state transitions for this document.
+    /// </summary>
+    public virtual ICollection<DocumentStateHistory> StateHistory { get; init; } = [];
+    
     #endregion
     
     #region Factory Methods
@@ -130,9 +135,17 @@ public class StudentDocument
         if (!CanTransitionTo(newState))
             return false;
 
+        var previousState = State;
+        var now = DateTime.UtcNow;
+
         State = newState;
-        UpdatedAt = DateTime.UtcNow;
-        StateChangedAt = DateTime.UtcNow;
+        UpdatedAt = now;
+        StateChangedAt = now;
+        
+        StateHistory.Add(DocumentStateHistory.Create(
+            documentId: Id,
+            fromState: previousState,
+            toState: newState));
         
         return true;
     }
