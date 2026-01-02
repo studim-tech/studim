@@ -319,7 +319,7 @@ public class StudentEndpointsTests(StudimApiFactory factory) : IClassFixture<Stu
 
     #endregion
 
-    #region PATCH /students/{id}/status
+    #region PATCH /students/{id}/statuses
 
     [Fact]
     public async Task UpdateStatus_WithValidTransition_ShouldReturn200()
@@ -329,7 +329,7 @@ public class StudentEndpointsTests(StudimApiFactory factory) : IClassFixture<Stu
         var request = new UpdateStudentStatusRequest(StudentStatus.Relocation);
 
         // Act
-        var response = await _client.PatchAsJsonAsync($"/students/{studentId}/status", request);
+        var response = await _client.PatchAsJsonAsync($"/students/{studentId}/statuses", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -349,7 +349,7 @@ public class StudentEndpointsTests(StudimApiFactory factory) : IClassFixture<Stu
         var request = new UpdateStudentStatusRequest(StudentStatus.Legalization); // Can't skip Relocation
 
         // Act
-        var response = await _client.PatchAsJsonAsync($"/students/{studentId}/status", request);
+        var response = await _client.PatchAsJsonAsync($"/students/{studentId}/statuses", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -362,7 +362,7 @@ public class StudentEndpointsTests(StudimApiFactory factory) : IClassFixture<Stu
         var request = new UpdateStudentStatusRequest(StudentStatus.Relocation);
 
         // Act
-        var response = await _client.PatchAsJsonAsync("/students/999/status", request);
+        var response = await _client.PatchAsJsonAsync("/students/999/statuses", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
@@ -376,7 +376,7 @@ public class StudentEndpointsTests(StudimApiFactory factory) : IClassFixture<Stu
         var request = new UpdateStudentStatusRequest(StudentStatus.Relocation, "Moving to relocation");
 
         // Act
-        await _client.PatchAsJsonAsync($"/students/{studentId}/status", request);
+        await _client.PatchAsJsonAsync($"/students/{studentId}/statuses", request);
 
         // Assert
         using var scope = factory.Services.CreateScope();
@@ -396,11 +396,11 @@ public class StudentEndpointsTests(StudimApiFactory factory) : IClassFixture<Stu
         var studentId = await CreateStudentAsync("test@example.com", "John", "Doe");
 
         // Act - Transition through all statuses
-        await _client.PatchAsJsonAsync($"/students/{studentId}/status", 
+        await _client.PatchAsJsonAsync($"/students/{studentId}/statuses", 
             new UpdateStudentStatusRequest(StudentStatus.Relocation, "Step 1"));
-        await _client.PatchAsJsonAsync($"/students/{studentId}/status", 
+        await _client.PatchAsJsonAsync($"/students/{studentId}/statuses", 
             new UpdateStudentStatusRequest(StudentStatus.Legalization, "Step 2"));
-        await _client.PatchAsJsonAsync($"/students/{studentId}/status", 
+        await _client.PatchAsJsonAsync($"/students/{studentId}/statuses", 
             new UpdateStudentStatusRequest(StudentStatus.Completed, "Step 3"));
 
         // Assert
@@ -415,24 +415,24 @@ public class StudentEndpointsTests(StudimApiFactory factory) : IClassFixture<Stu
 
     #endregion
 
-    #region GET /students/{id}/status/history
+    #region GET /students/{id}/statuses/history
 
     [Fact]
     public async Task GetStatusHistory_WithExistingStudent_ShouldReturn200()
     {
         // Arrange
         var studentId = await CreateStudentAsync("test@example.com", "John", "Doe");
-        await _client.PatchAsJsonAsync($"/students/{studentId}/status", 
+        await _client.PatchAsJsonAsync($"/students/{studentId}/statuses", 
             new UpdateStudentStatusRequest(StudentStatus.Relocation, "First transition"));
 
         // Act
-        var response = await _client.GetAsync($"/students/{studentId}/status/history");
+        var response = await _client.GetAsync($"/students/{studentId}/statuses/history");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         
         var result = await response.Content.ReadFromJsonAsync<HistoryStatusesResponse>();
-        result.StatusHistories.Should().HaveCount(1);
+        result!.StatusHistories.Should().HaveCount(1);
         result!.StatusHistories[0].FromStatus.Should().Be(StudentStatus.Application);
         result.StatusHistories[0].ToStatus.Should().Be(StudentStatus.Relocation);
     }
@@ -444,20 +444,20 @@ public class StudentEndpointsTests(StudimApiFactory factory) : IClassFixture<Stu
         var studentId = await CreateStudentAsync("test@example.com", "John", "Doe");
 
         // Act
-        var response = await _client.GetAsync($"/students/{studentId}/status/history");
+        var response = await _client.GetAsync($"/students/{studentId}/statuses/history");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         
         var result = await response.Content.ReadFromJsonAsync<HistoryStatusesResponse>();
-        result.StatusHistories.Should().BeEmpty();
+        result!.StatusHistories.Should().BeEmpty();
     }
 
     [Fact]
     public async Task GetStatusHistory_WithNonExistentStudent_ShouldReturn404()
     {
         // Act
-        var response = await _client.GetAsync("/students/999/status/history");
+        var response = await _client.GetAsync("/students/999/statuses/history");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
@@ -469,19 +469,19 @@ public class StudentEndpointsTests(StudimApiFactory factory) : IClassFixture<Stu
         // Arrange
         var studentId = await CreateStudentAsync("test@example.com", "John", "Doe");
         
-        await _client.PatchAsJsonAsync($"/students/{studentId}/status", 
+        await _client.PatchAsJsonAsync($"/students/{studentId}/statuses", 
             new UpdateStudentStatusRequest(StudentStatus.Relocation, "First"));
         await Task.Delay(10);
-        await _client.PatchAsJsonAsync($"/students/{studentId}/status", 
+        await _client.PatchAsJsonAsync($"/students/{studentId}/statuses", 
             new UpdateStudentStatusRequest(StudentStatus.Legalization, "Second"));
 
         // Act
-        var response = await _client.GetAsync($"/students/{studentId}/status/history");
+        var response = await _client.GetAsync($"/students/{studentId}/statuses/history");
 
         // Assert
         var result = await response.Content.ReadFromJsonAsync<HistoryStatusesResponse>();
-        result.StatusHistories.Should().HaveCount(2);
-        result!.StatusHistories[0].ToStatus.Should().Be(StudentStatus.Legalization); // Most recent first
+        result!.StatusHistories.Should().HaveCount(2);
+        result.StatusHistories[0].ToStatus.Should().Be(StudentStatus.Legalization); // Most recent first
         result.StatusHistories[1].ToStatus.Should().Be(StudentStatus.Relocation);
     }
 

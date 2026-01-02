@@ -10,8 +10,10 @@ using Studim.Api.Features.Document.GetAllTypes;
 using Studim.Api.Features.Document.GetRequirement;
 using Studim.Api.Features.Document.GetType;
 using Studim.Api.Features.Document.UpdateRequirement;
+using Studim.Api.Features.Document.UpdateState;
 using Studim.Api.Features.Document.UpdateType;
 using Studim.Api.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 
 namespace Studim.Api.Tests.Integration.Endpoints;
 
@@ -353,6 +355,262 @@ public class DocumentEndpointsTests(StudimApiFactory factory) : IClassFixture<St
         await dbContext.SaveChangesAsync();
 
         return requirement.Id;
+    }
+
+    private async Task<long> CreateStudentAsync(string firstName, string lastName)
+    {
+        using var scope = factory.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        // create invitaiton 
+        var inviation = Invitation.Create(firstName, token: "1234");
+        dbContext.Invitations.Add(inviation);
+        await dbContext.SaveChangesAsync();
+        
+        var student = Student.CreateFromInvitation("test@gmail.com", firstName, lastName, inviation.Id);
+        dbContext.Students.Add(student);
+        await dbContext.SaveChangesAsync();
+
+        return student.Id;
+    }
+
+    private async Task<long> CreateStudentDocumentAsync(long studentId, long requirementId)
+    {
+        using var scope = factory.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        var document = StudentDocument.Create(studentId, requirementId);
+        dbContext.StudentDocuments.Add(document);
+        await dbContext.SaveChangesAsync();
+
+        return document.Id;
+    }
+
+    #endregion
+
+    #region PATCH /documents/{documentId}/state - State Change Tests
+
+    [Fact]
+    public async Task UpdateDocumentState_WithValidTransition_ShouldReturn200()
+    {
+        // Arrange
+        var typeId = await CreateDocumentTypeAsync("Passport", "PASSPORT");
+        var requirementId = await CreateDocumentRequirementAsync(typeId, StudentStatus.Application);
+        var studentId = await CreateStudentAsync("John", "Doe");
+        var documentId = await CreateStudentDocumentAsync(studentId, requirementId);
+
+        var request = new UpdateDocumentStateRequest(DocumentState.Uploaded);
+
+        // Act
+        var response = await _client.PatchAsJsonAsync($"/documents/{documentId}/states", request);
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var result = await response.Content.ReadFromJsonAsync<UpdateDocumentStateResponse>();
+        result.Should().NotBeNull();
+        result!.State.Should().Be(DocumentState.Uploaded);
+    }
+
+    [Fact]
+    public async Task UpdateDocumentState_WithInvalidTransition_ShouldReturn400()
+    {
+        // Arrange
+        var typeId = await CreateDocumentTypeAsync("Passport", "PASSPORT");
+        var requirementId = await CreateDocumentRequirementAsync(typeId, StudentStatus.Application);
+        var studentId = await CreateStudentAsync("John", "Doe");
+        var documentId = await CreateStudentDocumentAsync(studentId, requirementId);
+
+        // Invalid: Pending -> Approved (should go through Uploaded first)
+        var request = new UpdateDocumentStateRequest(DocumentState.Approved);
+
+        // Act
+        var response = await _client.PatchAsJsonAsync($"/documents/{documentId}/states", request);
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task UpdateDocumentState_WithNonExistentDocument_ShouldReturn404()
+    {
+        // Arrange
+        var request = new UpdateDocumentStateRequest(DocumentState.Uploaded);
+
+        // Act
+        var response = await _client.PatchAsJsonAsync("/documents/999/states", request);
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    #endregion
+
+    #region Document State History Integration Tests
+
+    [Fact]
+    public async Task UpdateDocumentState_ShouldCreateStateHistoryEntry()
+    {
+        // Arrange
+        var typeId = await CreateDocumentTypeAsync("Passport", "PASSPORT");
+        var requirementId = await CreateDocumentRequirementAsync(typeId, StudentStatus.Application);
+        var studentId = await CreateStudentAsync("John", "Doe");
+        var documentId = await CreateStudentDocumentAsync(studentId, requirementId);
+
+        var request = new UpdateDocumentStateRequest(DocumentState.Uploaded);
+
+        // Act
+        await _client.PatchAsJsonAsync($"/documents/{documentId}/states", request);
+
+        // Assert
+        using var scope = factory.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        var historyEntries = await dbContext.DocumentStateHistory
+            .Where(h => h.DocumentId == documentId)
+            .ToListAsync();
+
+        historyEntries.Should().HaveCount(1);
+        historyEntries[0].FromState.Should().Be(DocumentState.Pending);
+        historyEntries[0].ToState.Should().Be(DocumentState.Uploaded);
+    }
+
+    [Fact]
+    public async Task UpdateDocumentState_MultipleTransitions_ShouldTrackAllHistory()
+    {
+        // Arrange
+        var typeId = await CreateDocumentTypeAsync("Passport", "PASSPORT");
+        var requirementId = await CreateDocumentRequirementAsync(typeId, StudentStatus.Application);
+        var studentId = await CreateStudentAsync("John", "Doe");
+        var documentId = await CreateStudentDocumentAsync(studentId, requirementId);
+
+        // Act - Perform multiple state transitions
+        await _client.PatchAsJsonAsync($"/documents/{documentId}/states",
+            new UpdateDocumentStateRequest(DocumentState.Uploaded));
+        await _client.PatchAsJsonAsync($"/documents/{documentId}/states",
+            new UpdateDocumentStateRequest(DocumentState.Sent));
+        await _client.PatchAsJsonAsync($"/documents/{documentId}/states",
+            new UpdateDocumentStateRequest(DocumentState.Received));
+        await _client.PatchAsJsonAsync($"/documents/{documentId}/states",
+            new UpdateDocumentStateRequest(DocumentState.Approved));
+
+        // Assert
+        using var scope = factory.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        var historyEntries = await dbContext.DocumentStateHistory
+            .Where(h => h.DocumentId == documentId)
+            .OrderBy(h => h.CreatedAt)
+            .ToListAsync();
+
+        historyEntries.Should().HaveCount(4);
+
+        historyEntries[0].FromState.Should().Be(DocumentState.Pending);
+        historyEntries[0].ToState.Should().Be(DocumentState.Uploaded);
+
+        historyEntries[1].FromState.Should().Be(DocumentState.Uploaded);
+        historyEntries[1].ToState.Should().Be(DocumentState.Sent);
+
+        historyEntries[2].FromState.Should().Be(DocumentState.Sent);
+        historyEntries[2].ToState.Should().Be(DocumentState.Received);
+
+        historyEntries[3].FromState.Should().Be(DocumentState.Received);
+        historyEntries[3].ToState.Should().Be(DocumentState.Approved);
+    }
+
+    [Fact]
+    public async Task UpdateDocumentState_WithRejectionAndResubmission_ShouldTrackFullHistory()
+    {
+        // Arrange
+        var typeId = await CreateDocumentTypeAsync("Passport", "PASSPORT");
+        var requirementId = await CreateDocumentRequirementAsync(typeId, StudentStatus.Application);
+        var studentId = await CreateStudentAsync("John", "Doe");
+        var documentId = await CreateStudentDocumentAsync(studentId, requirementId);
+
+        // Act - First submission rejected, then resubmitted
+        await _client.PatchAsJsonAsync($"/documents/{documentId}/states",
+            new UpdateDocumentStateRequest(DocumentState.Uploaded));
+        await _client.PatchAsJsonAsync($"/documents/{documentId}/states",
+            new UpdateDocumentStateRequest(DocumentState.Rejected));
+        await _client.PatchAsJsonAsync($"/documents/{documentId}/states",
+            new UpdateDocumentStateRequest(DocumentState.Uploaded));
+        await _client.PatchAsJsonAsync($"/documents/{documentId}/states",
+            new UpdateDocumentStateRequest(DocumentState.Approved));
+
+        // Assert
+        using var scope = factory.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        var historyEntries = await dbContext.DocumentStateHistory
+            .Where(h => h.DocumentId == documentId)
+            .OrderBy(h => h.CreatedAt)
+            .ToListAsync();
+
+        historyEntries.Should().HaveCount(4);
+
+        historyEntries[0].FromState.Should().Be(DocumentState.Pending);
+        historyEntries[0].ToState.Should().Be(DocumentState.Uploaded);
+
+        historyEntries[1].FromState.Should().Be(DocumentState.Uploaded);
+        historyEntries[1].ToState.Should().Be(DocumentState.Rejected);
+
+        historyEntries[2].FromState.Should().Be(DocumentState.Rejected);
+        historyEntries[2].ToState.Should().Be(DocumentState.Uploaded);
+
+        historyEntries[3].FromState.Should().Be(DocumentState.Uploaded);
+        historyEntries[3].ToState.Should().Be(DocumentState.Approved);
+    }
+
+    [Fact]
+    public async Task UpdateDocumentState_InvalidTransition_ShouldNotCreateHistoryEntry()
+    {
+        // Arrange
+        var typeId = await CreateDocumentTypeAsync("Passport", "PASSPORT");
+        var requirementId = await CreateDocumentRequirementAsync(typeId, StudentStatus.Application);
+        var studentId = await CreateStudentAsync("John", "Doe");
+        var documentId = await CreateStudentDocumentAsync(studentId, requirementId);
+
+        // Act - Invalid transition from Pending to Approved
+        await _client.PatchAsJsonAsync($"/documents/{documentId}/states",
+            new UpdateDocumentStateRequest(DocumentState.Approved));
+
+        // Assert
+        using var scope = factory.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        var historyEntries = await dbContext.DocumentStateHistory
+            .Where(h => h.DocumentId == documentId)
+            .ToListAsync();
+
+        historyEntries.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task UpdateDocumentState_StateHistoryEntry_ShouldHaveCorrectTimestamp()
+    {
+        // Arrange
+        var typeId = await CreateDocumentTypeAsync("Passport", "PASSPORT");
+        var requirementId = await CreateDocumentRequirementAsync(typeId, StudentStatus.Application);
+        var studentId = await CreateStudentAsync("John", "Doe");
+        var documentId = await CreateStudentDocumentAsync(studentId, requirementId);
+
+        var beforeStateChange = DateTime.UtcNow;
+
+        // Act
+        await _client.PatchAsJsonAsync($"/documents/{documentId}/states",
+            new UpdateDocumentStateRequest(DocumentState.Uploaded));
+
+        var afterStateChange = DateTime.UtcNow;
+
+        // Assert
+        using var scope = factory.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        var historyEntry = await dbContext.DocumentStateHistory
+            .FirstAsync(h => h.DocumentId == documentId);
+
+        historyEntry.CreatedAt.Should().BeOnOrAfter(beforeStateChange);
+        historyEntry.CreatedAt.Should().BeOnOrBefore(afterStateChange);
     }
 
     #endregion

@@ -360,4 +360,164 @@ public class StudentDocumentTests
     }
 
     #endregion
+
+    #region StateHistory Tests
+
+    [Fact]
+    public void Create_ShouldInitializeEmptyStateHistoryCollection()
+    {
+        // Act
+        var document = StudentDocument.Create(studentId: 1, requirementId: 1);
+
+        // Assert
+        document.StateHistory.Should().NotBeNull();
+        document.StateHistory.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void ChangeState_WhenSuccessful_ShouldAddStateHistoryEntry()
+    {
+        // Arrange
+        var document = StudentDocument.Create(studentId: 1, requirementId: 1);
+
+        // Act
+        document.ChangeState(DocumentState.Uploaded);
+
+        // Assert
+        document.StateHistory.Should().HaveCount(1);
+    }
+
+    [Fact]
+    public void ChangeState_WhenSuccessful_ShouldRecordCorrectFromAndToStates()
+    {
+        // Arrange
+        var document = StudentDocument.Create(studentId: 1, requirementId: 1);
+
+        // Act
+        document.ChangeState(DocumentState.Uploaded);
+
+        // Assert
+        var historyEntry = document.StateHistory.First();
+        historyEntry.FromState.Should().Be(DocumentState.Pending);
+        historyEntry.ToState.Should().Be(DocumentState.Uploaded);
+    }
+
+    [Fact]
+    public void ChangeState_WhenFailed_ShouldNotAddStateHistoryEntry()
+    {
+        // Arrange
+        var document = StudentDocument.Create(studentId: 1, requirementId: 1);
+
+        // Act - Invalid transition from Pending to Approved
+        document.ChangeState(DocumentState.Approved);
+
+        // Assert
+        document.StateHistory.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void ChangeState_MultipleTransitions_ShouldTrackAllStateChanges()
+    {
+        // Arrange
+        var document = StudentDocument.Create(studentId: 1, requirementId: 1);
+
+        // Act
+        document.ChangeState(DocumentState.Uploaded);
+        document.ChangeState(DocumentState.Sent);
+        document.ChangeState(DocumentState.Received);
+        document.ChangeState(DocumentState.Approved);
+
+        // Assert
+        document.StateHistory.Should().HaveCount(4);
+    }
+
+    [Fact]
+    public void ChangeState_MultipleTransitions_ShouldRecordCorrectSequence()
+    {
+        // Arrange
+        var document = StudentDocument.Create(studentId: 1, requirementId: 1);
+
+        // Act
+        document.ChangeState(DocumentState.Uploaded);
+        document.ChangeState(DocumentState.Sent);
+        document.ChangeState(DocumentState.Received);
+        document.ChangeState(DocumentState.Approved);
+
+        // Assert
+        var history = document.StateHistory.ToList();
+        
+        history[0].FromState.Should().Be(DocumentState.Pending);
+        history[0].ToState.Should().Be(DocumentState.Uploaded);
+        
+        history[1].FromState.Should().Be(DocumentState.Uploaded);
+        history[1].ToState.Should().Be(DocumentState.Sent);
+        
+        history[2].FromState.Should().Be(DocumentState.Sent);
+        history[2].ToState.Should().Be(DocumentState.Received);
+        
+        history[3].FromState.Should().Be(DocumentState.Received);
+        history[3].ToState.Should().Be(DocumentState.Approved);
+    }
+
+    [Fact]
+    public void ChangeState_WithRejectionAndResubmission_ShouldTrackFullHistory()
+    {
+        // Arrange
+        var document = StudentDocument.Create(studentId: 1, requirementId: 1);
+
+        // Act - First submission rejected, then resubmitted
+        document.ChangeState(DocumentState.Uploaded);
+        document.ChangeState(DocumentState.Rejected);
+        document.ChangeState(DocumentState.Uploaded);
+        document.ChangeState(DocumentState.Approved);
+
+        // Assert
+        document.StateHistory.Should().HaveCount(4);
+        
+        var history = document.StateHistory.ToList();
+        
+        history[0].FromState.Should().Be(DocumentState.Pending);
+        history[0].ToState.Should().Be(DocumentState.Uploaded);
+        
+        history[1].FromState.Should().Be(DocumentState.Uploaded);
+        history[1].ToState.Should().Be(DocumentState.Rejected);
+        
+        history[2].FromState.Should().Be(DocumentState.Rejected);
+        history[2].ToState.Should().Be(DocumentState.Uploaded);
+        
+        history[3].FromState.Should().Be(DocumentState.Uploaded);
+        history[3].ToState.Should().Be(DocumentState.Approved);
+    }
+
+    [Fact]
+    public void ChangeState_StateHistoryEntry_ShouldHaveCorrectDocumentId()
+    {
+        // Arrange
+        var document = StudentDocument.Create(studentId: 1, requirementId: 1);
+        // Simulate setting ID (normally done by EF)
+        typeof(StudentDocument).GetProperty("Id")!.SetValue(document, 42);
+
+        // Act
+        document.ChangeState(DocumentState.Uploaded);
+
+        // Assert
+        var historyEntry = document.StateHistory.First();
+        historyEntry.DocumentId.Should().Be(42);
+    }
+
+    [Fact]
+    public void ChangeState_StateHistoryEntry_ShouldSetCreatedAtToCurrentTime()
+    {
+        // Arrange
+        var document = StudentDocument.Create(studentId: 1, requirementId: 1);
+
+        // Act
+        document.ChangeState(DocumentState.Uploaded);
+
+        // Assert
+        var historyEntry = document.StateHistory.First();
+        historyEntry.CreatedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(1));
+    }
+
+    #endregion
 }

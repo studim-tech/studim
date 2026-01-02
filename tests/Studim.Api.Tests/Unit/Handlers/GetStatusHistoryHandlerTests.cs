@@ -27,7 +27,7 @@ public class GetStatusHistoryHandlerTests : IAsyncLifetime
         await _dbContext.DisposeAsync();
     }
 
-    #region HandleAsync Tests
+    #region HandleAvailableAsync Tests
 
     [Fact]
     public async Task HandleAsync_WithNonExistentStudent_ShouldReturnNotFoundError()
