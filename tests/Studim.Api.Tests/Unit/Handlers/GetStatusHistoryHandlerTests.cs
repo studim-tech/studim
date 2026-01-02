@@ -59,8 +59,8 @@ public class GetStatusHistoryHandlerTests : IAsyncLifetime
     {
         // Arrange
         var student = await CreateStudentAsync();
-        await CreateHistoryRecordAsync(student.Id, StudentStatus.Application, StudentStatus.Relocation, "First transition");
-        await CreateHistoryRecordAsync(student.Id, StudentStatus.Relocation, StudentStatus.Legalization, "Second transition");
+        await CreateHistoryRecordAsync(student.Id, StudentStatus.Application, StudentStatus.Relocation);
+        await CreateHistoryRecordAsync(student.Id, StudentStatus.Relocation, StudentStatus.Legalization);
 
         // Act
         var result = await _handler.HandleHistoryStatusesAsync(student.Id, CancellationToken.None);
@@ -75,9 +75,9 @@ public class GetStatusHistoryHandlerTests : IAsyncLifetime
     {
         // Arrange
         var student = await CreateStudentAsync();
-        await CreateHistoryRecordAsync(student.Id, StudentStatus.Application, StudentStatus.Relocation, "First");
+        await CreateHistoryRecordAsync(student.Id, StudentStatus.Application, StudentStatus.Relocation);
         await Task.Delay(10); // Ensure different timestamps
-        await CreateHistoryRecordAsync(student.Id, StudentStatus.Relocation, StudentStatus.Legalization, "Second");
+        await CreateHistoryRecordAsync(student.Id, StudentStatus.Relocation, StudentStatus.Legalization);
 
         // Act
         var result = await _handler.HandleHistoryStatusesAsync(student.Id, CancellationToken.None);
@@ -93,7 +93,7 @@ public class GetStatusHistoryHandlerTests : IAsyncLifetime
     {
         // Arrange
         var student = await CreateStudentAsync();
-        await CreateHistoryRecordAsync(student.Id, StudentStatus.Application, StudentStatus.Relocation, "Test comment");
+        await CreateHistoryRecordAsync(student.Id, StudentStatus.Application, StudentStatus.Relocation);
 
         // Act
         var result = await _handler.HandleHistoryStatusesAsync(student.Id, CancellationToken.None);
@@ -103,7 +103,6 @@ public class GetStatusHistoryHandlerTests : IAsyncLifetime
         var history = result.Value!.StatusHistories.Single();
         history.FromStatus.Should().Be(StudentStatus.Application);
         history.ToStatus.Should().Be(StudentStatus.Relocation);
-        history.Comment.Should().Be("Test comment");
         history.CreatedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(5));
     }
 
@@ -114,8 +113,8 @@ public class GetStatusHistoryHandlerTests : IAsyncLifetime
         var student1 = await CreateStudentAsync("student1@example.com");
         var student2 = await CreateStudentAsync("student2@example.com");
         
-        await CreateHistoryRecordAsync(student1.Id, StudentStatus.Application, StudentStatus.Relocation, "Student 1");
-        await CreateHistoryRecordAsync(student2.Id, StudentStatus.Application, StudentStatus.Archived, "Student 2");
+        await CreateHistoryRecordAsync(student1.Id, StudentStatus.Application, StudentStatus.Relocation);
+        await CreateHistoryRecordAsync(student2.Id, StudentStatus.Application, StudentStatus.Completed);
 
         // Act
         var result = await _handler.HandleHistoryStatusesAsync(student1.Id, CancellationToken.None);
@@ -123,7 +122,6 @@ public class GetStatusHistoryHandlerTests : IAsyncLifetime
         // Assert
         result.IsSuccess.Should().BeTrue();
         result.Value.StatusHistories.Should().HaveCount(1);
-        result.Value!.StatusHistories.Single().Comment.Should().Be("Student 1");
     }
 
     #endregion
@@ -143,9 +141,9 @@ public class GetStatusHistoryHandlerTests : IAsyncLifetime
         return student;
     }
 
-    private async Task CreateHistoryRecordAsync(long studentId, StudentStatus from, StudentStatus to, string? comment = null)
+    private async Task CreateHistoryRecordAsync(long studentId, StudentStatus from, StudentStatus to)
     {
-        var history = StudentStatusHistory.Create(studentId, from, to, comment);
+        var history = StudentStatusHistory.Create(studentId, from, to);
         _dbContext.StudentStatusHistory.Add(history);
         await _dbContext.SaveChangesAsync();
     }

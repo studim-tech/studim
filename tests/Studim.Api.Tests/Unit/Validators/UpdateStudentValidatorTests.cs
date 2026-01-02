@@ -1,4 +1,4 @@
-using Studim.Api.Features.Student.Update;
+using Studim.Api.Features.Student.UpdateStudent;
 
 namespace Studim.Api.Tests.Unit.Validators;
 

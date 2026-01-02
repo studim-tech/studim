@@ -72,7 +72,7 @@ public class StudentTests
         var newLastName = "Smith";
 
         // Act
-        student.UpdateProfile(newFirstName, newLastName);
+        student.Update(newFirstName, newLastName);
 
         // Assert
         student.FirstName.Should().Be("Jane");
@@ -87,7 +87,7 @@ public class StudentTests
         var student = Student.CreateFromInvitation("test@example.com", "John", "Doe", 1);
 
         // Act
-        student.UpdateProfile("  Jane  ", "  Smith  ");
+        student.Update("  Jane  ", "  Smith  ");
 
         // Assert
         student.FirstName.Should().Be("Jane");
@@ -102,7 +102,7 @@ public class StudentTests
         var originalEmail = student.Email;
 
         // Act
-        student.UpdateProfile("Jane", "Smith");
+        student.Update("Jane", "Smith");
 
         // Assert
         student.Email.Should().Be(originalEmail);
@@ -114,16 +114,16 @@ public class StudentTests
 
     [Theory]
     [InlineData(StudentStatus.Application, StudentStatus.Relocation, true)]
-    [InlineData(StudentStatus.Application, StudentStatus.Archived, true)]
+    [InlineData(StudentStatus.Application, StudentStatus.Completed, true)]
     [InlineData(StudentStatus.Application, StudentStatus.Legalization, false)]
     [InlineData(StudentStatus.Relocation, StudentStatus.Legalization, true)]
-    [InlineData(StudentStatus.Relocation, StudentStatus.Archived, true)]
+    [InlineData(StudentStatus.Relocation, StudentStatus.Completed, true)]
     [InlineData(StudentStatus.Relocation, StudentStatus.Application, false)]
-    [InlineData(StudentStatus.Legalization, StudentStatus.Archived, true)]
+    [InlineData(StudentStatus.Legalization, StudentStatus.Completed, true)]
     [InlineData(StudentStatus.Legalization, StudentStatus.Relocation, false)]
-    [InlineData(StudentStatus.Archived, StudentStatus.Application, false)]
-    [InlineData(StudentStatus.Archived, StudentStatus.Relocation, false)]
-    [InlineData(StudentStatus.Archived, StudentStatus.Legalization, false)]
+    [InlineData(StudentStatus.Completed, StudentStatus.Application, false)]
+    [InlineData(StudentStatus.Completed, StudentStatus.Relocation, false)]
+    [InlineData(StudentStatus.Completed, StudentStatus.Legalization, false)]
     public void ChangeStatus_ShouldValidateTransitions(StudentStatus from, StudentStatus to, bool expected)
     {
         // Arrange
@@ -190,7 +190,7 @@ public class StudentTests
         var result = student.GetAllowedNextStatuses();
 
         // Assert
-        result.Should().BeEquivalentTo([StudentStatus.Relocation, StudentStatus.Archived]);
+        result.Should().BeEquivalentTo([StudentStatus.Relocation, StudentStatus.Completed]);
     }
 
     [Fact]
@@ -203,7 +203,7 @@ public class StudentTests
         var result = student.GetAllowedNextStatuses();
 
         // Assert
-        result.Should().BeEquivalentTo([StudentStatus.Legalization, StudentStatus.Archived]);
+        result.Should().BeEquivalentTo([StudentStatus.Legalization, StudentStatus.Completed]);
     }
 
     [Fact]
@@ -216,14 +216,14 @@ public class StudentTests
         var result = student.GetAllowedNextStatuses();
 
         // Assert
-        result.Should().BeEquivalentTo([StudentStatus.Archived]);
+        result.Should().BeEquivalentTo([StudentStatus.Completed]);
     }
 
     [Fact]
     public void GetAllowedNextStatuses_FromArchived_ShouldReturnEmpty()
     {
         // Arrange
-        var student = CreateStudentWithStatus(StudentStatus.Archived);
+        var student = CreateStudentWithStatus(StudentStatus.Completed);
 
         // Act
         var result = student.GetAllowedNextStatuses();
@@ -245,8 +245,8 @@ public class StudentTests
             student.ChangeStatus(StudentStatus.Relocation);
         if (status >= StudentStatus.Legalization)
             student.ChangeStatus(StudentStatus.Legalization);
-        if (status == StudentStatus.Archived)
-            student.ChangeStatus(StudentStatus.Archived);
+        if (status == StudentStatus.Completed)
+            student.ChangeStatus(StudentStatus.Completed);
         
         return student;
     }

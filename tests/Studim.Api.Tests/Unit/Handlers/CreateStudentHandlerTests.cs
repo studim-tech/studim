@@ -1,10 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common;
 using Studim.Api.Domain;
-using Studim.Api.Features.Student.Create;
 using Studim.Api.Infrastructure;
 using FluentValidation;
 using FluentValidation.Results;
+using Studim.Api.Features.Student.CreateStudent;
 
 namespace Studim.Api.Tests.Unit.Handlers;
 

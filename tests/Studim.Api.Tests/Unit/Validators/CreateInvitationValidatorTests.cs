@@ -1,4 +1,4 @@
-using Studim.Api.Features.Invitation.Create;
+using Studim.Api.Features.Invitation.CreateInvitation;
 
 namespace Studim.Api.Tests.Unit.Validators;
 
