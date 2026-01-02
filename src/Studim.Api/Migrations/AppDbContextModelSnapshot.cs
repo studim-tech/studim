@@ -97,6 +97,35 @@ namespace Studim.Api.Migrations
                     b.ToTable("DocumentRequirements");
                 });
 
+            modelBuilder.Entity("Studim.Api.Domain.DocumentStateHistory", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("DocumentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("FromState")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ToState")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("DocumentId");
+
+                    b.ToTable("DocumentStateHistory");
+                });
+
             modelBuilder.Entity("Studim.Api.Domain.DocumentType", b =>
                 {
                     b.Property<long>("Id")
@@ -308,6 +337,17 @@ namespace Studim.Api.Migrations
                     b.Navigation("DocumentType");
                 });
 
+            modelBuilder.Entity("Studim.Api.Domain.DocumentStateHistory", b =>
+                {
+                    b.HasOne("Studim.Api.Domain.StudentDocument", "Document")
+                        .WithMany("StateHistory")
+                        .HasForeignKey("DocumentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Document");
+                });
+
             modelBuilder.Entity("Studim.Api.Domain.Student", b =>
                 {
                     b.HasOne("Studim.Api.Domain.Invitation", "Invitation")
@@ -359,6 +399,8 @@ namespace Studim.Api.Migrations
             modelBuilder.Entity("Studim.Api.Domain.StudentDocument", b =>
                 {
                     b.Navigation("Blobs");
+
+                    b.Navigation("StateHistory");
                 });
 #pragma warning restore 612, 618
         }
