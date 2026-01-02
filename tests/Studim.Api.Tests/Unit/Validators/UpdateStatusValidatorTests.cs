@@ -12,11 +12,11 @@ public class UpdateStatusValidatorTests
     [InlineData(StudentStatus.Application)]
     [InlineData(StudentStatus.Relocation)]
     [InlineData(StudentStatus.Legalization)]
-    [InlineData(StudentStatus.Archived)]
+    [InlineData(StudentStatus.Completed)]
     public void Validate_WithValidStatus_ShouldNotHaveError(StudentStatus status)
     {
         // Arrange
-        var request = new UpdateStatusRequest(status);
+        var request = new UpdateStudentStatusRequest(status);
 
         // Act
         var result = _validator.TestValidate(request);
@@ -29,7 +29,7 @@ public class UpdateStatusValidatorTests
     public void Validate_WithInvalidStatus_ShouldHaveError()
     {
         // Arrange
-        var request = new UpdateStatusRequest((StudentStatus)999);
+        var request = new UpdateStudentStatusRequest((StudentStatus)999);
 
         // Act
         var result = _validator.TestValidate(request);
@@ -42,7 +42,7 @@ public class UpdateStatusValidatorTests
     public void Validate_WithComment_ShouldNotHaveError()
     {
         // Arrange
-        var request = new UpdateStatusRequest(StudentStatus.Relocation, "Some comment");
+        var request = new UpdateStudentStatusRequest(StudentStatus.Relocation, "Some comment");
 
         // Act
         var result = _validator.TestValidate(request);
@@ -55,7 +55,7 @@ public class UpdateStatusValidatorTests
     public void Validate_WithNullComment_ShouldNotHaveError()
     {
         // Arrange
-        var request = new UpdateStatusRequest(StudentStatus.Relocation, null);
+        var request = new UpdateStudentStatusRequest(StudentStatus.Relocation, null);
 
         // Act
         var result = _validator.TestValidate(request);
@@ -69,7 +69,7 @@ public class UpdateStatusValidatorTests
     {
         // Arrange
         var longComment = new string('a', 501); // Exceeds 500 character limit
-        var request = new UpdateStatusRequest(StudentStatus.Relocation, longComment);
+        var request = new UpdateStudentStatusRequest(StudentStatus.Relocation, longComment);
 
         // Act
         var result = _validator.TestValidate(request);

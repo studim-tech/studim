@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Runtime.InteropServices;
 using Microsoft.EntityFrameworkCore;
 
 namespace Studim.Api.Domain;
@@ -22,9 +23,9 @@ public enum StudentStatus
     Legalization = 2,
     
     /// <summary>
-    /// Process completed and archived
+    /// Process completed and confirmed
     /// </summary>
-    Archived = 3
+    Completed = 3
 }
 
 [Index(nameof(Email), IsUnique = true)]
@@ -32,10 +33,10 @@ public class Student
 {
     private static readonly Dictionary<StudentStatus, StudentStatus[]> AllowedTransitions = new()
     {
-        [StudentStatus.Application] = [StudentStatus.Relocation, StudentStatus.Archived],
-        [StudentStatus.Relocation] = [StudentStatus.Legalization, StudentStatus.Archived],
-        [StudentStatus.Legalization] = [StudentStatus.Archived],
-        [StudentStatus.Archived] = [] 
+        [StudentStatus.Application] = [StudentStatus.Relocation, StudentStatus.Completed],
+        [StudentStatus.Relocation] = [StudentStatus.Legalization, StudentStatus.Completed],
+        [StudentStatus.Legalization] = [StudentStatus.Completed],
+        [StudentStatus.Completed] = [] 
     };
 
     public long Id { get; init; }
@@ -68,6 +69,11 @@ public class Student
     /// History of all status transitions
     /// </summary>
     public virtual ICollection<StudentStatusHistory> StatusHistory { get; init; } = [];
+    
+    /// <summary>
+    /// Documents uploaded by this student
+    /// </summary>
+    public virtual ICollection<StudentDocument> Documents { get; init; } = [];
     #endregion
     
     #region Factory Methods
@@ -95,7 +101,7 @@ public class Student
 
     #region Domain Methods
     
-    public void UpdateProfile(string firstName, string lastName)
+    public void Update(string firstName, string lastName)
     {
         FirstName = firstName.Trim();
         LastName = lastName.Trim();
@@ -104,17 +110,25 @@ public class Student
 
     /// <summary>
     /// Changes student status with domain validation.
-    /// Returns error message if transition is not allowed, null if successful.
+    /// Returns true if status changed successfully, false otherwise.
     /// </summary>
     public bool ChangeStatus(StudentStatus newStatus)
     {
         if (!CanTransitionTo(newStatus))
             return false;
 
+        var previousStatus = Status;
+        var now = DateTime.UtcNow;
+
         Status = newStatus;
-        StatusChangedAt = DateTime.UtcNow;
-        UpdatedAt = DateTime.UtcNow;
-        
+        StatusChangedAt = now;
+        UpdatedAt = now;
+
+        StatusHistory.Add(StudentStatusHistory.Create(
+            studentId: Id,
+            fromStatus: previousStatus,
+            toStatus: newStatus));
+
         return true;
     }
 
@@ -131,5 +145,20 @@ public class Student
     public IReadOnlyList<StudentStatus> GetAllowedNextStatuses()
         => AllowedTransitions.TryGetValue(Status, out var allowed) ? allowed : [];
     
+    /// <summary>
+    /// Adds a new document for the student based on the given requirement.
+    /// </summary>
+    /// <param name="requirementId"></param>
+    /// <returns></returns>
+    public StudentDocument AddDocument(long requirementId)
+    {
+        var document = StudentDocument.Create(
+            studentId: Id,
+            requirementId: requirementId);
+
+        Documents.Add(document);
+        
+        return document;
+    }
     #endregion
 }

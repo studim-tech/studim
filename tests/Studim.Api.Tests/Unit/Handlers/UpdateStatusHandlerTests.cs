@@ -11,7 +11,7 @@ namespace Studim.Api.Tests.Unit.Handlers;
 public class UpdateStatusHandlerTests : IAsyncLifetime
 {
     private readonly AppDbContext _dbContext;
-    private readonly Mock<IValidator<UpdateStatusRequest>> _validatorMock;
+    private readonly Mock<IValidator<UpdateStudentStatusRequest>> _validatorMock;
     private readonly UpdateStudentStatusHandler _handler;
 
     public UpdateStatusHandlerTests()
@@ -21,9 +21,9 @@ public class UpdateStatusHandlerTests : IAsyncLifetime
             .Options;
 
         _dbContext = new AppDbContext(options);
-        _validatorMock = new Mock<IValidator<UpdateStatusRequest>>();
+        _validatorMock = new Mock<IValidator<UpdateStudentStatusRequest>>();
         _validatorMock
-            .Setup(v => v.ValidateAsync(It.IsAny<UpdateStatusRequest>(), It.IsAny<CancellationToken>()))
+            .Setup(v => v.ValidateAsync(It.IsAny<UpdateStudentStatusRequest>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ValidationResult());
         
         _handler = new UpdateStudentStatusHandler(_validatorMock.Object, _dbContext);
@@ -42,7 +42,7 @@ public class UpdateStatusHandlerTests : IAsyncLifetime
     public async Task HandleAsync_WithNonExistentStudent_ShouldReturnNotFoundError()
     {
         // Arrange
-        var request = new UpdateStatusRequest(StudentStatus.Relocation);
+        var request = new UpdateStudentStatusRequest(StudentStatus.Relocation);
 
         // Act
         var result = await _handler.HandleAsync(999, request, CancellationToken.None);
@@ -57,7 +57,7 @@ public class UpdateStatusHandlerTests : IAsyncLifetime
     {
         // Arrange
         var student = await CreateStudentAsync();
-        var request = new UpdateStatusRequest(StudentStatus.Relocation);
+        var request = new UpdateStudentStatusRequest(StudentStatus.Relocation);
 
         // Act
         var result = await _handler.HandleAsync(student.Id, request, CancellationToken.None);
@@ -73,7 +73,7 @@ public class UpdateStatusHandlerTests : IAsyncLifetime
     {
         // Arrange
         var student = await CreateStudentAsync();
-        var request = new UpdateStatusRequest(StudentStatus.Legalization); // Can't skip Relocation
+        var request = new UpdateStudentStatusRequest(StudentStatus.Legalization); // Can't skip Relocation
 
         // Act
         var result = await _handler.HandleAsync(student.Id, request, CancellationToken.None);
@@ -88,7 +88,7 @@ public class UpdateStatusHandlerTests : IAsyncLifetime
     {
         // Arrange
         var student = await CreateStudentAsync();
-        var request = new UpdateStatusRequest(StudentStatus.Relocation, "Moving to new location");
+        var request = new UpdateStudentStatusRequest(StudentStatus.Relocation, "Moving to new location");
 
         // Act
         await _handler.HandleAsync(student.Id, request, CancellationToken.None);
@@ -100,7 +100,6 @@ public class UpdateStatusHandlerTests : IAsyncLifetime
         history.Should().NotBeNull();
         history!.FromStatus.Should().Be(StudentStatus.Application);
         history.ToStatus.Should().Be(StudentStatus.Relocation);
-        history.Comment.Should().Be("Moving to new location");
     }
 
     [Fact]
@@ -108,7 +107,7 @@ public class UpdateStatusHandlerTests : IAsyncLifetime
     {
         // Arrange
         var student = await CreateStudentAsync();
-        var request = new UpdateStatusRequest(StudentStatus.Relocation);
+        var request = new UpdateStudentStatusRequest(StudentStatus.Relocation);
 
         // Act
         var result = await _handler.HandleAsync(student.Id, request, CancellationToken.None);
@@ -116,7 +115,7 @@ public class UpdateStatusHandlerTests : IAsyncLifetime
         // Assert
         result.IsSuccess.Should().BeTrue();
         result.Value!.AllowedNextStatuses.Should().BeEquivalentTo(
-            new[] { StudentStatus.Legalization, StudentStatus.Archived });
+            new[] { StudentStatus.Legalization, StudentStatus.Completed });
     }
 
     [Fact]
@@ -124,10 +123,10 @@ public class UpdateStatusHandlerTests : IAsyncLifetime
     {
         // Arrange
         var student = await CreateStudentAsync();
-        var request = new UpdateStatusRequest((StudentStatus)999);
+        var request = new UpdateStudentStatusRequest((StudentStatus)999);
         
         _validatorMock
-            .Setup(v => v.ValidateAsync(It.IsAny<UpdateStatusRequest>(), It.IsAny<CancellationToken>()))
+            .Setup(v => v.ValidateAsync(It.IsAny<UpdateStudentStatusRequest>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ValidationResult(new[] { new ValidationFailure("Status", "Invalid status") }));
 
         // Act

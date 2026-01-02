@@ -1,10 +1,14 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
+using Studim.Api.Common.Filtering;
 
 namespace Studim.Api.Common.Pagination;
 
 public static class QueryableExtensions
 {
+    /// <summary>
+    /// Applies pagination, sorting, and mapping to a queryable.
+    /// </summary>
     public static async Task<PaginatedResponse<TResult>> ToPaginatedAsync<TEntity, TResult>(
         this IQueryable<TEntity> query,
         PaginationRequest request,
@@ -28,6 +32,44 @@ public static class QueryableExtensions
         var pagination = PaginationMeta.Create(total, request, orderBy);
 
         return new PaginatedResponse<TResult>(mappedItems, pagination);
+    }
+
+    /// <summary>
+    /// Applies filtering, pagination, sorting, and mapping to a queryable.
+    /// </summary>
+    public static async Task<PaginatedResponse<TResult>> ToPaginatedAsync<TEntity, TResult>(
+        this IQueryable<TEntity> query,
+        PaginationRequest request,
+        SortConfiguration<TEntity> sortConfig,
+        FilterConfiguration<TEntity> filterConfig,
+        string? filterString,
+        Func<TEntity, TResult> mapper,
+        CancellationToken ct = default)
+    {
+        // Apply filters first
+        query = query.ApplyFilters(filterString, filterConfig);
+
+        // Then apply sorting and pagination
+        return await query.ToPaginatedAsync(request, sortConfig, mapper, ct);
+    }
+
+    /// <summary>
+    /// Applies filtering, pagination, sorting, and mapping to a queryable using pre-parsed filter items.
+    /// </summary>
+    public static async Task<PaginatedResponse<TResult>> ToPaginatedAsync<TEntity, TResult>(
+        this IQueryable<TEntity> query,
+        PaginationRequest request,
+        SortConfiguration<TEntity> sortConfig,
+        FilterConfiguration<TEntity> filterConfig,
+        IReadOnlyList<FilterItem> filterItems,
+        Func<TEntity, TResult> mapper,
+        CancellationToken ct = default)
+    {
+        // Apply filters first
+        query = query.ApplyFilters(filterItems, filterConfig);
+
+        // Then apply sorting and pagination
+        return await query.ToPaginatedAsync(request, sortConfig, mapper, ct);
     }
 
     public static IQueryable<TEntity> ApplySorting<TEntity>(

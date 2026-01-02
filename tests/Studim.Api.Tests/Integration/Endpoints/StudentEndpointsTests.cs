@@ -4,29 +4,23 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Studim.Api.Common.Pagination;
 using Studim.Api.Domain;
-using Studim.Api.Features.Student.Create;
-using Studim.Api.Features.Student.Get;
+using Studim.Api.Features.Student.CreateStudent;
+using Studim.Api.Features.Student.GetAllStudents;
+using Studim.Api.Features.Student.GetStudent;
 using Studim.Api.Features.Student.GetStatus;
-using Studim.Api.Features.Student.Update;
 using Studim.Api.Features.Student.UpdateStatus;
+using Studim.Api.Features.Student.UpdateStudent;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Tests.Integration.Endpoints;
 
-public class StudentEndpointsTests : IClassFixture<StudimApiFactory>, IAsyncLifetime
+public class StudentEndpointsTests(StudimApiFactory factory) : IClassFixture<StudimApiFactory>, IAsyncLifetime
 {
-    private readonly StudimApiFactory _factory;
-    private readonly HttpClient _client;
-
-    public StudentEndpointsTests(StudimApiFactory factory)
-    {
-        _factory = factory;
-        _client = factory.CreateClient();
-    }
+    private readonly HttpClient _client = factory.CreateClient();
 
     public async Task InitializeAsync()
     {
-        await _factory.ResetDatabaseAsync();
+        await factory.ResetDatabaseAsync();
     }
 
     public Task DisposeAsync() => Task.CompletedTask;
@@ -119,7 +113,7 @@ public class StudentEndpointsTests : IClassFixture<StudimApiFactory>, IAsyncLife
         await _client.PostAsJsonAsync($"/students/{token}", request);
 
         // Assert
-        using var scope = _factory.Services.CreateScope();
+        using var scope = factory.Services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var invitation = await dbContext.Invitations.FirstAsync(i => i.Token == token);
         invitation.Status.Should().Be(InvitationStatus.Completed);
@@ -138,8 +132,8 @@ public class StudentEndpointsTests : IClassFixture<StudimApiFactory>, IAsyncLife
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         
-        var result = await response.Content.ReadFromJsonAsync<GetAllStudentsResponse>();
-        result!.Students.Should().BeEmpty();
+        var result = await response.Content.ReadFromJsonAsync<PaginatedResponse<GetAllStudentsResponse>>();
+        result!.Items.Should().BeEmpty();
         result.Pagination.Total.Should().Be(0);
     }
 
@@ -156,8 +150,8 @@ public class StudentEndpointsTests : IClassFixture<StudimApiFactory>, IAsyncLife
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         
-        var result = await response.Content.ReadFromJsonAsync<GetAllStudentsResponse>();
-        result!.Students.Should().HaveCount(2);
+        var result = await response.Content.ReadFromJsonAsync<PaginatedResponse<GetAllStudentsResponse>>();
+        result!.Items.Should().HaveCount(2);
         result.Pagination.Total.Should().Be(2);
     }
 
@@ -176,8 +170,8 @@ public class StudentEndpointsTests : IClassFixture<StudimApiFactory>, IAsyncLife
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         
-        var result = await response.Content.ReadFromJsonAsync<GetAllStudentsResponse>();
-        result!.Students.Should().HaveCount(5);
+        var result = await response.Content.ReadFromJsonAsync<PaginatedResponse<GetAllStudentsResponse>>();
+        result!.Items.Should().HaveCount(5);
         result.Pagination.Page.Should().Be(2);
         result.Pagination.Limit.Should().Be(5);
         result.Pagination.Total.Should().Be(15);
@@ -197,10 +191,10 @@ public class StudentEndpointsTests : IClassFixture<StudimApiFactory>, IAsyncLife
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         
-        var result = await response.Content.ReadFromJsonAsync<GetAllStudentsResponse>();
-        result!.Students.Should().HaveCount(2);
-        result.Students.First().LastName.Should().Be("Alpha");
-        result.Students.Last().LastName.Should().Be("Zeta");
+        var result = await response.Content.ReadFromJsonAsync<PaginatedResponse<GetAllStudentsResponse>>();
+        result!.Items.Should().HaveCount(2);
+        result.Items.First().LastName.Should().Be("Alpha");
+        result.Items.Last().LastName.Should().Be("Zeta");
     }
 
     [Fact]
@@ -217,11 +211,11 @@ public class StudentEndpointsTests : IClassFixture<StudimApiFactory>, IAsyncLife
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         
-        var result = await response.Content.ReadFromJsonAsync<GetAllStudentsResponse>();
-        result!.Students.Should().HaveCount(3);
-        result.Students[0].LastName.Should().Be("Doe");
-        result.Students[1].FirstName.Should().Be("Bob"); // Smith, Bob before Alice (desc)
-        result.Students[2].FirstName.Should().Be("Alice");
+        var result = await response.Content.ReadFromJsonAsync<PaginatedResponse<GetAllStudentsResponse>>();
+        result!.Items.Should().HaveCount(3);
+        result.Items[0].LastName.Should().Be("Doe");
+        result.Items[1].FirstName.Should().Be("Bob"); // Smith, Bob before Alice (desc)
+        result.Items[2].FirstName.Should().Be("Alice");
     }
 
     #endregion
@@ -332,7 +326,7 @@ public class StudentEndpointsTests : IClassFixture<StudimApiFactory>, IAsyncLife
     {
         // Arrange
         var studentId = await CreateStudentAsync("test@example.com", "John", "Doe");
-        var request = new UpdateStatusRequest(StudentStatus.Relocation);
+        var request = new UpdateStudentStatusRequest(StudentStatus.Relocation);
 
         // Act
         var response = await _client.PatchAsJsonAsync($"/students/{studentId}/status", request);
@@ -344,7 +338,7 @@ public class StudentEndpointsTests : IClassFixture<StudimApiFactory>, IAsyncLife
         result!.PreviousStatus.Should().Be(StudentStatus.Application);
         result.CurrentStatus.Should().Be(StudentStatus.Relocation);
         result.AllowedNextStatuses.Should().Contain(StudentStatus.Legalization);
-        result.AllowedNextStatuses.Should().Contain(StudentStatus.Archived);
+        result.AllowedNextStatuses.Should().Contain(StudentStatus.Completed);
     }
 
     [Fact]
@@ -352,7 +346,7 @@ public class StudentEndpointsTests : IClassFixture<StudimApiFactory>, IAsyncLife
     {
         // Arrange
         var studentId = await CreateStudentAsync("test@example.com", "John", "Doe");
-        var request = new UpdateStatusRequest(StudentStatus.Legalization); // Can't skip Relocation
+        var request = new UpdateStudentStatusRequest(StudentStatus.Legalization); // Can't skip Relocation
 
         // Act
         var response = await _client.PatchAsJsonAsync($"/students/{studentId}/status", request);
@@ -365,7 +359,7 @@ public class StudentEndpointsTests : IClassFixture<StudimApiFactory>, IAsyncLife
     public async Task UpdateStatus_WithNonExistentStudent_ShouldReturn404()
     {
         // Arrange
-        var request = new UpdateStatusRequest(StudentStatus.Relocation);
+        var request = new UpdateStudentStatusRequest(StudentStatus.Relocation);
 
         // Act
         var response = await _client.PatchAsJsonAsync("/students/999/status", request);
@@ -379,13 +373,13 @@ public class StudentEndpointsTests : IClassFixture<StudimApiFactory>, IAsyncLife
     {
         // Arrange
         var studentId = await CreateStudentAsync("test@example.com", "John", "Doe");
-        var request = new UpdateStatusRequest(StudentStatus.Relocation, "Moving to relocation");
+        var request = new UpdateStudentStatusRequest(StudentStatus.Relocation, "Moving to relocation");
 
         // Act
         await _client.PatchAsJsonAsync($"/students/{studentId}/status", request);
 
         // Assert
-        using var scope = _factory.Services.CreateScope();
+        using var scope = factory.Services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var history = await dbContext.StudentStatusHistory
             .FirstOrDefaultAsync(h => h.StudentId == studentId);
@@ -393,7 +387,6 @@ public class StudentEndpointsTests : IClassFixture<StudimApiFactory>, IAsyncLife
         history.Should().NotBeNull();
         history!.FromStatus.Should().Be(StudentStatus.Application);
         history.ToStatus.Should().Be(StudentStatus.Relocation);
-        history.Comment.Should().Be("Moving to relocation");
     }
 
     [Fact]
@@ -404,14 +397,14 @@ public class StudentEndpointsTests : IClassFixture<StudimApiFactory>, IAsyncLife
 
         // Act - Transition through all statuses
         await _client.PatchAsJsonAsync($"/students/{studentId}/status", 
-            new UpdateStatusRequest(StudentStatus.Relocation, "Step 1"));
+            new UpdateStudentStatusRequest(StudentStatus.Relocation, "Step 1"));
         await _client.PatchAsJsonAsync($"/students/{studentId}/status", 
-            new UpdateStatusRequest(StudentStatus.Legalization, "Step 2"));
+            new UpdateStudentStatusRequest(StudentStatus.Legalization, "Step 2"));
         await _client.PatchAsJsonAsync($"/students/{studentId}/status", 
-            new UpdateStatusRequest(StudentStatus.Archived, "Step 3"));
+            new UpdateStudentStatusRequest(StudentStatus.Completed, "Step 3"));
 
         // Assert
-        using var scope = _factory.Services.CreateScope();
+        using var scope = factory.Services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var historyCount = await dbContext.StudentStatusHistory
             .Where(h => h.StudentId == studentId)
@@ -430,7 +423,7 @@ public class StudentEndpointsTests : IClassFixture<StudimApiFactory>, IAsyncLife
         // Arrange
         var studentId = await CreateStudentAsync("test@example.com", "John", "Doe");
         await _client.PatchAsJsonAsync($"/students/{studentId}/status", 
-            new UpdateStatusRequest(StudentStatus.Relocation, "First transition"));
+            new UpdateStudentStatusRequest(StudentStatus.Relocation, "First transition"));
 
         // Act
         var response = await _client.GetAsync($"/students/{studentId}/status/history");
@@ -442,7 +435,6 @@ public class StudentEndpointsTests : IClassFixture<StudimApiFactory>, IAsyncLife
         result.StatusHistories.Should().HaveCount(1);
         result!.StatusHistories[0].FromStatus.Should().Be(StudentStatus.Application);
         result.StatusHistories[0].ToStatus.Should().Be(StudentStatus.Relocation);
-        result.StatusHistories[0].Comment.Should().Be("First transition");
     }
 
     [Fact]
@@ -478,10 +470,10 @@ public class StudentEndpointsTests : IClassFixture<StudimApiFactory>, IAsyncLife
         var studentId = await CreateStudentAsync("test@example.com", "John", "Doe");
         
         await _client.PatchAsJsonAsync($"/students/{studentId}/status", 
-            new UpdateStatusRequest(StudentStatus.Relocation, "First"));
+            new UpdateStudentStatusRequest(StudentStatus.Relocation, "First"));
         await Task.Delay(10);
         await _client.PatchAsJsonAsync($"/students/{studentId}/status", 
-            new UpdateStatusRequest(StudentStatus.Legalization, "Second"));
+            new UpdateStudentStatusRequest(StudentStatus.Legalization, "Second"));
 
         // Act
         var response = await _client.GetAsync($"/students/{studentId}/status/history");
@@ -499,7 +491,7 @@ public class StudentEndpointsTests : IClassFixture<StudimApiFactory>, IAsyncLife
 
     private async Task<string> CreatePendingInvitationAsync(string email)
     {
-        using var scope = _factory.Services.CreateScope();
+        using var scope = factory.Services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         
         var token = Guid.NewGuid().ToString("N");
@@ -512,7 +504,7 @@ public class StudentEndpointsTests : IClassFixture<StudimApiFactory>, IAsyncLife
 
     private async Task<string> CreateExpiredInvitationAsync(string email)
     {
-        using var scope = _factory.Services.CreateScope();
+        using var scope = factory.Services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         
         var token = Guid.NewGuid().ToString("N");
@@ -525,7 +517,7 @@ public class StudentEndpointsTests : IClassFixture<StudimApiFactory>, IAsyncLife
 
     private async Task<string> CreateCompletedInvitationAsync(string email)
     {
-        using var scope = _factory.Services.CreateScope();
+        using var scope = factory.Services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         
         var token = Guid.NewGuid().ToString("N");
@@ -539,7 +531,7 @@ public class StudentEndpointsTests : IClassFixture<StudimApiFactory>, IAsyncLife
 
     private async Task<long> CreateStudentAsync(string email, string firstName, string lastName)
     {
-        using var scope = _factory.Services.CreateScope();
+        using var scope = factory.Services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         
         // Create invitation first

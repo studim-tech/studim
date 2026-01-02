@@ -1,7 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Pagination;
 using Studim.Api.Domain;
-using Studim.Api.Features.Student.Get;
+using Studim.Api.Features.Student.GetAllStudents;
+using Studim.Api.Features.Student.GetStudent;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Tests.Unit.Handlers;
@@ -9,7 +10,8 @@ namespace Studim.Api.Tests.Unit.Handlers;
 public class GetStudentHandlerTests : IDisposable
 {
     private readonly AppDbContext _dbContext;
-    private readonly GetStudentHandler _handler;
+    private readonly GetStudentHandler _getStudentHandler;
+    private readonly GetAllStudentsHandler _getAllStudentsHandler;
     private readonly PaginationRequest _defaultPagination = new();
 
     public GetStudentHandlerTests()
@@ -19,7 +21,8 @@ public class GetStudentHandlerTests : IDisposable
             .Options;
 
         _dbContext = new AppDbContext(options);
-        _handler = new GetStudentHandler(_dbContext);
+        _getStudentHandler = new GetStudentHandler(_dbContext);
+        _getAllStudentsHandler = new GetAllStudentsHandler(_dbContext);
     }
 
     public void Dispose()
@@ -28,10 +31,10 @@ public class GetStudentHandlerTests : IDisposable
         _dbContext.Dispose();
     }
 
-    #region GetByIdAsync Tests
+    #region GetStudentHandler Tests
 
     [Fact]
-    public async Task GetByIdAsync_WithExistingStudent_ShouldReturnStudent()
+    public async Task HandleAsync_WithExistingStudent_ShouldReturnStudent()
     {
         // Arrange
         var student = Student.CreateFromInvitation("test@example.com", "John", "Doe", 1);
@@ -39,7 +42,7 @@ public class GetStudentHandlerTests : IDisposable
         await _dbContext.SaveChangesAsync();
 
         // Act
-        var result = await _handler.GetByIdAsync(student.Id, CancellationToken.None);
+        var result = await _getStudentHandler.HandleAsync(student.Id, CancellationToken.None);
 
         // Assert
         result.IsSuccess.Should().BeTrue();
@@ -49,32 +52,33 @@ public class GetStudentHandlerTests : IDisposable
     }
 
     [Fact]
-    public async Task GetByIdAsync_WithNonExistentStudent_ShouldReturnNotFoundError()
+    public async Task HandleAsync_WithNonExistentStudent_ShouldReturnNotFoundError()
     {
         // Arrange
         var nonExistentId = 999L;
 
         // Act
-        var result = await _handler.GetByIdAsync(nonExistentId, CancellationToken.None);
+        var result = await _getStudentHandler.HandleAsync(nonExistentId, CancellationToken.None);
 
         // Assert
         result.IsFailure.Should().BeTrue();
         result.Error.Code.Should().Be("NotFound");
         result.Error.Description.Should().Contain("999");
     }
+    
     #endregion
 
-    #region GetAllAsync Tests
+    #region GetAllStudentsHandler Tests
 
     [Fact]
     public async Task GetAllAsync_WithNoStudents_ShouldReturnEmptyList()
     {
         // Act
-        var result = await _handler.GetAllAsync(_defaultPagination);
+        var result = await _getAllStudentsHandler.HandleAsync(_defaultPagination, null, CancellationToken.None);
 
         // Assert
         result.IsSuccess.Should().BeTrue();
-        result.Value.Students.Should().BeEmpty();
+        result.Value.Items.Should().BeEmpty();
         result.Value.Pagination.Total.Should().Be(0);
     }
 
@@ -90,11 +94,11 @@ public class GetStudentHandlerTests : IDisposable
         await _dbContext.SaveChangesAsync();
 
         // Act
-        var result = await _handler.GetAllAsync(_defaultPagination);
+        var result = await _getAllStudentsHandler.HandleAsync(_defaultPagination, null, CancellationToken.None);
 
         // Assert
         result.IsSuccess.Should().BeTrue();
-        result.Value.Students.Should().HaveCount(3);
+        result.Value.Items.Should().HaveCount(3);
         result.Value.Pagination.Total.Should().Be(3);
     }
 
@@ -107,11 +111,11 @@ public class GetStudentHandlerTests : IDisposable
         await _dbContext.SaveChangesAsync();
 
         // Act
-        var result = await _handler.GetAllAsync(_defaultPagination);
+        var result = await _getAllStudentsHandler.HandleAsync(_defaultPagination, null, CancellationToken.None);
 
         // Assert
         result.IsSuccess.Should().BeTrue();
-        var returnedStudent = result.Value.Students.First();
+        var returnedStudent = result.Value.Items.First();
         returnedStudent.Email.Should().Be("test@example.com");
         returnedStudent.FirstName.Should().Be("John");
         returnedStudent.LastName.Should().Be("Doe");
@@ -131,11 +135,11 @@ public class GetStudentHandlerTests : IDisposable
         var pagination = new PaginationRequest(Page: 2, Limit: 10);
 
         // Act
-        var result = await _handler.GetAllAsync(pagination);
+        var result = await _getAllStudentsHandler.HandleAsync(pagination, null, CancellationToken.None);
 
         // Assert
         result.IsSuccess.Should().BeTrue();
-        result.Value.Students.Should().HaveCount(10);
+        result.Value.Items.Should().HaveCount(10);
         result.Value.Pagination.Total.Should().Be(25);
         result.Value.Pagination.Page.Should().Be(2);
         result.Value.Pagination.Limit.Should().Be(10);
@@ -156,11 +160,11 @@ public class GetStudentHandlerTests : IDisposable
         var pagination = new PaginationRequest(OrderBy: "lastName:asc");
 
         // Act
-        var result = await _handler.GetAllAsync(pagination);
+        var result = await _getAllStudentsHandler.HandleAsync(pagination, null, CancellationToken.None);
 
         // Assert
         result.IsSuccess.Should().BeTrue();
-        var students = result.Value.Students.ToList();
+        var students = result.Value.Items.ToList();
         students[0].LastName.Should().Be("Alpha");
         students[1].LastName.Should().Be("Beta");
         students[2].LastName.Should().Be("Zeta");
@@ -179,11 +183,11 @@ public class GetStudentHandlerTests : IDisposable
         var pagination = new PaginationRequest(OrderBy: "lastName:desc");
 
         // Act
-        var result = await _handler.GetAllAsync(pagination);
+        var result = await _getAllStudentsHandler.HandleAsync(pagination, null, CancellationToken.None);
 
         // Assert
         result.IsSuccess.Should().BeTrue();
-        var students = result.Value.Students.ToList();
+        var students = result.Value.Items.ToList();
         students[0].LastName.Should().Be("Zeta");
         students[1].LastName.Should().Be("Alpha");
     }
@@ -202,11 +206,11 @@ public class GetStudentHandlerTests : IDisposable
         var pagination = new PaginationRequest(OrderBy: "lastName:asc,firstName:desc");
 
         // Act
-        var result = await _handler.GetAllAsync(pagination);
+        var result = await _getAllStudentsHandler.HandleAsync(pagination, null, CancellationToken.None);
 
         // Assert
         result.IsSuccess.Should().BeTrue();
-        var students = result.Value.Students.ToList();
+        var students = result.Value.Items.ToList();
         students[0].LastName.Should().Be("Doe");
         students[1].FirstName.Should().Be("Bob"); // Smith, Bob before Alice (desc)
         students[2].FirstName.Should().Be("Alice");
@@ -223,11 +227,11 @@ public class GetStudentHandlerTests : IDisposable
         var pagination = new PaginationRequest(OrderBy: "invalidField:asc");
 
         // Act
-        var result = await _handler.GetAllAsync(pagination);
+        var result = await _getAllStudentsHandler.HandleAsync(pagination, null, CancellationToken.None);
 
         // Assert
         result.IsSuccess.Should().BeTrue();
-        result.Value.Students.Should().HaveCount(1);
+        result.Value.Items.Should().HaveCount(1);
         result.Value.Pagination.OrderBy.Should().ContainKey("id"); // Default sort
     }
 

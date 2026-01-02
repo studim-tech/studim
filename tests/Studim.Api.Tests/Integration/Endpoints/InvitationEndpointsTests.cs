@@ -3,25 +3,18 @@ using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Studim.Api.Domain;
-using Studim.Api.Features.Invitation.Create;
+using Studim.Api.Features.Invitation.CreateInvitation;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Tests.Integration.Endpoints;
 
-public class InvitationEndpointsTests : IClassFixture<StudimApiFactory>, IAsyncLifetime
+public class InvitationEndpointsTests(StudimApiFactory factory) : IClassFixture<StudimApiFactory>, IAsyncLifetime
 {
-    private readonly StudimApiFactory _factory;
-    private readonly HttpClient _client;
-
-    public InvitationEndpointsTests(StudimApiFactory factory)
-    {
-        _factory = factory;
-        _client = factory.CreateClient();
-    }
+    private readonly HttpClient _client = factory.CreateClient();
 
     public async Task InitializeAsync()
     {
-        await _factory.ResetDatabaseAsync();
+        await factory.ResetDatabaseAsync();
     }
 
     public Task DisposeAsync() => Task.CompletedTask;
@@ -77,7 +70,7 @@ public class InvitationEndpointsTests : IClassFixture<StudimApiFactory>, IAsyncL
     public async Task CreateInvitation_WithExistingPendingInvitation_ShouldReturn409()
     {
         // Arrange
-        using var scope = _factory.Services.CreateScope();
+        using var scope = factory.Services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         
         var existingInvitation = Invitation.Create("existing@example.com", "existing-token");
@@ -97,7 +90,7 @@ public class InvitationEndpointsTests : IClassFixture<StudimApiFactory>, IAsyncL
     public async Task CreateInvitation_WithExistingStudent_ShouldReturn409()
     {
         // Arrange
-        using var scope = _factory.Services.CreateScope();
+        using var scope = factory.Services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         
         var invitation = Invitation.Create("student@example.com", "token");
