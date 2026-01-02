@@ -22,6 +22,117 @@ namespace Studim.Api.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Studim.Api.Domain.DocumentBlob", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("BlobUri")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<long>("SizeInBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("StudentDocumentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudentDocumentId");
+
+                    b.ToTable("DocumentBlobs");
+                });
+
+            modelBuilder.Entity("Studim.Api.Domain.DocumentRequirement", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly?>("DeadlineAt")
+                        .HasColumnType("date");
+
+                    b.Property<long>("DocumentTypeId")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsMandatory")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsRequiredPhysicalCopy")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("RequiredForStatus")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DocumentTypeId");
+
+                    b.ToTable("DocumentRequirements");
+                });
+
+            modelBuilder.Entity("Studim.Api.Domain.DocumentType", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("DocumentTypes");
+                });
+
             modelBuilder.Entity("Studim.Api.Domain.Invitation", b =>
                 {
                     b.Property<long>("Id")
@@ -111,7 +222,7 @@ namespace Studim.Api.Migrations
                     b.ToTable("Students");
                 });
 
-            modelBuilder.Entity("Studim.Api.Domain.StudentStatusHistory", b =>
+            modelBuilder.Entity("Studim.Api.Domain.StudentDocument", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
@@ -119,9 +230,40 @@ namespace Studim.Api.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
-                    b.Property<string>("Comment")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("DocumentRequirementId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("State")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("StateChangedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("StudentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DocumentRequirementId");
+
+                    b.HasIndex("StudentId");
+
+                    b.ToTable("StudentDocuments");
+                });
+
+            modelBuilder.Entity("Studim.Api.Domain.StudentStatusHistory", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -144,6 +286,28 @@ namespace Studim.Api.Migrations
                     b.ToTable("StudentStatusHistory");
                 });
 
+            modelBuilder.Entity("Studim.Api.Domain.DocumentBlob", b =>
+                {
+                    b.HasOne("Studim.Api.Domain.StudentDocument", "StudentDocument")
+                        .WithMany("Blobs")
+                        .HasForeignKey("StudentDocumentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("StudentDocument");
+                });
+
+            modelBuilder.Entity("Studim.Api.Domain.DocumentRequirement", b =>
+                {
+                    b.HasOne("Studim.Api.Domain.DocumentType", "DocumentType")
+                        .WithMany()
+                        .HasForeignKey("DocumentTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("DocumentType");
+                });
+
             modelBuilder.Entity("Studim.Api.Domain.Student", b =>
                 {
                     b.HasOne("Studim.Api.Domain.Invitation", "Invitation")
@@ -153,6 +317,25 @@ namespace Studim.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("Invitation");
+                });
+
+            modelBuilder.Entity("Studim.Api.Domain.StudentDocument", b =>
+                {
+                    b.HasOne("Studim.Api.Domain.DocumentRequirement", "DocumentRequirement")
+                        .WithMany()
+                        .HasForeignKey("DocumentRequirementId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Studim.Api.Domain.Student", "Student")
+                        .WithMany("Documents")
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("DocumentRequirement");
+
+                    b.Navigation("Student");
                 });
 
             modelBuilder.Entity("Studim.Api.Domain.StudentStatusHistory", b =>
@@ -168,7 +351,14 @@ namespace Studim.Api.Migrations
 
             modelBuilder.Entity("Studim.Api.Domain.Student", b =>
                 {
+                    b.Navigation("Documents");
+
                     b.Navigation("StatusHistory");
+                });
+
+            modelBuilder.Entity("Studim.Api.Domain.StudentDocument", b =>
+                {
+                    b.Navigation("Blobs");
                 });
 #pragma warning restore 612, 618
         }
