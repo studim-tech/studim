@@ -55,5 +55,18 @@
       - DOCKER_PASSWORD=${DOCKER_PASSWORD}
     restart: unless-stopped
 
+  minio:
+    image: minio/minio
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"   # API
+      - "9001:9001"   # Console
+    environment:
+      MINIO_ROOT_USER: admin
+      MINIO_ROOT_PASSWORD: password123
+    volumes:
+      - minio_data:/data
+
 volumes:
   db_data:
+  minio_data:

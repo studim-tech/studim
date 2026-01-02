@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Studim.Api.Infrastructure;
 
-namespace Studim.Api.Extensions;
+namespace Studim.Api.Common.Extensions;
 
 public static class DatabaseExtensions
 {

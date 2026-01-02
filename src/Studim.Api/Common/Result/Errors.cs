@@ -69,6 +69,9 @@ public static class DocumentErrors
     public static Error DocumentNotFound(long documentId) 
         => Error.NotFound($"Document with ID '{documentId}' was not found.");
     
+    public static Error BlobNotFound(long blobId) 
+        => Error.NotFound($"Document blob with ID '{blobId}' was not found.");
+    
     public static Error RequirementNotFound(long requirementId) 
         => Error.NotFound($"Document requirement with ID '{requirementId}' was not found.");
     
