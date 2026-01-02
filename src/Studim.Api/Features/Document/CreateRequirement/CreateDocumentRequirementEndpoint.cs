@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using Studim.Api.Common.Result;
 
 namespace Studim.Api.Features.Document.CreateRequirement;
@@ -7,8 +8,8 @@ public static class CreateDocumentRequirementEndpoint
     public static void MapCreateDocumentRequirementEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapPost("/requirements", async (
-            CreateDocumentRequirementRequest request,
-            ICreateDocumentRequirementHandler handler,
+            [FromBody] CreateDocumentRequirementRequest request,
+            [FromServices] ICreateDocumentRequirementHandler handler,
             CancellationToken ct) =>
         {
             var result = await handler.HandleAsync(request, ct);

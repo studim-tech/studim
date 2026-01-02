@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using Studim.Api.Common.Result;
 
 namespace Studim.Api.Features.Document.UpdateState;
@@ -7,9 +8,9 @@ public static class UpdateDocumentStateEndpoint
     public static void MapUpdateDocumentStateEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapPatch("/{documentId:long}/state", async (
-            long documentId,
-            UpdateDocumentStateRequest request,
-            IUpdateDocumentStateHandler handler,
+            [FromRoute] long documentId,
+            [FromBody] UpdateDocumentStateRequest request,
+            [FromServices] IUpdateDocumentStateHandler handler,
             CancellationToken ct) =>
         {
             var result = await handler.HandleAsync(documentId, request, ct);

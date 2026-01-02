@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using Studim.Api.Common.Result;
 using Studim.Api.Domain;
 
@@ -8,8 +9,8 @@ public static class GetRequirementsEndpoint
     public static void MapGetRequirementsEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapGet("/requirements/{requirementId:long}", async (
-            long requirementId, 
-            IGetRequirementsHandler handler, 
+            [FromRoute] long requirementId, 
+            [FromServices] IGetRequirementsHandler handler, 
             CancellationToken ct) =>
         {
             var result = await handler.GetByIdAsync(requirementId, ct);

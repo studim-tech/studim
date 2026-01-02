@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using Studim.Api.Common.Pagination;
 
 namespace Studim.Api.Features.Document.GetAllDocuments;
@@ -8,8 +9,8 @@ public static class GetAllDocumentsEndpoint
     {
         app.MapGet("/", async (
             [AsParameters] PaginationRequest pagination,
-            [AsParameters] GetAllDocumentsFilter filter,
-            IGetAllDocumentsHandler handler,
+            [FromQuery] string? filter,
+            [FromServices] IGetAllDocumentsHandler handler,
             CancellationToken ct) =>
         {
             var result = await handler.HandleAsync(pagination, filter, ct);

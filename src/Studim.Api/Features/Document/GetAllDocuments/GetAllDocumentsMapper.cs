@@ -11,7 +11,6 @@ public static class GetAllDocumentsMapper
             document.Student?.FirstName,
             document.Student?.LastName,
             document.DocumentRequirementId,
-            document.DocumentRequirement?.DocumentType?.ToDocumentTypeResponse(),
             document.State,
             document.DocumentRequirement?.IsMandatory ?? false,
             document.DocumentRequirement?.IsRequiredPhysicalCopy ?? false,
@@ -21,16 +20,11 @@ public static class GetAllDocumentsMapper
             document.UpdatedAt,
             document.StateChangedAt);
 
-    public static DocumentBlobSummary ToDocumentBlobSummary(this DocumentBlob blob)
+    private static DocumentBlobSummary ToDocumentBlobSummary(this DocumentBlob blob)
         => new(
             blob.Id,
             blob.FileName,
             blob.ContentType,
             blob.SizeInBytes,
             blob.UploadedAt);
-    
-    public static DocumentTypeResponse? ToDocumentTypeResponse(this DocumentType? type)
-        => type is null
-            ? null
-            : new DocumentTypeResponse(type.Id, type.Name, type.Code, type.Description);
 }

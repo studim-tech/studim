@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using Studim.Api.Common.Result;
 
 namespace Studim.Api.Features.Document.CreateType;
@@ -7,8 +8,8 @@ public static class CreateDocumentTypeEndpoint
     public static void MapCreateDocumentTypeEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapPost("/types", async (
-            CreateDocumentTypeRequest request,
-            ICreateDocumentTypeHandler handler,
+            [FromBody] CreateDocumentTypeRequest request,
+            [FromServices] ICreateDocumentTypeHandler handler,
             CancellationToken ct) =>
         {
             var result = await handler.HandleAsync(request, ct);

@@ -15,19 +15,24 @@ public interface IGetAllDocumentTypesHandler
     /// Retrieves all document types with pagination.
     /// </summary>
     Task<Result<GetAllDocumentTypesResponse>> HandleAsync(
-        PaginationRequest request, CancellationToken ct);
+        PaginationRequest request, string? filter, CancellationToken ct);
 }
 
 public sealed class GetAllDocumentTypesHandler(AppDbContext dbContext) : IGetAllDocumentTypesHandler
 {
     private static readonly DocumentTypeSortConfiguration SortConfig = new();
+    private static readonly DocumentTypeFilterConfiguration FilterConfig = new();
     
     public async Task<Result<GetAllDocumentTypesResponse>> HandleAsync(
-        PaginationRequest request, CancellationToken ct)
+        PaginationRequest request, string? filter, CancellationToken ct)
     {
         var result = await dbContext.DocumentTypes
             .AsNoTracking()
-            .ToPaginatedAsync(request, SortConfig, t => t.ToDocumentTypeDetailResponse(), ct);
+            .ToPaginatedAsync(
+                request, 
+                SortConfig, 
+                FilterConfig, 
+                filter, t => t.ToDocumentTypeDetailResponse(), ct);
         
         return new GetAllDocumentTypesResponse(result.Items, result.Pagination);
     }

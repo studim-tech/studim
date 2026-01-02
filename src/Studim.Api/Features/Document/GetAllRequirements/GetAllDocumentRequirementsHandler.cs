@@ -8,7 +8,6 @@ namespace Studim.Api.Features.Document.GetAllRequirements;
 
 public record GetAllDocumentRequirementsResponse(
     long Id,
-    DocumentTypeResponse? DocumentType,
     StudentStatus RequiredForStatus,
     bool IsMandatory,
     bool IsRequiredPhysicalCopy,
@@ -16,16 +15,6 @@ public record GetAllDocumentRequirementsResponse(
     DateTime CreatedAt,
     DateTime? UpdatedAt);
 
-public class DocumentRequirementSortConfiguration : SortConfiguration<DocumentRequirement>
-{
-    protected override void Configure()
-    {
-        MapSort("status", r => r.RequiredForStatus);
-        MapSort("mandatory", r => r.IsMandatory);
-        MapSort("createdAt", r => r.CreatedAt);
-        SetDefaultSort("status");
-    }
-}
 
 public interface IGetAllDocumentRequirementsHandler
 {
@@ -34,32 +23,26 @@ public interface IGetAllDocumentRequirementsHandler
     /// </summary>
     Task<Result<PaginatedResponse<GetAllDocumentRequirementsResponse>>> HandleAsync(
         PaginationRequest request,
-        StudentStatus? statusFilter,
+        string? filter,
         CancellationToken ct);
 }
 
 public class GetAllDocumentRequirementsHandler(AppDbContext dbContext) : IGetAllDocumentRequirementsHandler
 {
     private static readonly DocumentRequirementSortConfiguration SortConfig = new();
-
+    private static readonly DocumentRequirementFilterConfiguration FilterConfig = new();
+    
     public async Task<Result<PaginatedResponse<GetAllDocumentRequirementsResponse>>> HandleAsync(
-        PaginationRequest request,
-        StudentStatus? statusFilter,
-        CancellationToken ct)
+        PaginationRequest request, string? filter, CancellationToken ct)
     {
-        var query = dbContext.DocumentRequirements
+        var result = await dbContext.DocumentRequirements
             .AsNoTracking()
-            .Include(r => r.DocumentType)
-            .AsQueryable();
-
-        if (statusFilter.HasValue)
-            query = query.Where(r => r.RequiredForStatus == statusFilter.Value);
-
-        var result = await query.ToPaginatedAsync(
-            request,
-            SortConfig,
-            r => r.ToGetAllDocumentRequirementsResponse(),
-            ct);
+            .AsQueryable()
+            .ToPaginatedAsync(
+                request,
+                SortConfig,
+                FilterConfig,
+                filter, r => r.ToGetAllDocumentRequirementsResponse(), ct);
 
         return result;
     }

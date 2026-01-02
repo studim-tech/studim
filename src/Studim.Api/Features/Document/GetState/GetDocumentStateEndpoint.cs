@@ -1,4 +1,5 @@
-﻿using Studim.Api.Common.Result;
+﻿using Microsoft.AspNetCore.Mvc;
+using Studim.Api.Common.Result;
 
 namespace Studim.Api.Features.Document.GetState;
 
@@ -7,8 +8,8 @@ public static class GetDocumentStateEndpoint
     public static void MapGetDocumentStateEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapGet("/{documentId:long}/states", async (
-            long documentId,
-            IGetDocumentStateHandler handler,
+            [FromRoute] long documentId,
+            [FromServices] IGetDocumentStateHandler handler,
             CancellationToken ct) =>
         {
             var result = await handler.HandleAsync(documentId, ct);

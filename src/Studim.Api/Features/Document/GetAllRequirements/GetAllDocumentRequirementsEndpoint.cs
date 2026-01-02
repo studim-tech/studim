@@ -10,11 +10,11 @@ public static class GetAllDocumentRequirementsEndpoint
     {
         app.MapGet("/requirements", async (
             [AsParameters] PaginationRequest request,
-            [FromQuery] StudentStatus? status,
-            IGetAllDocumentRequirementsHandler handler,
+            [FromQuery] string? filter,
+            [FromServices] IGetAllDocumentRequirementsHandler handler,
             CancellationToken ct) =>
         {
-            var result = await handler.HandleAsync(request, status, ct);
+            var result = await handler.HandleAsync(request, filter, ct);
             return Results.Ok(result.Value);
         })
         .Produces<PaginatedResponse<GetAllDocumentRequirementsResponse>>();
