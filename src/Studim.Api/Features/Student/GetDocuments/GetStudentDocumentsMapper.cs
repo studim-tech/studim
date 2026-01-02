@@ -18,7 +18,16 @@ public static class GetStudentDocumentsMapper
             document.DocumentRequirement?.IsMandatory ?? false,
             document.DocumentRequirement?.IsRequiredPhysicalCopy ?? false,
             document.DocumentRequirement?.DeadlineAt,
-            document.Blobs.Select(b => b.ToDocumentBlobResponse()).ToList(),
+            document.Blobs.Select(b => b.ToStudentDocumentBlobResponse()).ToList(),
             document.CreatedAt,
             document.UpdatedAt);
+
+    public static StudentDocumentBlobResponse ToStudentDocumentBlobResponse(this DocumentBlob blob)
+        => new(
+            blob.Id,
+            blob.FileName,
+            blob.ContentType,
+            blob.SizeInBytes,
+            blob.BlobUri,
+            blob.UploadedAt);
 }

@@ -6,18 +6,17 @@ using Studim.Api.Common.Result;
 namespace Studim.Api.Features.Student.GetAllStudents;
 
 public record GetAllStudentsResponse(
-    long Id, string Email, string FirstName, string LastName);
-
-public record GetAllStudentsPaginatedResponse(
-    IReadOnlyList<GetAllStudentsResponse> Students,
-    PaginationMeta Pagination);
+    long Id, 
+    string Email, 
+    string FirstName, 
+    string LastName);
 
 public interface IGetAllStudentsHandler
 {
     /// <summary>
     /// Gets all students with pagination.
     /// </summary>
-    Task<Result<GetAllStudentsPaginatedResponse>> HandleAsync(
+    Task<Result<PaginatedResponse<GetAllStudentsResponse>>> HandleAsync(
         PaginationRequest pagination, 
         string? filter,
         CancellationToken ct);
@@ -28,7 +27,7 @@ public class GetAllStudentsHandler(AppDbContext dbContext) : IGetAllStudentsHand
     private static readonly StudentSortConfiguration SortConfig = new();
     private static readonly StudentFilterConfiguration FilterConfig = new();
     
-    public async Task<Result<GetAllStudentsPaginatedResponse>> HandleAsync(
+    public async Task<Result<PaginatedResponse<GetAllStudentsResponse>>> HandleAsync(
         PaginationRequest pagination, string? filter, CancellationToken ct = default)
     {
         var result = await dbContext.Students
@@ -40,6 +39,6 @@ public class GetAllStudentsHandler(AppDbContext dbContext) : IGetAllStudentsHand
                 filter,
                 s => s.ToGetAllStudentsResponse(), ct);
 
-        return result.ToGetAllStudentsPaginatedResponse();
+        return result;
     }
 }

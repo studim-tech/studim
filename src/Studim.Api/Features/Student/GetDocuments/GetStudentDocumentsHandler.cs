@@ -5,6 +5,14 @@ using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Student.GetDocuments;
 
+public record StudentDocumentBlobResponse(
+    long Id,
+    string FileName,
+    string ContentType,
+    long SizeInBytes,
+    string BlobUri,
+    DateTime UploadedAt);
+
 public record StudentDocumentResponse(
     long Id,
     long RequirementId,
@@ -14,7 +22,7 @@ public record StudentDocumentResponse(
     bool IsMandatory,
     bool IsRequiredPhysicalCopy,
     DateOnly? DeadlineAt,
-    IReadOnlyList<DocumentBlobResponse> Blobs,
+    IReadOnlyList<StudentDocumentBlobResponse> Blobs,
     DateTime CreatedAt,
     DateTime? UpdatedAt);
 

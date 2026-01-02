@@ -17,6 +17,6 @@ public static class GetAllStudentsEndpoint
             var response = await handler.HandleAsync(pagination, filter, ct);
             return response.ToApiResult();
         })
-        .Produces<GetAllStudentsPaginatedResponse>();
+        .Produces<PaginatedResponse<GetAllStudentsResponse>>();
     }
 }

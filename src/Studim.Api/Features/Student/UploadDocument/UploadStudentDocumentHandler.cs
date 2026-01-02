@@ -1,16 +1,25 @@
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using Studim.Api.Common.Interfaces;
 using Studim.Api.Common.Result;
 using Studim.Api.Domain;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Student.UploadDocument;
 
+public record UploadedDocumentBlobResponse(
+    long Id,
+    string FileName,
+    string ContentType,
+    long SizeInBytes,
+    string BlobUri,
+    DateTime UploadedAt);
+
 public record UploadStudentDocumentResponse(
     long Id,
     long RequirementId,
     DocumentState State,
-    IReadOnlyList<DocumentBlobResponse> Blobs,
+    IReadOnlyList<UploadedDocumentBlobResponse> Blobs,
     DateTime CreatedAt);
 
 public interface IUploadStudentDocumentHandler
@@ -27,6 +36,7 @@ public interface IUploadStudentDocumentHandler
 
 public class UploadStudentDocumentHandler(
     IValidator<IFormFileCollection> fileValidator,
+    IFileStorage fileStorage,
     AppDbContext dbContext) : IUploadStudentDocumentHandler
 {
     public async Task<Result<UploadStudentDocumentResponse>> HandleAsync(
@@ -48,11 +58,26 @@ public class UploadStudentDocumentHandler(
         if (student is null)
             return StudentErrors.NotFound(studentId);
 
-        var document = student.GetOrCreateDocument(requirementId);
+        var document = student.Documents
+            .FirstOrDefault(d => d.DocumentRequirementId == requirementId);
+        document ??= student.AddDocument(requirementId);
+        
+        var folder = $"students/{studentId}/documents/{requirementId}";
         foreach (var file in files)
         {
-            // var blobUri = await SaveFileAsync(file, studentId, requirementId, ct);
-            document.AddBlob(file.FileName, file.ContentType, file.Length, blobUri: "https://example.com/blob-uri");
+            await using var stream = file.OpenReadStream();
+            var uploadResult = await fileStorage.UploadAsync(
+                stream,
+                file.FileName,
+                file.ContentType,
+                folder,
+                ct);
+            
+            document.AddBlob(
+                uploadResult.FileName,
+                uploadResult.ContentType,
+                uploadResult.SizeInBytes,
+                uploadResult.BlobUri);
         }
 
         await dbContext.SaveChangesAsync(ct);

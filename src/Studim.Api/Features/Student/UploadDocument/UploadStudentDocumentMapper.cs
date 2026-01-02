@@ -9,6 +9,15 @@ public static class UploadStudentDocumentMapper
             document.Id,
             document.DocumentRequirementId,
             document.State,
-            document.Blobs.Select(b => b.ToDocumentBlobResponse()).ToList(),
+            document.Blobs.Select(b => b.ToUploadedDocumentBlobResponse()).ToList(),
             document.CreatedAt);
+
+    public static UploadedDocumentBlobResponse ToUploadedDocumentBlobResponse(this DocumentBlob blob)
+        => new(
+            blob.Id,
+            blob.FileName,
+            blob.ContentType,
+            blob.SizeInBytes,
+            blob.BlobUri,
+            blob.UploadedAt);
 }
