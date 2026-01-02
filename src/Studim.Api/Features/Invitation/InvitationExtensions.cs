@@ -1,3 +1,4 @@
+using FluentValidation;
 using Studim.Api.Features.Invitation.CreateInvitation;
 
 namespace Studim.Api.Features.Invitation;
@@ -7,6 +8,8 @@ public static class InvitationExtensions
     public static void AddInvitationServices(this IServiceCollection services)
     {
         services.AddScoped<ICreateInvitationHandler, CreateInvitationHandler>();
+        
+        services.AddScoped<IValidator<CreateInvitationRequest>, CreateInvitationValidator>();
     }
 
     public static void MapInvitationEndpoints(this IEndpointRouteBuilder app)

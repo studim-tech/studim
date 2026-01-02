@@ -1,4 +1,5 @@
-﻿using Studim.Api.Common.Result;
+﻿using Microsoft.AspNetCore.Mvc;
+using Studim.Api.Common.Result;
 
 namespace Studim.Api.Features.Invitation.CreateInvitation;
 
@@ -7,8 +8,8 @@ public static class CreateInvitationEndpoint
     public static void MapCreateInvitationEndpoint(this IEndpointRouteBuilder app)
     {
         app.MapPost("/", async (
-            CreateInvitationRequest request,
-            ICreateInvitationHandler handler,
+            [FromBody] CreateInvitationRequest request,
+            [FromServices] ICreateInvitationHandler handler,
             CancellationToken ct) =>
         {
             var result = await handler.HandleAsync(request, ct);
