@@ -25,6 +25,7 @@ public static class DocumentExtensions
         services.AddScoped<IGetAllDocumentsHandler, GetAllDocumentsHandler>();
         services.AddScoped<IGetAllDocumentRequirementsHandler, GetAllDocumentRequirementsHandler>();
         services.AddScoped<IGetAllDocumentTypesHandler, GetAllDocumentTypesHandler>();
+        services.AddScoped<IGetDocumentStateHandler, GetDocumentStateHandler>();
         
         services.AddScoped<ICreateDocumentTypeHandler, CreateDocumentTypeHandler>();
         services.AddScoped<IUpdateDocumentTypeHandler, UpdateDocumentTypeHandler>();

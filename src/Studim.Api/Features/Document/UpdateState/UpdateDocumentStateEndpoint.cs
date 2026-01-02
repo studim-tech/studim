@@ -7,7 +7,7 @@ public static class UpdateDocumentStateEndpoint
 {
     public static void MapUpdateDocumentStateEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapPatch("/{documentId:long}/state", async (
+        app.MapPatch("/{documentId:long}/states", async (
             [FromRoute] long documentId,
             [FromBody] UpdateDocumentStateRequest request,
             [FromServices] IUpdateDocumentStateHandler handler,

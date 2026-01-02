@@ -31,6 +31,7 @@ public class UpdateDocumentStateHandler(AppDbContext dbContext) : IUpdateDocumen
         CancellationToken ct)
     {
         var document = await dbContext.StudentDocuments
+            .Include(d => d.StateHistory)
             .FirstOrDefaultAsync(d => d.Id == documentId, ct);
 
         if (document is null)
