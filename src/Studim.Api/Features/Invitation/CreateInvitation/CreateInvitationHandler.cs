@@ -1,10 +1,9 @@
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
-using Studim.Api.Common;
 using Studim.Api.Common.Result;
 using Studim.Api.Infrastructure;
 
-namespace Studim.Api.Features.Invitation.Create;
+namespace Studim.Api.Features.Invitation.CreateInvitation;
 
 public sealed record CreateInvitationRequest(
     string Email);
@@ -29,6 +28,7 @@ internal sealed class CreateInvitationHandler(
     IValidator<CreateInvitationRequest> validator,
     AppDbContext dbContext) : ICreateInvitationHandler
 {
+    //todo: THIS WILL BE CHANGED
     public async Task<Result<CreateInvitationResponse>> HandleAsync(
         CreateInvitationRequest request, CancellationToken ct = default)
     {

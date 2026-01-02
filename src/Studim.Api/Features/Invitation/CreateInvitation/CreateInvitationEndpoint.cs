@@ -1,7 +1,6 @@
-﻿using Studim.Api.Common;
-using Studim.Api.Common.Result;
+﻿using Studim.Api.Common.Result;
 
-namespace Studim.Api.Features.Invitation.Create;
+namespace Studim.Api.Features.Invitation.CreateInvitation;
 
 public static class CreateInvitationEndpoint
 {
@@ -16,8 +15,6 @@ public static class CreateInvitationEndpoint
             return result.ToApiResult(
                 createdUri: result.IsSuccess ? $"/invitations/{result.Value.Token}" : null);
         })
-        .WithName("CreateInvitation")
-        .WithTags("Invitations")
         .Produces<CreateInvitationResponse>(StatusCodes.Status201Created)
         .Produces<ProblemResponse>(StatusCodes.Status400BadRequest)
         .Produces<ProblemResponse>(StatusCodes.Status409Conflict);

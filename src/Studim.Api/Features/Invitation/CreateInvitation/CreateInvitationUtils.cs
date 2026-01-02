@@ -1,4 +1,4 @@
-﻿namespace Studim.Api.Features.Invitation.Create;
+﻿namespace Studim.Api.Features.Invitation.CreateInvitation;
 
 public static class CreateInvitationUtils
 {
