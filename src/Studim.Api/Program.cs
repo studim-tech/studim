@@ -11,8 +11,6 @@ builder.Services.AddSwagger();
 builder.Services.AddCorsPolicy(builder.Configuration);
 builder.Services.AddDatabase(builder.Configuration);
 
-builder.Services.AddValidatorsFromAssemblyContaining<Program>();
-
 builder.Services.AddStudentServices();
 builder.Services.AddInvitationServices();
 builder.Services.AddDocumentServices();
