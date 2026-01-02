@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Studim.Api.Common.Extensions;
 using Studim.Api.Common.Pagination;
 using Studim.Api.Common.Result;
 using Studim.Api.Infrastructure;

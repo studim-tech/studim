@@ -1,4 +1,6 @@
-namespace Studim.Api.Common.Pagination;
+using Studim.Api.Common.Pagination;
+
+namespace Studim.Api.Common.Sorting;
 
 /// <summary>
 /// Represents a parsed sort item with field name and direction.

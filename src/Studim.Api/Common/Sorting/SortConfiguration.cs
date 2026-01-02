@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
+using Studim.Api.Common.Pagination;
 
-namespace Studim.Api.Common.Pagination;
+namespace Studim.Api.Common.Sorting;
 
 public abstract class SortConfiguration<TEntity>
 {

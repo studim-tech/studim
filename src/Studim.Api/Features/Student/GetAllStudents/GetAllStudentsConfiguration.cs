@@ -1,5 +1,6 @@
 ﻿using Studim.Api.Common.Filtering;
 using Studim.Api.Common.Pagination;
+using Studim.Api.Common.Sorting;
 
 namespace Studim.Api.Features.Student.GetAllStudents;
 

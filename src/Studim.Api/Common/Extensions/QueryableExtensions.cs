@@ -1,8 +1,10 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Filtering;
+using Studim.Api.Common.Pagination;
+using Studim.Api.Common.Sorting;
 
-namespace Studim.Api.Common.Pagination;
+namespace Studim.Api.Common.Extensions;
 
 public static class QueryableExtensions
 {
