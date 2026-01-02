@@ -1,6 +1,7 @@
 using FluentValidation;
 using Studim.Api.Common.Extensions;
 using Studim.Api.Extensions;
+using Studim.Api.Features.Document;
 using Studim.Api.Features.Invitation;
 using Studim.Api.Features.Student;
 
@@ -14,6 +15,7 @@ builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 
 builder.Services.AddStudentServices();
 builder.Services.AddInvitationServices();
+builder.Services.AddDocumentServices();
 
 var app = builder.Build();
 await app.ApplyMigrationsAsync();
@@ -25,6 +27,7 @@ app.UseHttpsRedirection();
 app.MapHealthCheckEndpoint();
 app.MapStudentEndpoints();
 app.MapInvitationEndpoints();
+app.MapDocumentEndpoints();
 
 app.Run();
 

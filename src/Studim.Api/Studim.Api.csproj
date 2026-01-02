@@ -26,4 +26,13 @@
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
     </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="Features\Document\CreateRequirement\" />
+      <Folder Include="Features\Document\CreateType\" />
+      <Folder Include="Features\Document\GetAllDocuments\" />
+      <Folder Include="Features\Document\GetAllRequrements\" />
+      <Folder Include="Features\Document\UpdateRequirement\" />
+      <Folder Include="Features\Document\UpdateType\" />
+    </ItemGroup>
 </Project>
