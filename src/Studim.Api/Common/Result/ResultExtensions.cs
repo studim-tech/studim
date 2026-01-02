@@ -3,11 +3,19 @@ using FluentValidation.Results;
 namespace Studim.Api.Common.Result;
 
 /// <summary>
-/// Represents a problem response for API errors.
+/// Standard error response for API errors.
 /// </summary>
-/// <param name="Code"></param>
-/// <param name="Message"></param>
-public sealed record ProblemResponse(string Code, string Message);
+public sealed record ProblemResponse(
+    string Code,
+    string Message,
+    IReadOnlyList<ValidationError>? Errors = null);
+
+/// <summary>
+/// Represents a single validation error.
+/// </summary>
+public sealed record ValidationError(
+    string Field,
+    string Message);
 
 public static class ResultExtensions
 {
@@ -21,7 +29,7 @@ public static class ResultExtensions
             {
                 "NotFound" => Results.NotFound(new ProblemResponse(error.Code, error.Description)),
                 "Conflict" => Results.Conflict(new ProblemResponse(error.Code, error.Description)),
-                "Validation" => Results.BadRequest(new ProblemResponse(error.Code, error.Description)),
+                "Validation" => Results.BadRequest(error.ToProblemResponse()),
                 "Forbidden" => Results.Forbid(),
                 _ => Results.Problem(error.Description)
             });
@@ -29,8 +37,15 @@ public static class ResultExtensions
 
     public static Error ToError(this ValidationResult validationResult)
     {
-        var errors = string.Join("; ", validationResult.Errors.Select(e => e.ErrorMessage));
-        return Error.Validation(errors);
+        var validationErrors = validationResult.Errors
+            .Select(e => new ValidationError(e.PropertyName, e.ErrorMessage))
+            .ToList();
+        
+        return new Error("Validation", "Validation errors", validationErrors);
+    }
+    
+    private static ProblemResponse ToProblemResponse(this Error error)
+    {
+        return new ProblemResponse(error.Code, error.Description, error.ValidationErrors);
     }
 }
-

@@ -3,9 +3,12 @@ using Studim.Api.Domain;
 namespace Studim.Api.Common.Result;
 
 /// <summary>
-/// Represents an error with a code and description.
+/// Represents an error with a code, description, and optional validation errors.
 /// </summary>
-public sealed record Error(string Code, string Description)
+public sealed record Error(
+    string Code, 
+    string Description,
+    IReadOnlyList<ValidationError>? ValidationErrors = null)
 {
     public static readonly Error None = new(string.Empty, string.Empty);
     
