@@ -82,12 +82,12 @@ public class StudentDocument
     
     #region Factory Methods
     
-    public static StudentDocument Create(long studentId, long documentRequirementId)
+    public static StudentDocument Create(long studentId, long requirementId)
     {
         return new StudentDocument
         {
             StudentId = studentId,
-            DocumentRequirementId = documentRequirementId,
+            DocumentRequirementId = requirementId,
             State = DocumentState.Pending,
             CreatedAt = DateTime.UtcNow
         };

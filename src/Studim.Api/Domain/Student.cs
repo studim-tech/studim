@@ -146,21 +146,19 @@ public class Student
         => AllowedTransitions.TryGetValue(Status, out var allowed) ? allowed : [];
     
     /// <summary>
-    /// Gets existing document for requirement or creates a new one.
+    /// Adds a new document for the student based on the given requirement.
     /// </summary>
-    public StudentDocument GetOrCreateDocument(long requirementId)
+    /// <param name="requirementId"></param>
+    /// <returns></returns>
+    public StudentDocument AddDocument(long requirementId)
     {
-        var document = Documents
-            .FirstOrDefault(d => d.DocumentRequirementId == requirementId);
-        
-        if (document is not null)
-            return document;
+        var document = StudentDocument.Create(
+            studentId: Id,
+            requirementId: requirementId);
 
-        document = StudentDocument.Create(Id, requirementId);
         Documents.Add(document);
         
         return document;
     }
-    
     #endregion
 }
