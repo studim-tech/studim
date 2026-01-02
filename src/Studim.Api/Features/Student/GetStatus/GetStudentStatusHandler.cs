@@ -44,6 +44,7 @@ public class GetStudentStatusHandler(AppDbContext dbContext) : IGetStatusHandler
         long studentId, CancellationToken ct)
     {
         var studentExists = await dbContext.Students
+            .AsNoTracking()
             .AnyAsync(s => s.Id == studentId, ct);
 
         if (!studentExists)

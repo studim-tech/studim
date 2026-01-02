@@ -47,8 +47,7 @@ public sealed class UpdateStudentStatusHandler(
 
         var previousStatus = student.Status;
         
-        var isSuccess = student.ChangeStatus(request.Status);
-        if (!isSuccess)
+        if (!student.ChangeStatus(request.Status))
             return StudentErrors.InvalidStatusTransition(studentId, previousStatus, request.Status);
         
         await dbContext.SaveChangesAsync(ct);

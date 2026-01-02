@@ -7,7 +7,7 @@ public static class GetStudentStatusEndpoint
 {
     public static void MapGetStatusHistoryEndpoint(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/{id:long}/status/history", async (
+        app.MapGet("/{id:long}/statuses/history", async (
             [FromRoute] long id,
             [FromServices] IGetStatusHandler handler,
             CancellationToken ct) =>
@@ -18,7 +18,7 @@ public static class GetStudentStatusEndpoint
         .Produces<HistoryStatusesResponse>()
         .ProducesProblem(StatusCodes.Status404NotFound);
         
-        app.MapGet("/{id:long}/status/next", async (
+        app.MapGet("/{id:long}/statuses/next", async (
             [FromRoute] long id,
             [FromServices] IGetStatusHandler handler,
             CancellationToken ct) =>
