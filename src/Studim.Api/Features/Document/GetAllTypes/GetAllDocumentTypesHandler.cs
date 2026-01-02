@@ -5,16 +5,20 @@ using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Document.GetAllTypes;
 
-public record GetAllDocumentTypesResponse(
-    IReadOnlyList<DocumentTypeDetailResponse> DocumentTypes,
-    PaginationMeta Pagination);
+public record GetDocumentTypeResponse(
+    long Id,
+    string Name,
+    string Code,
+    string? Description,
+    DateTime CreatedAt,
+    DateTime? UpdatedAt);
 
 public interface IGetAllDocumentTypesHandler
 {
     /// <summary>
     /// Retrieves all document types with pagination.
     /// </summary>
-    Task<Result<GetAllDocumentTypesResponse>> HandleAsync(
+    Task<Result<PaginatedResponse<GetDocumentTypeResponse>>> HandleAsync(
         PaginationRequest request, string? filter, CancellationToken ct);
 }
 
@@ -23,7 +27,7 @@ public sealed class GetAllDocumentTypesHandler(AppDbContext dbContext) : IGetAll
     private static readonly DocumentTypeSortConfiguration SortConfig = new();
     private static readonly DocumentTypeFilterConfiguration FilterConfig = new();
     
-    public async Task<Result<GetAllDocumentTypesResponse>> HandleAsync(
+    public async Task<Result<PaginatedResponse<GetDocumentTypeResponse>>> HandleAsync(
         PaginationRequest request, string? filter, CancellationToken ct)
     {
         var result = await dbContext.DocumentTypes
@@ -33,7 +37,6 @@ public sealed class GetAllDocumentTypesHandler(AppDbContext dbContext) : IGetAll
                 SortConfig, 
                 FilterConfig, 
                 filter, t => t.ToDocumentTypeDetailResponse(), ct);
-        
-        return new GetAllDocumentTypesResponse(result.Items, result.Pagination);
+        return result;
     }
 }

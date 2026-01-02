@@ -15,7 +15,6 @@ public record GetAllDocumentRequirementsResponse(
     DateTime CreatedAt,
     DateTime? UpdatedAt);
 
-
 public interface IGetAllDocumentRequirementsHandler
 {
     /// <summary>

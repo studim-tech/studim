@@ -16,6 +16,6 @@ public static class GetAllDocumentTypesEndpoint
             var result = await handler.HandleAsync(request, filter, ct);
             return Results.Ok(result.Value);
         })
-        .Produces<PaginatedResponse<GetAllDocumentTypesResponse>>();
+        .Produces<PaginatedResponse<GetDocumentTypeResponse>>();
     }
 }

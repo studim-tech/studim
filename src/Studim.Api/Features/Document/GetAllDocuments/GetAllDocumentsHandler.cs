@@ -48,7 +48,7 @@ public class GetAllDocumentsHandler(AppDbContext dbContext) : IGetAllDocumentsHa
         var result = await dbContext.StudentDocuments
             .AsNoTracking()
                 .Include(d => d.Student)
-                //.Include(d => d.DocumentRequirement)
+                .Include(d => d.DocumentRequirement)
                 .Include(d => d.Blobs)
             .AsQueryable()
             .ToPaginatedAsync(

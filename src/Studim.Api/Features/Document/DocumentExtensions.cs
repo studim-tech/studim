@@ -1,6 +1,7 @@
 using FluentValidation;
 using Studim.Api.Features.Document.CreateRequirement;
 using Studim.Api.Features.Document.CreateType;
+using Studim.Api.Features.Document.DownloadDocument;
 using Studim.Api.Features.Document.GetAllDocuments;
 using Studim.Api.Features.Document.GetAllRequirements;
 using Studim.Api.Features.Document.GetAllTypes;
@@ -19,6 +20,7 @@ public static class DocumentExtensions
     {
         services.AddScoped<IGetRequirementsHandler, GetRequirementsHandler>();
         services.AddScoped<IGetDocumentTypeHandler, GetDocumentTypeHandler>();
+        services.AddScoped<IDownloadDocumentHandler, DownloadDocumentHandler>();
         
         services.AddScoped<IGetAllDocumentsHandler, GetAllDocumentsHandler>();
         services.AddScoped<IGetAllDocumentRequirementsHandler, GetAllDocumentRequirementsHandler>();
@@ -53,5 +55,6 @@ public static class DocumentExtensions
         group.MapUpdateDocumentRequirementEndpoints();
         group.MapUpdateDocumentStateEndpoints();
         group.MapGetDocumentStateEndpoints();
+        group.MapDownloadDocumentEndpoints();
     }
 }

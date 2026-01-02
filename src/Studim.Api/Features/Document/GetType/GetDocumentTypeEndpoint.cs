@@ -15,7 +15,7 @@ public static class GetDocumentTypeEndpoint
             var result = await handler.HandleAsync(typeId, ct);
             return result.ToApiResult();
         })
-        .Produces<DocumentTypeDetailResponse>()
+        .Produces<GetDocumentTypeDetailResponse>()
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound);
     }
 }

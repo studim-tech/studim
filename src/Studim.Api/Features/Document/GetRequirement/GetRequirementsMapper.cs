@@ -14,8 +14,8 @@ public static class GetRequirementsMapper
             requirement.DeadlineAt,
             requirement.RequiredForStatus);
     
-    private static DocumentTypeResponse? ToDocumentTypeResponse(this DocumentType? type)
+    private static GetMinimalDocumentTypeResponse? ToDocumentTypeResponse(this DocumentType? type)
         => type is null
             ? null
-            : new DocumentTypeResponse(type.Id, type.Name, type.Code, type.Description);
+            : new GetMinimalDocumentTypeResponse(type.Id, type.Name, type.Code, type.Description);
 }

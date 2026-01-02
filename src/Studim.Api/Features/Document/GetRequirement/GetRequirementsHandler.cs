@@ -5,9 +5,15 @@ using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Document.GetRequirement;
 
+public record GetMinimalDocumentTypeResponse(
+    long Id,
+    string Name,
+    string Code,
+    string? Description);
+
 public record GetDocumentRequirementResponse(
     long Id,
-    DocumentTypeResponse? DocumentType,
+    GetMinimalDocumentTypeResponse? DocumentType,
     bool IsMandatory,
     bool IsRequiredPhysicalCopy,
     DateOnly? DeadlineAt,

@@ -1,3 +1,10 @@
-﻿namespace Studim.Api.Features.Document.GetAllTypes;
+﻿using Studim.Api.Domain;
+using Studim.Api.Features.Document.GetType;
 
-// Mapper moved to shared DocumentTypeResponse.cs - uses ToDocumentTypeDetailResponse()
+namespace Studim.Api.Features.Document.GetAllTypes;
+
+public static class GetAllDocumentTypesMapper
+{
+    public static GetDocumentTypeResponse ToDocumentTypeDetailResponse(this DocumentType type)
+        => new(type.Id, type.Name, type.Code, type.Description, type.CreatedAt, type.UpdatedAt);
+}

@@ -15,7 +15,9 @@ public class StudentDocumentFilterConfiguration : FilterConfiguration<StudentDoc
             .AllowOperators(FilterOperator.In);
 
         MapFilter("state", d => d.State)
-            .AllowOperators(FilterOperator.NotEqual, FilterOperator.In);
+            .AllowOperators(
+                FilterOperator.NotEqual, 
+                FilterOperator.In);
 
         MapFilter("createdAt", d => d.CreatedAt)
             .AllowComparisons();
