@@ -1,0 +1,151 @@
+name: Build and Push Docker Images
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+
+jobs:
+  test-backend:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      
+      - name: Restore dependencies
+        run: dotnet restore
+      
+      - name: Build
+        run: dotnet build --no-restore --configuration Release
+      
+      - name: Run tests
+        run: dotnet test --no-build --configuration Release --verbosity normal --logger "trx;LogFileName=test-results.trx"
+      
+      - name: Upload test results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: '**/TestResults/**/*.trx'
+  
+  build-images:
+    runs-on: ubuntu-latest
+    needs: test-backend  # Only build if tests pass
+    if: github.ref == 'refs/heads/main'  # Only on main branch
+    outputs:
+      image-tag: ${{ steps.sha.outputs.short }}
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+      
+      - name: Get short SHA
+        id: sha
+        run: echo "short=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
+      
+      - name: Build and Push Backend
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: src/Studim.Api/Dockerfile
+          push: true
+          tags: |
+            studim/studim-backend:main-${{ steps.sha.outputs.short }}
+            studim/studim-backend:latest
+          cache-from: type=registry,ref=studim/studim-backend:latest
+          cache-to: type=inline
+      
+      - name: Build and Push Frontend
+        uses: docker/build-push-action@v5
+        with:
+          context: src/Studim.Client.Ui
+          file: src/Studim.Client.Ui/Dockerfile
+          push: true
+          tags: |
+            studim/studim-frontend:main-${{ steps.sha.outputs.short }}
+            studim/studim-frontend:latest
+          cache-from: type=registry,ref=studim/studim-frontend:latest
+          cache-to: type=inline
+      
+      - name: Summary
+        run: |
+          echo "### ✅ Images Built and Pushed" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- **Backend:** \`studim/studim-backend:main-${{ steps.sha.outputs.short }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **Frontend:** \`studim/studim-frontend:main-${{ steps.sha.outputs.short }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "🚀 Awaiting deployment approval..." >> $GITHUB_STEP_SUMMARY
+  
+  deploy:
+    runs-on: self-hosted
+    needs: build-images
+    environment:
+      name: production
+      url: https://app.vsakhnenko.uk
+    
+    steps:
+      - name: Deploy to Production
+        run: |
+          set -e
+          cd /home/vlad/studim/study-crm
+          
+          TAG="main-${{ needs.build-images.outputs.image-tag }}"
+          echo "🏷️ Deploying tag: $TAG"
+          echo "📝 Updating configuration..."
+          
+          # Update .env file with new tags
+          sed -i "s/FRONTEND_TAG=.*/FRONTEND_TAG=$TAG/" .env || echo "FRONTEND_TAG=$TAG" >> .env
+          sed -i "s|FRONTEND_IMAGE=.*|FRONTEND_IMAGE=studim/studim-frontend:$TAG|" .env || echo "FRONTEND_IMAGE=studim/studim-frontend:$TAG" >> .env
+          sed -i "s/BACKEND_TAG=.*/BACKEND_TAG=$TAG/" .env || echo "BACKEND_TAG=$TAG" >> .env
+          sed -i "s|BACKEND_IMAGE=.*|BACKEND_IMAGE=studim/studim-backend:$TAG|" .env || echo "BACKEND_IMAGE=studim/studim-backend:$TAG" >> .env
+          
+          echo "🐳 Pulling new images..."
+          docker-compose -f docker-compose.prod.yaml pull frontend backend
+          
+          echo "🛑 Stopping all containers..."
+          docker-compose -f docker-compose.prod.yaml down --remove-orphans
+          
+          echo "🚀 Starting services..."
+          docker-compose -f docker-compose.prod.yaml up -d
+          
+          echo "🧹 Cleaning up..."
+          docker image prune -f
+          
+          echo "✅ Deployment complete!"
+          docker ps --filter name=studim
+      
+      - name: Deployment Summary
+        if: success()
+        run: |
+          echo "### ✅ Deployed to Production" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- **Tag:** \`main-${{ needs.build-images.outputs.image-tag }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **Time:** $(date -u +'%Y-%m-%d %H:%M:%S UTC')" >> $GITHUB_STEP_SUMMARY
+          echo "- **Deployed by:** @${{ github.actor }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **URL:** https://app.vsakhnenko.uk" >> $GITHUB_STEP_SUMMARY
+      
+      - name: Deployment Failed
+        if: failure()
+        run: |
+          echo "### ❌ Deployment Failed" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Check the logs above for details." >> $GITHUB_STEP_SUMMARY
+          exit 1

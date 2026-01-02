@@ -1,0 +1,104 @@
+name: Manual Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      service:
+        description: 'Service to deploy'
+        required: true
+        type: choice
+        options:
+          - frontend
+          - backend
+          - both
+        default: both
+      tag:
+        description: 'Docker image tag (leave empty for latest from Docker Hub)'
+        required: false
+        default: ''
+        type: string
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    environment:
+      name: production
+      url: https://app.vsakhnenko.uk
+    
+    steps:
+      - name: Determine Tag
+        id: tag
+        run: |
+          if [ -z "${{ inputs.tag }}" ]; then
+            # Fetch latest tag from main branch from Docker Hub
+            LATEST_TAG=$(curl -s "https://hub.docker.com/v2/repositories/studim/studim-backend/tags/?page_size=20" | \
+              jq -r '.results[].name' | \
+              grep '^main-' | \
+              head -1)
+            
+            if [ -z "$LATEST_TAG" ]; then
+              LATEST_TAG="latest"
+            fi
+            
+            echo "tag=$LATEST_TAG" >> $GITHUB_OUTPUT
+            echo "🏷️ Auto-selected tag: $LATEST_TAG"
+          else
+            echo "tag=${{ inputs.tag }}" >> $GITHUB_OUTPUT
+            echo "🏷️ Using specified tag: ${{ inputs.tag }}"
+          fi
+      
+      - name: Deploy on Server
+        run: |
+          set -e
+          cd /home/vlad/studim/study-crm
+          
+          TAG="${{ steps.tag.outputs.tag }}"
+          echo "📝 Updating configuration..."
+          
+          # Update .env file with new tags
+          if [ "${{ inputs.service }}" = "frontend" ] || [ "${{ inputs.service }}" = "both" ]; then
+            sed -i "s/FRONTEND_TAG=.*/FRONTEND_TAG=$TAG/" .env || echo "FRONTEND_TAG=$TAG" >> .env
+            sed -i "s|FRONTEND_IMAGE=.*|FRONTEND_IMAGE=studim/studim-frontend:$TAG|" .env || echo "FRONTEND_IMAGE=studim/studim-frontend:$TAG" >> .env
+          fi
+          
+          if [ "${{ inputs.service }}" = "backend" ] || [ "${{ inputs.service }}" = "both" ]; then
+            sed -i "s/BACKEND_TAG=.*/BACKEND_TAG=$TAG/" .env || echo "BACKEND_TAG=$TAG" >> .env
+            sed -i "s|BACKEND_IMAGE=.*|BACKEND_IMAGE=studim/studim-backend:$TAG|" .env || echo "BACKEND_IMAGE=studim/studim-backend:$TAG" >> .env
+          fi
+          
+          echo "🐳 Pulling new images..."
+          if [ "${{ inputs.service }}" = "both" ]; then
+            docker-compose -f docker-compose.prod.yaml pull frontend backend
+          else
+            docker-compose -f docker-compose.prod.yaml pull ${{ inputs.service }}
+          fi
+          
+          echo "🛑 Stopping all containers..."
+          docker-compose -f docker-compose.prod.yaml down --remove-orphans
+          
+          echo "🚀 Starting services..."
+          docker-compose -f docker-compose.prod.yaml up -d
+          
+          echo "🧹 Cleaning up..."
+          docker image prune -f
+          
+          echo "✅ Deployment complete!"
+          docker ps --filter name=studim
+      
+      - name: Deployment Summary
+        if: success()
+        run: |
+          echo "### ✅ Deployment Successful" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- **Service:** ${{ inputs.service }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Tag:** \`${{ steps.tag.outputs.tag }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **Time:** $(date -u +'%Y-%m-%d %H:%M:%S UTC')" >> $GITHUB_STEP_SUMMARY
+          echo "- **Deployed by:** @${{ github.actor }}" >> $GITHUB_STEP_SUMMARY
+      
+      - name: Deployment Failed
+        if: failure()
+        run: |
+          echo "### ❌ Deployment Failed" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Check the logs above for details." >> $GITHUB_STEP_SUMMARY
+          exit 1
