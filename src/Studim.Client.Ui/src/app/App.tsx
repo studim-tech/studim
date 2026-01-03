@@ -9,9 +9,11 @@ import { ParentLoginPage } from '../features/parent-panel/parent-login/parent-lo
 import { ParentChecklistPage } from '../features/parent-panel/parent-checklist/parent-checklist.page';
 import { ParentProfilePage } from '../features/parent-panel/parent-profile/parent-profile.page';
 import { DevModeToggle } from '../shared/dev-mode-toggle';
+import { QueryProvider } from '../shared/api/query-provider';
 
 export default function App() {
   return (
+    <QueryProvider>
     <HashRouter>
       <Routes>
         {/* Admin Routes */}
@@ -32,5 +34,6 @@ export default function App() {
       </Routes>
       <DevModeToggle />
     </HashRouter>
+    </QueryProvider>
   );
 }

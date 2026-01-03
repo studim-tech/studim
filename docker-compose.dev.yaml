@@ -22,15 +22,19 @@
     container_name: studim_frontend_dev
     build:
       context: ./src/Studim.Client.Ui/
-      dockerfile: Dockerfile
-      args:
-        VITE_API_URL: http://localhost:5049
-        VITE_ENV: docker
+      dockerfile: Dockerfile.dev
     ports:
-      - "3000:80"
+      - "3000:5173"
+    volumes:
+      - ./src/Studim.Client.Ui:/app
+      - /app/node_modules
+    environment:
+      - VITE_API_URL=http://localhost:5049
+      - VITE_ENV=docker
     depends_on:
       - backend
     restart: unless-stopped
+
 
   backend:
     container_name: studim_backend_dev

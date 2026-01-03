@@ -26,7 +26,7 @@ import {
 } from "../../../shared/select";
 import { StatusBadge } from "../../../shared/status-badge";
 import { AssignPhoneModal } from "./assign-phone-modal";
-import { AddDocumentModal } from "./add-document-modal";
+import { AddDocumentModal } from "../document-list/add-document-modal";
 import { AddAddressModal } from "./add-address-modal";
 import { Input } from "../../../shared/input";
 import { Label } from "../../../shared/label";
