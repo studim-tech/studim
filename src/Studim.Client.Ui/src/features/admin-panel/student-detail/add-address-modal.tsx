@@ -18,7 +18,7 @@ import {
 } from "../../../shared/select";
 
 interface AddAddressModalProps {
-  open: boolean;
+  isOpen: boolean;
   onClose: () => void;
   onAdd: (addressData: any) => void;
   studentName: string;
@@ -26,12 +26,13 @@ interface AddAddressModalProps {
 }
 
 export function AddAddressModal({
-  open,
+  isOpen,
   onClose,
   onAdd,
   studentName,
   studentId,
 }: AddAddressModalProps) {
+
   const [formData, setFormData] = useState({
     type: "Slovak" as "Slovak" | "Ukrainian" | "Other",
     street: "",
@@ -79,7 +80,7 @@ export function AddAddressModal({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
+    <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="bg-white border-[#DFE1E6] max-w-2xl">
         <DialogHeader>
           <DialogTitle className="text-[#172B4D]">
@@ -96,7 +97,7 @@ export function AddAddressModal({
             </Label>
             <Select
               value={formData.type}
-              onValueChange={(value) =>
+              onValueChange={(value: string) =>
                 setFormData({
                   ...formData,
                   type: value as "Slovak" | "Ukrainian" | "Other",

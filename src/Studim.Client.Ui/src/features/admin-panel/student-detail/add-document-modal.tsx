@@ -9,14 +9,14 @@ import { Label } from '../../../shared/label';
 import type { DocumentType, DocumentStatus } from '../../../shared/api/mockData';
 
 interface AddDocumentModalProps {
-  open: boolean;
+  isOpen: boolean;
   onClose: () => void;
   onAdd: (documentData: {
     type: DocumentType;
     status: DocumentStatus;
     expiryDate: string;
     notes?: string;
-    file?: File;
+    file?: File | null;
     studentId?: string;
   }) => void;
   studentName?: string;
@@ -43,7 +43,7 @@ const documentStatuses: DocumentStatus[] = [
   'Відхилено'
 ];
 
-export function AddDocumentModal({ open, onClose, onAdd, studentName, studentId, showStudentSelector, students }: AddDocumentModalProps) {
+export function AddDocumentModal({ isOpen, onClose, onAdd, studentName, studentId, showStudentSelector, students }: AddDocumentModalProps) {
   const [type, setType] = useState<DocumentType | ''>('');
   const [status, setStatus] = useState<DocumentStatus>('Завантажено');
   const [expiryDate, setExpiryDate] = useState('');
@@ -90,7 +90,7 @@ export function AddDocumentModal({ open, onClose, onAdd, studentName, studentId,
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleClose}>
+    <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="bg-white border border-[#DFE1E6] max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-[#172B4D] text-lg">Додати документ</DialogTitle>
@@ -105,7 +105,7 @@ export function AddDocumentModal({ open, onClose, onAdd, studentName, studentId,
             <Label className="text-xs text-[#5E6C84] mb-2 block uppercase tracking-wide">
               Тип документа *
             </Label>
-            <Select value={type} onValueChange={(value) => {
+            <Select value={type} onValueChange={(value: string) => {
               setType(value as DocumentType);
               setErrors({ ...errors, type: '' });
             }}>
@@ -130,7 +130,7 @@ export function AddDocumentModal({ open, onClose, onAdd, studentName, studentId,
             <Label className="text-xs text-[#5E6C84] mb-2 block uppercase tracking-wide">
               Статус
             </Label>
-            <Select value={status} onValueChange={(value) => setStatus(value as DocumentStatus)}>
+            <Select value={status} onValueChange={(value: string) => setStatus(value as DocumentStatus)}>
               <SelectTrigger className="bg-[#FAFBFC] border-[#DFE1E6] text-[#172B4D] focus:bg-white focus:border-[#0052CC]">
                 <SelectValue />
               </SelectTrigger>
@@ -223,7 +223,7 @@ export function AddDocumentModal({ open, onClose, onAdd, studentName, studentId,
               <Label className="text-xs text-[#5E6C84] mb-2 block uppercase tracking-wide">
                 Студент
               </Label>
-              <Select value={selectedStudentId} onValueChange={(value) => setSelectedStudentId(value)}>
+              <Select value={selectedStudentId} onValueChange={(value: string) => setSelectedStudentId(value)}>
                 <SelectTrigger className="bg-[#FAFBFC] border-[#DFE1E6] text-[#172B4D] focus:bg-white focus:border-[#0052CC]">
                   <SelectValue placeholder="Оберіть студента" />
                 </SelectTrigger>

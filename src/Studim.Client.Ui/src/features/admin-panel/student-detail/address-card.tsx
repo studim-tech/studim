@@ -6,9 +6,8 @@ import { useState } from "react";
 import { getAddressesByStudentId } from "../../../shared/api/mockData";
 import { useParams } from "react-router-dom";
 
-export function AddressCard(){
+export function AddressCard({onAddClick}: {onAddClick: () => void}){
     const [isAddressesOpen, setIsAddressesOpen] = useState(true);
-    const [showAddAddressModal, setShowAddAddressModal] = useState(false);
     const { studentId } = useParams<{ studentId: string }>();
 
 
@@ -28,7 +27,7 @@ export function AddressCard(){
                         <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => setShowAddAddressModal(true)}
+                            onClick={(e: React.MouseEvent) => { e.stopPropagation(); onAddClick?.(); }}
                             className="bg-white border-[#DFE1E6] text-[#172B4D] hover:bg-[#F4F5F7] text-xs"
                         >
                         <Plus className="w-4 h-4 mr-2" />

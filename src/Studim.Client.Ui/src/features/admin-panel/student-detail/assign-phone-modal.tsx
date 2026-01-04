@@ -5,29 +5,29 @@ import { Button } from '../../../shared/button';
 import { slovakPhones } from '../../../shared/api/mockData';
 
 interface AssignPhoneModalProps {
-  open: boolean;
+  isOpen: boolean;
   onClose: () => void;
   onAssign: (phoneId: string) => void;
   currentPhoneId?: string;
   studentName: string;
 }
 
-export function AssignPhoneModal({ open, onClose, onAssign, currentPhoneId, studentName }: AssignPhoneModalProps) {
+export function AssignPhoneModal({ isOpen, onClose, onAssign, currentPhoneId, studentName }: AssignPhoneModalProps) {
   const [selectedPhoneId, setSelectedPhoneId] = useState<string | null>(currentPhoneId || null);
 
   const availablePhones = slovakPhones.filter(phone => 
-    phone.status === 'In stock' || phone.id === currentPhoneId
+    phone.id === currentPhoneId
   );
 
-  const handleAssign = () => {
+  function handleAssign() {
     if (selectedPhoneId) {
       onAssign(selectedPhoneId);
       onClose();
     }
-  };
+  }
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
+    <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>

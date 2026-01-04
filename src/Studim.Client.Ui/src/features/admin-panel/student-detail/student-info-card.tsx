@@ -1,36 +1,33 @@
-import { ChevronRight, Edit, Save, X } from "lucide-react";
+import { ChevronRight, Edit, Save, X, Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "../../../shared/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../../../shared/collapsible";
 import { Button } from "../../../shared/button";
 import { Label } from "../../../shared/label";
 import { Input } from "../../../shared/input";
 import { useState } from "react";
+import { useUpdateStudent } from "../../../shared/api/students";
 
 interface StudentInfoCardProps {
-    firstName: string,
-    lastName: string,
-    email: string,
+    studentId: number;
+    firstName: string;
+    lastName: string;
+    email: string;
 }
 
-export function StudentInfoCard({ firstName, lastName, email }: StudentInfoCardProps) {
+export function StudentInfoCard({ studentId, firstName, lastName, email }: StudentInfoCardProps) {
     const [isEditingInfo, setIsEditingInfo] = useState(false);
     const [editFormData, setEditFormData] = useState({
         firstName: "",
         lastName: "",
-        email: "",
     });
     const [isInfoOpen, setIsInfoOpen] = useState(true);
 
-    const handleSaveStudent = (updatedData: Record<string, unknown>) => {
-        // TODO: Implement actual student update via API
-        console.log("Student updated:", updatedData);
-    };
+    const updateStudentMutation = useUpdateStudent();
 
     const handleStartEditInfo = () => {
         setEditFormData({
             firstName: firstName,
             lastName: lastName,
-            email: email,
         });
         setIsEditingInfo(true);
     };
@@ -39,10 +36,21 @@ export function StudentInfoCard({ firstName, lastName, email }: StudentInfoCardP
         setIsEditingInfo(false);
     };
 
-
     const handleSaveEditInfo = () => {
-        handleSaveStudent(editFormData);
-        setIsEditingInfo(false);
+        updateStudentMutation.mutate(
+            {
+                id: studentId,
+                data: {
+                    firstName: editFormData.firstName,
+                    lastName: editFormData.lastName,
+                },
+            },
+            {
+                onSuccess: () => {
+                    setIsEditingInfo(false);
+                },
+            }
+        );
     };
 
     return (
@@ -110,6 +118,7 @@ export function StudentInfoCard({ firstName, lastName, email }: StudentInfoCardP
                                 value={editFormData.firstName}
                                 onChange={(e) => setEditFormData({ ...editFormData, firstName: e.target.value })}
                                 className="bg-[#FAFBFC] border-[#DFE1E6] text-[#172B4D] focus:bg-white focus:border-[#0052CC]"
+                                disabled={updateStudentMutation.isPending}
                             />
                         </div>
                         <div>
@@ -120,26 +129,28 @@ export function StudentInfoCard({ firstName, lastName, email }: StudentInfoCardP
                                 value={editFormData.lastName}
                                 onChange={(e) => setEditFormData({ ...editFormData, lastName: e.target.value })}
                                 className="bg-[#FAFBFC] border-[#DFE1E6] text-[#172B4D] focus:bg-white focus:border-[#0052CC]"
+                                disabled={updateStudentMutation.isPending}
                             />
                         </div>
                         <div className="col-span-2">
-                            <Label className="text-xs text-[#5E6C84] mb-2 block uppercase tracking-wide">
+                            <p className="text-xs text-[#5E6C84] uppercase tracking-wide mb-2">
                             Електронна пошта
-                            </Label>
-                            <Input
-                            type="email"
-                            value={editFormData.email}
-                            onChange={(e) => setEditFormData({ ...editFormData, email: e.target.value })}
-                            className="bg-[#FAFBFC] border-[#DFE1E6] text-[#172B4D] focus:bg-white focus:border-[#0052CC]"
-                            />
+                            </p>
+                            <p className="text-sm text-[#172B4D]">{email}</p>
                         </div>
                         </div>
+                        {updateStudentMutation.isError && (
+                            <div className="mt-4 p-3 bg-[#FFEBE6] border border-[#FF8F73] rounded text-sm text-[#DE350B]">
+                                Помилка при збереженні: {updateStudentMutation.error?.message || 'Невідома помилка'}
+                            </div>
+                        )}
                         <div className="flex justify-end gap-2 mt-6 pt-6 border-t border-[#DFE1E6]">
                         <Button
                             variant="outline"
                             size="sm"
                             onClick={handleCancelEditInfo}
                             className="bg-white border-[#DFE1E6] text-[#172B4D] hover:bg-[#F4F5F7]"
+                            disabled={updateStudentMutation.isPending}
                         >
                             <X className="w-4 h-4 mr-2" />
                             Скасувати
@@ -148,9 +159,14 @@ export function StudentInfoCard({ firstName, lastName, email }: StudentInfoCardP
                             size="sm"
                             onClick={handleSaveEditInfo}
                             className="bg-[#0052CC] hover:bg-[#0747A6] text-white"
+                            disabled={updateStudentMutation.isPending}
                         >
-                            <Save className="w-4 h-4 mr-2" />
-                            Зберегти
+                            {updateStudentMutation.isPending ? (
+                                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                            ) : (
+                                <Save className="w-4 h-4 mr-2" />
+                            )}
+                            {updateStudentMutation.isPending ? 'Збереження...' : 'Зберегти'}
                         </Button>
                         </div>
                     </>
