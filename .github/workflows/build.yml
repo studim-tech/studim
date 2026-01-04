@@ -2,10 +2,7 @@ name: Build and Push Docker Images
 
 on:
   push:
-    branches: [main]
-    paths:
-      - 'src/**'
-      - '.github/workflows/build.yml'
+    branches: ['**']
   workflow_dispatch:
 
 jobs:
@@ -40,9 +37,8 @@ jobs:
   build-images:
     runs-on: ubuntu-latest
     needs: test-backend  # Only build if tests pass
-    if: github.ref == 'refs/heads/main'  # Only on main branch
     outputs:
-      image-tag: ${{ steps.sha.outputs.short }}
+      image-tag: ${{ steps.generate_tag.outputs.tag }}
     
     steps:
       - name: Checkout code
@@ -60,6 +56,15 @@ jobs:
       - name: Get short SHA
         id: sha
         run: echo "short=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
+
+      - name: Generate image tag
+        id: generate_tag
+        run: |
+          # Determine branch name (GITHUB_REF_NAME is set on runners). Fall back to git if missing.
+          branch="${GITHUB_REF_NAME:-$(git rev-parse --abbrev-ref HEAD)}"
+          # Lowercase, replace slashes with '-', replace other unsafe chars with '-', collapse multiple '-' and trim.
+          sanitized=$(echo "$branch" | tr '[:upper:]' '[:lower:]' | sed 's|/|-|g' | sed -E 's|[^a-z0-9._-]+|-|g' | sed -E 's|-+|-|g' | sed 's/^-//; s/-$//')
+          echo "tag=${sanitized}-${{ steps.sha.outputs.short }}" >> $GITHUB_OUTPUT
       
       - name: Build and Push Backend
         uses: docker/build-push-action@v5
@@ -68,7 +73,7 @@ jobs:
           file: src/Studim.Api/Dockerfile
           push: true
           tags: |
-            studim/studim-backend:main-${{ steps.sha.outputs.short }}
+            studim/studim-backend:${{ steps.generate_tag.outputs.tag }}
             studim/studim-backend:latest
           cache-from: type=registry,ref=studim/studim-backend:latest
           cache-to: type=inline
@@ -79,8 +84,11 @@ jobs:
           context: src/Studim.Client.Ui
           file: src/Studim.Client.Ui/Dockerfile
           push: true
+          build-args: |
+            VITE_API_URL=https://api.vsakhnenko.uk
+            VITE_ENV=production
           tags: |
-            studim/studim-frontend:main-${{ steps.sha.outputs.short }}
+            studim/studim-frontend:${{ steps.generate_tag.outputs.tag }}
             studim/studim-frontend:latest
           cache-from: type=registry,ref=studim/studim-frontend:latest
           cache-to: type=inline
@@ -89,12 +97,13 @@ jobs:
         run: |
           echo "### ✅ Images Built and Pushed" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "- **Backend:** \`studim/studim-backend:main-${{ steps.sha.outputs.short }}\`" >> $GITHUB_STEP_SUMMARY
-          echo "- **Frontend:** \`studim/studim-frontend:main-${{ steps.sha.outputs.short }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **Backend:** \`studim/studim-backend:${{ steps.generate_tag.outputs.tag }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **Frontend:** \`studim/studim-frontend:${{ steps.generate_tag.outputs.tag }}\`" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "🚀 Awaiting deployment approval..." >> $GITHUB_STEP_SUMMARY
   
   deploy:
+    if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: self-hosted
     needs: build-images
     environment:
@@ -107,7 +116,7 @@ jobs:
           set -e
           cd /home/vlad/studim/study-crm
           
-          TAG="main-${{ needs.build-images.outputs.image-tag }}"
+          TAG="${{ needs.build-images.outputs.image-tag }}"
           echo "🏷️ Deploying tag: $TAG"
           echo "📝 Updating configuration..."
           
@@ -137,7 +146,7 @@ jobs:
         run: |
           echo "### ✅ Deployed to Production" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "- **Tag:** \`main-${{ needs.build-images.outputs.image-tag }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **Tag:** \`${{ needs.build-images.outputs.image-tag }}\`" >> $GITHUB_STEP_SUMMARY
           echo "- **Time:** $(date -u +'%Y-%m-%d %H:%M:%S UTC')" >> $GITHUB_STEP_SUMMARY
           echo "- **Deployed by:** @${{ github.actor }}" >> $GITHUB_STEP_SUMMARY
           echo "- **URL:** https://app.vsakhnenko.uk" >> $GITHUB_STEP_SUMMARY
