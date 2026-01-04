@@ -22,6 +22,35 @@ namespace Studim.Api.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Studim.Api.Domain.Curator", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Curators");
+                });
+
             modelBuilder.Entity("Studim.Api.Domain.DocumentBlob", b =>
                 {
                     b.Property<long>("Id")
@@ -214,11 +243,6 @@ namespace Studim.Api.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Email")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)");
-
                     b.Property<string>("FirstName")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -241,12 +265,15 @@ namespace Studim.Api.Migrations
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("Email")
-                        .IsUnique();
-
                     b.HasIndex("InvitationId");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
 
                     b.ToTable("Students");
                 });
@@ -315,6 +342,55 @@ namespace Studim.Api.Migrations
                     b.ToTable("StudentStatusHistory");
                 });
 
+            modelBuilder.Entity("Studim.Api.Domain.User", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("CuratorId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("ExternalProviderId")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<DateTime?>("LastLoginAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Provider")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Role")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CuratorId");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.HasIndex("Provider", "ExternalProviderId")
+                        .IsUnique();
+
+                    b.ToTable("Users");
+                });
+
             modelBuilder.Entity("Studim.Api.Domain.DocumentBlob", b =>
                 {
                     b.HasOne("Studim.Api.Domain.StudentDocument", "StudentDocument")
@@ -356,7 +432,15 @@ namespace Studim.Api.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Studim.Api.Domain.User", "User")
+                        .WithOne("Student")
+                        .HasForeignKey("Studim.Api.Domain.Student", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Invitation");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Studim.Api.Domain.StudentDocument", b =>
@@ -389,6 +473,15 @@ namespace Studim.Api.Migrations
                     b.Navigation("Student");
                 });
 
+            modelBuilder.Entity("Studim.Api.Domain.User", b =>
+                {
+                    b.HasOne("Studim.Api.Domain.Curator", "Curator")
+                        .WithMany()
+                        .HasForeignKey("CuratorId");
+
+                    b.Navigation("Curator");
+                });
+
             modelBuilder.Entity("Studim.Api.Domain.Student", b =>
                 {
                     b.Navigation("Documents");
@@ -401,6 +494,11 @@ namespace Studim.Api.Migrations
                     b.Navigation("Blobs");
 
                     b.Navigation("StateHistory");
+                });
+
+            modelBuilder.Entity("Studim.Api.Domain.User", b =>
+                {
+                    b.Navigation("Student");
                 });
 #pragma warning restore 612, 618
         }
