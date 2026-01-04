@@ -108,6 +108,27 @@ export const apiClient = {
     return handleResponse<T>(response);
   },
 
+  async patch<T>(
+    endpoint: string,
+    data?: unknown,
+    options?: RequestOptions
+  ): Promise<T> {
+    const { params, ...fetchOptions } = options || {};
+    const url = buildUrl(endpoint, params);
+
+    const response = await fetch(url, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        ...fetchOptions?.headers,
+      },
+      body: data ? JSON.stringify(data) : undefined,
+      ...fetchOptions,
+    });
+
+    return handleResponse<T>(response);
+  },
+
   async delete<T>(endpoint: string, options?: RequestOptions): Promise<T> {
     const { params, ...fetchOptions } = options || {};
     const url = buildUrl(endpoint, params);

@@ -13,7 +13,6 @@ import {
   getDocumentsByStudentId,
   getPhoneByStudentId,
   getDaysUntil,
-  type Stage,
 } from "../../../shared/api/mockData";
 import { useStudent, getStudentFullName } from "../../../shared/api/students";
 import { StudentInfoCard } from "./student-info-card";
@@ -21,6 +20,7 @@ import { DocumentsCard } from "./documents-card";
 import { ActivityHistoryCard } from "./activity-history-card";
 import { AddressCard } from "./address-card";
 import { ErrorCard } from "./error-card";
+import { StatusDropdown } from "./status-dropdown";
 
 type ModalState =
   | { type: "none" }
@@ -100,14 +100,6 @@ export function StudentDetail() {
     console.log("Address added:", addressData, "for student:", studentId);
   };
 
-  const stages: Stage[] = [
-    'ЗАЯВА',
-    'ЗАРАХУВАННЯ',
-    'ПЕРЕЇЗД',
-    'ЛЕГАЛІЗАЦІЯ',
-    'АРХІВ',
-  ];
-
   // Get full student name
   const studentFullName = getStudentFullName(student);
 
@@ -126,9 +118,11 @@ export function StudentDetail() {
             <ChevronRight className="w-4 h-4 text-[#5E6C84]" />
             <span className="text-[#172B4D]">{studentFullName}</span>
           </div>
-          {/* Stage selector temporarily disabled until backend supports it */}
-          <div className="text-sm text-[#5E6C84]">
-            ID: #{student.id}
+          <div className="flex items-center gap-4">
+            <StatusDropdown studentId={student.id} />
+            <span className="text-sm text-[#5E6C84]">
+              ID: #{student.id}
+            </span>
           </div>
         </div>
       </div>
@@ -140,11 +134,12 @@ export function StudentDetail() {
             {/* Left Column - 2/3 width */}
             <div className="lg:col-span-2 space-y-6">
               <StudentInfoCard
+                studentId={student.id}
                 firstName={student.firstName}
                 lastName={student.lastName}
                 email={student.email}
               />
-              <DocumentsCard onAddClick={openAddDocument} />
+              <DocumentsCard studentId={student.id} onAddClick={openAddDocument} />
               <ActivityHistoryCard />
             </div>
 

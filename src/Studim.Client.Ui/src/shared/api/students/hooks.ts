@@ -1,39 +1,60 @@
-import { useQuery, UseQueryOptions } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { studentsApi, GetStudentsParams } from "./api";
-import { StudentResponse } from "./types";
-import { PaginatedResponse } from "../types";
+import { UpdateStudentRequest, UpdateStudentStatusRequest } from "./types";
 
-export const studentKeys = {
-  all: ["students"] as const,
-  lists: () => [...studentKeys.all, "list"] as const,
-  list: (params?: GetStudentsParams) =>
-    [...studentKeys.lists(), params] as const,
-  details: () => [...studentKeys.all, "detail"] as const,
-  detail: (id: number) => [...studentKeys.details(), id] as const,
-};
-
-export function useStudents(
-  params?: GetStudentsParams,
-  options?: Omit<
-    UseQueryOptions<PaginatedResponse<StudentResponse>>,
-    "queryKey" | "queryFn"
-  >
-) {
+export function useStudents(params?: GetStudentsParams) {
   return useQuery({
-    queryKey: studentKeys.list(params),
-    queryFn: () => studentsApi.getAll(params),
-    ...options,
+    ...studentsApi.getStudentsQueryOptions(params),
   });
 }
 
-export function useStudent(
-  id: number,
-  options?: Omit<UseQueryOptions<StudentResponse>, "queryKey" | "queryFn">
-) {
+export function useStudent(id: number) {
   return useQuery({
-    queryKey: studentKeys.detail(id),
-    queryFn: () => studentsApi.getById(id),
-    enabled: id > 0,
-    ...options,
+    ...studentsApi.getStudentQueryOptions(id),
+  });
+}
+
+export function useStudentDocuments(studentId: number) {
+  return useQuery({
+    ...studentsApi.getStudentDocumentsQueryOptions(studentId),
+  });
+}
+
+export function useAvailableStatuses(studentId: number) {
+  return useQuery({
+    ...studentsApi.getAvailableStatusesQueryOptions(studentId),
+  });
+}
+
+export function useUpdateStudent() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, data }: { id: number; data: UpdateStudentRequest }) =>
+      studentsApi.updateStudent(id, data),
+    async onSettled() {
+      await queryClient.invalidateQueries({
+        queryKey: [studentsApi.baseKey],
+      });
+    },
+  });
+}
+
+export function useUpdateStudentStatus() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      id,
+      data,
+    }: {
+      id: number;
+      data: UpdateStudentStatusRequest;
+    }) => studentsApi.updateStudentStatus(id, data),
+    async onSettled() {
+      await queryClient.invalidateQueries({
+        queryKey: [studentsApi.baseKey],
+      });
+    },
   });
 }

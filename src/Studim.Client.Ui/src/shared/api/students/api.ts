@@ -1,6 +1,14 @@
+import { queryOptions } from "@tanstack/react-query";
 import { apiClient } from "../client";
 import { PaginatedResponse, PaginationParams } from "../types";
-import { StudentResponse } from "./types";
+import {
+  StudentResponse,
+  UpdateStudentRequest,
+  StudentDocumentsResponse,
+  AvailableStatusesResponse,
+  UpdateStudentStatusRequest,
+  UpdateStudentStatusResponse,
+} from "./types";
 
 const STUDENTS_ENDPOINT = "/students";
 
@@ -9,29 +17,67 @@ export interface GetStudentsParams extends PaginationParams {
 }
 
 export const studentsApi = {
-  /**
-   * Fetches all students with pagination and filtering
-   */
-  getAll: async (
-    params?: GetStudentsParams
-  ): Promise<PaginatedResponse<StudentResponse>> => {
-    return apiClient.get<PaginatedResponse<StudentResponse>>(
-      STUDENTS_ENDPOINT,
-      {
-        params: {
-          page: params?.page,
-          limit: params?.limit,
-          orderBy: params?.orderBy,
-          filter: params?.filter,
-        },
-      }
-    );
+  baseKey: "students",
+
+  getStudentsQueryOptions: (params?: GetStudentsParams) => {
+    return queryOptions({
+      queryKey: [studentsApi.baseKey, "list", params] as const,
+      queryFn: ({ signal }) =>
+        apiClient.get<PaginatedResponse<StudentResponse>>(STUDENTS_ENDPOINT, {
+          params: {
+            page: params?.page,
+            limit: params?.limit,
+            orderBy: params?.orderBy,
+            filter: params?.filter,
+          },
+          signal,
+        }),
+    });
   },
 
-  /**
-   * Fetches a single student by ID
-   */
-  getById: async (id: number): Promise<StudentResponse> => {
-    return apiClient.get<StudentResponse>(`${STUDENTS_ENDPOINT}/${id}`);
+  getStudentQueryOptions: (id: number) => {
+    return queryOptions({
+      queryKey: [studentsApi.baseKey, "detail", id] as const,
+      queryFn: ({ signal }) =>
+        apiClient.get<StudentResponse>(`${STUDENTS_ENDPOINT}/${id}`, {
+          signal,
+        }),
+      enabled: id > 0,
+    });
+  },
+
+  getStudentDocumentsQueryOptions: (studentId: number) => {
+    return queryOptions({
+      queryKey: [studentsApi.baseKey, "documents", studentId] as const,
+      queryFn: ({ signal }) =>
+        apiClient.get<StudentDocumentsResponse>(
+          `${STUDENTS_ENDPOINT}/${studentId}/documents`,
+          { signal }
+        ),
+      enabled: studentId > 0,
+    });
+  },
+
+  getAvailableStatusesQueryOptions: (studentId: number) => {
+    return queryOptions({
+      queryKey: [studentsApi.baseKey, "statuses", studentId] as const,
+      queryFn: ({ signal }) =>
+        apiClient.get<AvailableStatusesResponse>(
+          `${STUDENTS_ENDPOINT}/${studentId}/statuses/next`,
+          { signal }
+        ),
+      enabled: studentId > 0,
+    });
+  },
+
+  updateStudent: (id: number, data: UpdateStudentRequest) => {
+    return apiClient.put<StudentResponse>(`${STUDENTS_ENDPOINT}/${id}`, data);
+  },
+
+  updateStudentStatus: (id: number, data: UpdateStudentStatusRequest) => {
+    return apiClient.patch<UpdateStudentStatusResponse>(
+      `${STUDENTS_ENDPOINT}/${id}/statuses`,
+      data
+    );
   },
 };

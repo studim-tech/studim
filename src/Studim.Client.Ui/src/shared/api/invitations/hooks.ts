@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { invitationsApi } from "./api";
 import { CreateInvitationRequest, InvitationResponse } from "./types";
-import { studentKeys } from "../students/hooks";
+import { studentsApi } from "../students/api";
 
 export function useCreateInvitation() {
   const queryClient = useQueryClient();
@@ -10,7 +10,7 @@ export function useCreateInvitation() {
     mutationFn: (data) => invitationsApi.create(data),
     onSuccess: () => {
       // Invalidate students list to refresh after new invitation
-      queryClient.invalidateQueries({ queryKey: studentKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: [studentsApi.baseKey] });
     },
   });
 }
