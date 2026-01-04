@@ -45,13 +45,6 @@ internal sealed class CreateInvitationHandler(
         if (hasPendingInvitation)
             return InvitationErrors.EmailAlreadyInvited(email);
 
-        // Check for existing student
-        var hasExistingStudent = await dbContext.Students
-            .AnyAsync(s => s.Email == email, ct);
-
-        if (hasExistingStudent)
-            return InvitationErrors.EmailAlreadyRegistered(email);
-        
         var token = await GenerateUniqueTokenAsync(ct);
         var invitation = request.ToDomain(token);
 

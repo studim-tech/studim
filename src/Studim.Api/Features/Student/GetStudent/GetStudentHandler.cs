@@ -5,7 +5,7 @@ using Studim.Api.Common.Result;
 namespace Studim.Api.Features.Student.GetStudent;
 
 public record GetStudentResponse(
-    long Id, string Email, string FirstName, string LastName);
+    long Id, string FirstName, string LastName);
 
 public interface IGetStudentHandler
 {

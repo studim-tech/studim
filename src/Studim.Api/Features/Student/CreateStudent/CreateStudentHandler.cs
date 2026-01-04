@@ -6,10 +6,10 @@ using Studim.Api.Infrastructure;
 namespace Studim.Api.Features.Student.CreateStudent;
 
 public record CreateStudentRequest(
-    string Email, string FirstName, string LastName);
+    string FirstName, string LastName);
 
 public record CreateStudentResponse(
-    long Id, string Email, string FirstName, string LastName);
+    long Id, string FirstName, string LastName);
 
 public interface ICreateStudentHandler
 {
@@ -18,6 +18,7 @@ public interface ICreateStudentHandler
     /// </summary>
     Task<Result<CreateStudentResponse>> HandleAsync(
         string invitationToken,
+        long userId,
         CreateStudentRequest request,
         CancellationToken ct = default);
 }
@@ -28,6 +29,7 @@ public class CreateStudentHandler(
 {
     public async Task<Result<CreateStudentResponse>> HandleAsync(
         string invitationToken,
+        long userId,
         CreateStudentRequest request, 
         CancellationToken ct = default)
     {
@@ -47,7 +49,7 @@ public class CreateStudentHandler(
         if (invitation.ExpiresAt < DateTime.UtcNow)
             return InvitationErrors.TokenExpired();
         
-        var student = request.ToDomain(invitation.Id);
+        var student = request.ToDomain(invitation.Id, userId);
 
         invitation.Complete();
         dbContext.Students.Add(student);

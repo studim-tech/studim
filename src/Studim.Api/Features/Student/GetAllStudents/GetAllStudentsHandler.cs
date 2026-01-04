@@ -8,7 +8,6 @@ namespace Studim.Api.Features.Student.GetAllStudents;
 
 public record GetAllStudentsResponse(
     long Id, 
-    string Email, 
     string FirstName, 
     string LastName);
 

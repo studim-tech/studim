@@ -7,7 +7,7 @@ public static class UploadStudentDocumentEndpoint
 {
     public static void MapUploadStudentDocumentEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapPost("/{studentId:long}/documents/{requirementId:long}", async (
+        app.MapPost("/{studentId:long}/requirements/{requirementId:long}/documents", async (
             [FromRoute] long studentId,
             [FromRoute] long requirementId,
             IFormFileCollection files,

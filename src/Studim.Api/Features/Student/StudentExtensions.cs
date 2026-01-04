@@ -34,7 +34,8 @@ public static class StudentExtensions
     {
         var group = app
             .MapGroup("/students")
-            .WithTags("Students");
+            .WithTags("Students")
+            .RequireAuthorization();
         
         group.MapCreateStudentEndpoint();
         group.MapGetStudentEndpoints();

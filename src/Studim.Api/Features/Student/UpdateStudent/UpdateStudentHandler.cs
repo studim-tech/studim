@@ -9,7 +9,7 @@ public record UpdateStudentRequest(
     string FirstName, string LastName);
 
 public record UpdateStudentResponse(
-    long Id, string Email, string FirstName, string LastName);
+    long Id, string FirstName, string LastName);
 
 public interface IUpdateStudentHandler
 {

@@ -4,9 +4,10 @@ public static class CreateStudentMapper
 {
     public static Domain.Student ToDomain(
         this CreateStudentRequest request,
-        long invitationId)
+        long invitationId,
+        long userId)
         => Domain.Student.CreateFromInvitation(
-            email: request.Email,
+            userId: userId,
             firstName: request.FirstName,
             lastName: request.LastName,
             invitationId: invitationId);
@@ -14,7 +15,6 @@ public static class CreateStudentMapper
     public static CreateStudentResponse ToCreateStudentResponse(this Domain.Student student)
         => new(
             student.Id,
-            student.Email,
             student.FirstName,
             student.LastName);
 }
