@@ -22,9 +22,12 @@
     image: ${FRONTEND_IMAGE:-studim/studim-frontend:latest}
     ports:
       - "3000:80"
-    restart: unless-stopped
+    environment:
+      - VITE_API_URL=https://api.vsakhnenko.uk
+      - VITE_ENV=docker
     depends_on:
-      - backend
+      - production
+    restart: unless-stopped
 
   backend:
     container_name: studim_backend
