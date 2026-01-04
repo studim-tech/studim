@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices.JavaScript;
 using Studim.Api.Domain;
 
 namespace Studim.Api.Common.Result;
@@ -24,6 +25,9 @@ public sealed record Error(
 /// </summary>
 public static class InvitationErrors
 {
+    public static Error NotFound(long id) 
+        => Error.NotFound($"Invitation with ID '{id}' was not found.");
+    
     public static Error EmailAlreadyInvited(string email) 
         => Error.Conflict($"Email '{email}' already has a pending invitation.");
     
@@ -38,6 +42,9 @@ public static class InvitationErrors
     
     public static Error TokenAlreadyUsed() 
         => Error.Validation("Invitation has already been completed.");
+    
+    public static Error InvalidStateTransition(long id, Domain.InvitationState from, Domain.InvitationState to) 
+        => Error.Validation($"Cannot transition invitation '{id}' from '{from}' to '{to}'.");
 }
 
 /// <summary>
@@ -96,11 +103,11 @@ public static class DocumentErrors
 public static class AuthErrors
 {
     public static Error UserNotFound() =>
-        new("User.UserNotFound", "User not found.");
-    public static Error RegistrationAlreadyCompleted() =>
-        new("User.RegistrationAlreadyCompleted", "Student registration has already been completed.");
+       Error.NotFound("User not found");
+    
     public static Error MissingClaims() 
         => new("Auth.MissingClaims", "Missing required claims from provider");
+
     public static Error NoInvitation(string email) 
         => new("Auth.NoInvitation", $"No valid invitation found for email '{email}'");
 }
