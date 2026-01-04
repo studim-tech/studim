@@ -47,21 +47,31 @@ public class User
     [Required, MaxLength(255)]
     public string ExternalProviderId { get; init; } = null!;
     
+    [Required]
+    public long InvitationId { get; private init; }
+    
     public DateTime CreatedAt { get; init; }
     
     public DateTime? UpdatedAt { get; set; }
     public DateTime? LastLoginAt { get; set; }
     
     #region Related Entities
+    
     /// <summary>
     /// The student profile associated with this user, if the user has a student role.
     /// </summary>
-    public Student? Student { get; set; }
+    public Student? Student { get; init; }
     
     /// <summary>
     /// The curator associated with this user, if the user has a curator role.
     /// </summary>
-    public Curator? Curator { get; set; }
+    public Curator? Curator { get; init; }
+    
+    /// <summary>
+    /// The invitation used during user registration.
+    /// </summary>
+    public Invitation? Invitation { get; init; }
+    
     #endregion
     
     #region Factory Methods
@@ -70,7 +80,8 @@ public class User
         string email,
         UserRole role,
         ExternalProvider provider,
-        string externalProviderId)
+        string externalProviderId,
+        long invitationId)
     {
         var now = DateTime.UtcNow;
         return new User
@@ -79,6 +90,7 @@ public class User
             Role = role,
             Provider = provider,
             ExternalProviderId = externalProviderId,
+            InvitationId = invitationId,
             CreatedAt = now
         };
     }
@@ -86,6 +98,12 @@ public class User
     #endregion
     
     #region Domain Methods
+    
+    public void UpdateEmail(string newEmail)
+    {
+        Email = newEmail;
+        UpdatedAt = DateTime.UtcNow;
+    }
     
     /// <summary>
     /// Updates the last login timestamp to the current UTC time.

@@ -28,7 +28,6 @@ public enum StudentStatus
     Completed = 3
 }
 
-[Index(nameof(InvitationId))]
 public class Student
 {
     private static readonly Dictionary<StudentStatus, StudentStatus[]> AllowedTransitions = new()
@@ -55,18 +54,11 @@ public class Student
     [Required]
     public StudentStatus Status { get; private set; } = StudentStatus.Application;
     
-    [Required]
-    public long InvitationId { get; private init; }
     public DateTime CreatedAt { get; init; }
     public DateTime? UpdatedAt { get; private set; }
     public DateTime? StatusChangedAt { get; private set; }
     
     #region Related Entities
-    
-    /// <summary>
-    /// Associated invitation
-    /// </summary>
-    public virtual Invitation? Invitation { get; init; }
     
     /// <summary>
     /// Associated user account
@@ -90,8 +82,7 @@ public class Student
     public static Student CreateFromInvitation(
         string firstName,
         string lastName,
-        long userId,
-        long invitationId)
+        long userId)
     {
         var now = DateTime.UtcNow;
         return new Student
@@ -99,7 +90,6 @@ public class Student
             UserId = userId,
             FirstName = firstName.Trim(),
             LastName = lastName.Trim(),
-            InvitationId = invitationId,
             Status = StudentStatus.Application,
             CreatedAt = now,
             StatusChangedAt = now
