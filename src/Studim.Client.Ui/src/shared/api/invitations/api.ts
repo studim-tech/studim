@@ -1,7 +1,7 @@
 import { apiClient } from "../client";
 import { CreateInvitationRequest, InvitationResponse } from "./types";
 
-const INVITATIONS_ENDPOINT = "/api/invitations";
+const INVITATIONS_ENDPOINT = "/invitations";
 
 export const invitationsApi = {
   /**

@@ -1,0 +1,163 @@
+import { ChevronRight, Edit, Save, X } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "../../../shared/card";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../../../shared/collapsible";
+import { Button } from "../../../shared/button";
+import { Label } from "../../../shared/label";
+import { Input } from "../../../shared/input";
+import { useState } from "react";
+
+interface StudentInfoCardProps {
+    firstName: string,
+    lastName: string,
+    email: string,
+}
+
+export function StudentInfoCard({ firstName, lastName, email }: StudentInfoCardProps) {
+    const [isEditingInfo, setIsEditingInfo] = useState(false);
+    const [editFormData, setEditFormData] = useState({
+        firstName: "",
+        lastName: "",
+        email: "",
+    });
+    const [isInfoOpen, setIsInfoOpen] = useState(true);
+
+    const handleSaveStudent = (updatedData: Record<string, unknown>) => {
+        // TODO: Implement actual student update via API
+        console.log("Student updated:", updatedData);
+    };
+
+    const handleStartEditInfo = () => {
+        setEditFormData({
+            firstName: firstName,
+            lastName: lastName,
+            email: email,
+        });
+        setIsEditingInfo(true);
+    };
+
+    const handleCancelEditInfo = () => {
+        setIsEditingInfo(false);
+    };
+
+
+    const handleSaveEditInfo = () => {
+        handleSaveStudent(editFormData);
+        setIsEditingInfo(false);
+    };
+
+    return (
+        <Collapsible open={isInfoOpen} onOpenChange={setIsInfoOpen}>
+            <Card className="bg-white border border-[#DFE1E6]">
+                <CollapsibleTrigger asChild>
+                <CardHeader className="border-b border-[#DFE1E6] cursor-pointer hover:bg-[#F4F5F7] transition-colors">
+                    <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                        <ChevronRight className={`w-4 h-4 text-[#5E6C84] transition-transform ${isInfoOpen ? 'rotate-90' : ''}`} />
+                        <CardTitle className="text-[#172B4D] text-sm uppercase tracking-wide">
+                        Інформація про студента
+                        </CardTitle>
+                    </div>
+                    {!isEditingInfo && (
+                        <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={(e: React.MouseEvent) => {
+                            e.stopPropagation();
+                            handleStartEditInfo();
+                        }}
+                        className="bg-white border-[#DFE1E6] text-[#172B4D] hover:bg-[#F4F5F7] text-xs"
+                        >
+                        <Edit className="w-4 h-4 mr-2" />
+                        Редагувати
+                        </Button>
+                    )}
+                    </div>
+                </CardHeader>
+                </CollapsibleTrigger>
+                <CollapsibleContent>
+                <CardContent className="pt-6">
+                    {!isEditingInfo ? (
+                    <>
+                        <div className="grid grid-cols-2 gap-6">
+                        <div>
+                            <p className="text-xs text-[#5E6C84] uppercase tracking-wide mb-2">
+                            Ім'я
+                            </p>
+                            <p className="text-sm text-[#172B4D]">{firstName || '—'}</p>
+                        </div>
+                        <div>
+                            <p className="text-xs text-[#5E6C84] uppercase tracking-wide mb-2">
+                            Прізвище
+                            </p>
+                            <p className="text-sm text-[#172B4D]">{lastName || '—'}</p>
+                        </div>
+                        <div className="col-span-2">
+                            <p className="text-xs text-[#5E6C84] uppercase tracking-wide mb-2">
+                            Електронна пошта
+                            </p>
+                            <p className="text-sm text-[#172B4D]">{email}</p>
+                        </div>
+                        </div>
+                    </>
+                    ) : (
+                    <>
+                        <div className="grid grid-cols-2 gap-6">
+                        <div>
+                            <Label className="text-xs text-[#5E6C84] mb-2 block uppercase tracking-wide">
+                            Ім'я
+                            </Label>
+                            <Input
+                                value={editFormData.firstName}
+                                onChange={(e) => setEditFormData({ ...editFormData, firstName: e.target.value })}
+                                className="bg-[#FAFBFC] border-[#DFE1E6] text-[#172B4D] focus:bg-white focus:border-[#0052CC]"
+                            />
+                        </div>
+                        <div>
+                            <Label className="text-xs text-[#5E6C84] mb-2 block uppercase tracking-wide">
+                            Прізвище
+                            </Label>
+                            <Input
+                                value={editFormData.lastName}
+                                onChange={(e) => setEditFormData({ ...editFormData, lastName: e.target.value })}
+                                className="bg-[#FAFBFC] border-[#DFE1E6] text-[#172B4D] focus:bg-white focus:border-[#0052CC]"
+                            />
+                        </div>
+                        <div className="col-span-2">
+                            <Label className="text-xs text-[#5E6C84] mb-2 block uppercase tracking-wide">
+                            Електронна пошта
+                            </Label>
+                            <Input
+                            type="email"
+                            value={editFormData.email}
+                            onChange={(e) => setEditFormData({ ...editFormData, email: e.target.value })}
+                            className="bg-[#FAFBFC] border-[#DFE1E6] text-[#172B4D] focus:bg-white focus:border-[#0052CC]"
+                            />
+                        </div>
+                        </div>
+                        <div className="flex justify-end gap-2 mt-6 pt-6 border-t border-[#DFE1E6]">
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={handleCancelEditInfo}
+                            className="bg-white border-[#DFE1E6] text-[#172B4D] hover:bg-[#F4F5F7]"
+                        >
+                            <X className="w-4 h-4 mr-2" />
+                            Скасувати
+                        </Button>
+                        <Button
+                            size="sm"
+                            onClick={handleSaveEditInfo}
+                            className="bg-[#0052CC] hover:bg-[#0747A6] text-white"
+                        >
+                            <Save className="w-4 h-4 mr-2" />
+                            Зберегти
+                        </Button>
+                        </div>
+                    </>
+                    )}
+                </CardContent>
+                </CollapsibleContent>
+            </Card>
+        </Collapsible>
+    )
+}
