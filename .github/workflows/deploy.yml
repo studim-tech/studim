@@ -74,6 +74,8 @@ jobs:
           fi
           
           echo "🛑 Stopping all containers..."
+          # Stop any manually created containers first
+          docker stop studim_frontend studim_backend studim_postgres study-crm_minio_1 2>/dev/null || true
           docker-compose -f docker-compose.prod.yaml down --remove-orphans
           
           echo "🚀 Starting services..."
