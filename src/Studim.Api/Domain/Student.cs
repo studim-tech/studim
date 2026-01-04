@@ -28,7 +28,7 @@ public enum StudentStatus
     Completed = 3
 }
 
-[Index(nameof(Email), IsUnique = true)]
+[Index(nameof(InvitationId))]
 public class Student
 {
     private static readonly Dictionary<StudentStatus, StudentStatus[]> AllowedTransitions = new()
@@ -40,11 +40,10 @@ public class Student
     };
 
     public long Id { get; init; }
-
-    [Required]
-    [MaxLength(255)]
-    public string Email { get; private set; } = null!;
     
+    [Required]
+    public long UserId { get; private init; }
+
     [Required]
     [MaxLength(100)]
     public string FirstName { get; private set; } = null!;
@@ -63,7 +62,16 @@ public class Student
     public DateTime? StatusChangedAt { get; private set; }
     
     #region Related Entities
+    
+    /// <summary>
+    /// Associated invitation
+    /// </summary>
     public virtual Invitation? Invitation { get; init; }
+    
+    /// <summary>
+    /// Associated user account
+    /// </summary>
+    public virtual User? User { get; init; }
     
     /// <summary>
     /// History of all status transitions
@@ -74,20 +82,21 @@ public class Student
     /// Documents uploaded by this student
     /// </summary>
     public virtual ICollection<StudentDocument> Documents { get; init; } = [];
+    
     #endregion
     
     #region Factory Methods
     
     public static Student CreateFromInvitation(
-        string email,
         string firstName,
         string lastName,
+        long userId,
         long invitationId)
     {
         var now = DateTime.UtcNow;
         return new Student
         {
-            Email = email.ToLowerInvariant().Trim(),
+            UserId = userId,
             FirstName = firstName.Trim(),
             LastName = lastName.Trim(),
             InvitationId = invitationId,

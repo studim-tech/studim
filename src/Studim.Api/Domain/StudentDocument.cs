@@ -57,6 +57,7 @@ public class StudentDocument
     
     [Required]
     public DocumentState State { get; private set; } = DocumentState.Pending;
+    
     public DateTime CreatedAt { get; init; }
     public DateTime? UpdatedAt { get; private set; }
     public DateTime? StateChangedAt { get; private set; }
