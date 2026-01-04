@@ -84,6 +84,9 @@ jobs:
           context: src/Studim.Client.Ui
           file: src/Studim.Client.Ui/Dockerfile
           push: true
+          build-args: |
+            VITE_API_URL=https://api.vsakhnenko.uk
+            VITE_ENV=production
           tags: |
             studim/studim-frontend:${{ steps.generate_tag.outputs.tag }}
             studim/studim-frontend:latest
