@@ -7,17 +7,13 @@ public static class CreateStudentEndpoint
 {
     public static void MapCreateStudentEndpoint(this IEndpointRouteBuilder app)
     {
-        app.MapPost("/{invitationToken}", async (
-            [FromRoute] string invitationToken,
+        app.MapPost("/", async (
             [FromBody] CreateStudentRequest request, 
             [FromServices] ICreateStudentHandler handler,
             HttpContext httpContext,
             CancellationToken ct) =>
         {
-            // var userId = httpContext.GetUserId();
-            long userId = 0; // Temporary until authentication is implemented
-            
-            var result = await handler.HandleAsync(invitationToken, userId, request, ct);
+            var result = await handler.HandleAsync(httpContext.User, request, ct);
             return result.ToApiResult(
                 createdUri: result.IsSuccess ? $"/students/{result.Value.Id}" : null);
         })

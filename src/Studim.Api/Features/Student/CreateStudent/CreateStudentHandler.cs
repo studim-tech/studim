@@ -1,15 +1,19 @@
-﻿using FluentValidation;
-using Microsoft.EntityFrameworkCore;
+﻿using System.Security.Claims;
+using FluentValidation;
+using Studim.Api.Common.Extensions;
 using Studim.Api.Common.Result;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Student.CreateStudent;
 
 public record CreateStudentRequest(
-    string FirstName, string LastName);
+    string FirstName, 
+    string LastName);
 
 public record CreateStudentResponse(
-    long Id, string FirstName, string LastName);
+    long Id, 
+    string FirstName, 
+    string LastName);
 
 public interface ICreateStudentHandler
 {
@@ -17,10 +21,9 @@ public interface ICreateStudentHandler
     /// Creates a new student from invitation token.
     /// </summary>
     Task<Result<CreateStudentResponse>> HandleAsync(
-        string invitationToken,
-        long userId,
+        ClaimsPrincipal user,
         CreateStudentRequest request,
-        CancellationToken ct = default);
+        CancellationToken ct);
 }
 
 public class CreateStudentHandler(
@@ -28,8 +31,7 @@ public class CreateStudentHandler(
     AppDbContext dbContext) : ICreateStudentHandler
 {
     public async Task<Result<CreateStudentResponse>> HandleAsync(
-        string invitationToken,
-        long userId,
+        ClaimsPrincipal user,
         CreateStudentRequest request, 
         CancellationToken ct = default)
     {
@@ -37,21 +39,11 @@ public class CreateStudentHandler(
         if (!validationResult.IsValid)
             return validationResult.ToError();
         
-        var invitation = await dbContext.Invitations
-            .FirstOrDefaultAsync(i => i.Token == invitationToken, ct);
+        var userId = user.TryGetUserId();
+        if (userId is null)
+            return AuthErrors.UserNotFound();
         
-        if (invitation is null)
-            return InvitationErrors.TokenNotFound();
-        
-        if (invitation.IsCompleted)
-            return InvitationErrors.TokenAlreadyUsed();
-        
-        if (invitation.ExpiresAt < DateTime.UtcNow)
-            return InvitationErrors.TokenExpired();
-        
-        var student = request.ToDomain(invitation.Id, userId);
-
-        invitation.Complete();
+        var student = request.ToDomain(userId.Value);
         dbContext.Students.Add(student);
         
         await dbContext.SaveChangesAsync(ct);

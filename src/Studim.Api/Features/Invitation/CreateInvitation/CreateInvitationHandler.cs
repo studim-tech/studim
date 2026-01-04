@@ -1,17 +1,20 @@
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Result;
+using Studim.Api.Domain;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Invitation.CreateInvitation;
 
 public sealed record CreateInvitationRequest(
-    string Email);
+    string Email, 
+    UserRole Role);
 
 public sealed record CreateInvitationResponse(
     long Id, 
     string Email, 
-    string Token, 
+    InvitationState State, 
+    UserRole Role,
     DateTime ExpiresAt);
 
 public interface ICreateInvitationHandler
@@ -21,49 +24,33 @@ public interface ICreateInvitationHandler
     /// in future send to broker for email notification.
     /// </summary>
     Task<Result<CreateInvitationResponse>> HandleAsync(
-        CreateInvitationRequest request, CancellationToken ct = default);
+        CreateInvitationRequest request, 
+        CancellationToken сt);
 }
 
 internal sealed class CreateInvitationHandler(
     IValidator<CreateInvitationRequest> validator,
     AppDbContext dbContext) : ICreateInvitationHandler
 {
-    //todo: THIS WILL BE CHANGED
     public async Task<Result<CreateInvitationResponse>> HandleAsync(
-        CreateInvitationRequest request, CancellationToken ct = default)
+        CreateInvitationRequest request, CancellationToken ct)
     {
         var validationResult = await validator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)
             return validationResult.ToError();
 
         var email = request.Email.ToLowerInvariant().Trim();
-
-        // Check for existing pending invitation
         var hasPendingInvitation = await dbContext.Invitations
-            .AnyAsync(i => i.Email == email && i.Status == Domain.InvitationStatus.Pending, ct);
-
+            .AnyAsync(i => i.Email == email && 
+                           i.State == InvitationState.Pending, ct);
         if (hasPendingInvitation)
             return InvitationErrors.EmailAlreadyInvited(email);
 
-        var token = await GenerateUniqueTokenAsync(ct);
-        var invitation = request.ToDomain(token);
+        var invitation = request.ToDomain();
 
         dbContext.Invitations.Add(invitation);
         await dbContext.SaveChangesAsync(ct);
 
         return invitation.ToResponse();
-    }
-
-    private async Task<string> GenerateUniqueTokenAsync(CancellationToken ct)
-    {
-        string token;
-        bool exists;
-        do
-        {
-            token = CreateInvitationUtils.GenerateToken();
-            exists = await dbContext.Invitations
-                .AnyAsync(i => i.Token == token, ct);
-        } while (exists);
-        return token;
     }
 }

@@ -10,7 +10,7 @@ namespace Studim.Api.Features.User.GetMe;
 public record GetMeResponse(
     long Id,
     string Email,
-    string Role,
+    UserRole Role,
     StudentInfo? Student,
     CuratorInfo? Curator,
     DateTime? LastLoginAt,
@@ -41,7 +41,8 @@ public interface IGetMeHandler
 
 public class GetMeHandler(AppDbContext dbContext) : IGetMeHandler
 {
-    public async Task<Result<GetMeResponse>> HandleAsync(ClaimsPrincipal user, CancellationToken ct)
+    public async Task<Result<GetMeResponse>> HandleAsync(
+        ClaimsPrincipal user, CancellationToken ct)
     {
         var userId = user.TryGetUserId();
         if (userId is null)
@@ -54,28 +55,6 @@ public class GetMeHandler(AppDbContext dbContext) : IGetMeHandler
         if (dbUser is null)
             return AuthErrors.UserNotFound();
         
-        var studentInfo = dbUser.Student is not null
-            ? new StudentInfo(
-                dbUser.Student.Id,
-                dbUser.Student.FirstName,
-                dbUser.Student.LastName,
-                dbUser.Student.Status)
-            : null;
-        
-        var curatorInfo = dbUser.Curator is not null
-            ? new CuratorInfo(
-                dbUser.Curator.Id,
-                dbUser.Curator.FirstName,
-                dbUser.Curator.LastName)
-            : null;
-        
-        return new GetMeResponse(
-            dbUser.Id,
-            dbUser.Email,
-            dbUser.Role.ToString(),
-            studentInfo,
-            curatorInfo,
-            dbUser.LastLoginAt,
-            dbUser.CreatedAt);
+        return dbUser.ToResponse();
     }
 }

@@ -14,7 +14,7 @@ public static class CreateInvitationEndpoint
         {
             var result = await handler.HandleAsync(request, ct);
             return result.ToApiResult(
-                createdUri: result.IsSuccess ? $"/invitations/{result.Value.Token}" : null);
+                createdUri: result.IsSuccess ? $"/invitations/{result.Value.Id}" : null);
         })
         .Produces<CreateInvitationResponse>(StatusCodes.Status201Created)
         .Produces<ProblemResponse>(StatusCodes.Status400BadRequest)

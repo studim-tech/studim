@@ -35,8 +35,8 @@ public class ExternalAuthService(AppDbContext dbContext) : IExternalAuthService
             return AuthErrors.MissingClaims();
 
         var user = await dbContext.Users
-                .Include(u => u.Student)
-                .Include(u => u.Curator)
+                // .Include(u => u.Student)
+                // .Include(u => u.Curator)
             .FirstOrDefaultAsync(u =>
                 u.ExternalProviderId == providerId &&
                 u.Provider == provider,
@@ -47,9 +47,8 @@ public class ExternalAuthService(AppDbContext dbContext) : IExternalAuthService
             var invitation = await dbContext.Invitations
                 .FirstOrDefaultAsync(i =>
                     i.Email.ToLower() == email.ToLower() &&
-                    i.Status == InvitationStatus.Pending,
+                    i.State == InvitationState.Pending,
                     cancellationToken);
-            
             if (invitation is null)
                 return AuthErrors.NoInvitation(email);
 
@@ -57,8 +56,10 @@ public class ExternalAuthService(AppDbContext dbContext) : IExternalAuthService
                 email: email.ToLowerInvariant(),
                 externalProviderId: providerId,
                 provider: provider,
-                role: UserRole.Student
+                role: invitation.Role,
+                invitationId: invitation.Id
             );
+            invitation.ChangeState(InvitationState.Completed);
 
             dbContext.Users.Add(user);
             await dbContext.SaveChangesAsync(cancellationToken);
