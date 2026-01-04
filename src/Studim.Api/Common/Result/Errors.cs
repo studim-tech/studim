@@ -68,34 +68,39 @@ public static class DocumentErrors
 {
     public static Error StudentNotFound(long studentId) 
         => Error.NotFound($"Student with ID '{studentId}' was not found.");
-    
     public static Error DocumentNotFound(long documentId) 
         => Error.NotFound($"Document with ID '{documentId}' was not found.");
-    
     public static Error BlobNotFound(long blobId) 
         => Error.NotFound($"Document blob with ID '{blobId}' was not found.");
-    
     public static Error RequirementNotFound(long requirementId) 
         => Error.NotFound($"Document requirement with ID '{requirementId}' was not found.");
-    
     public static Error DocumentTypeNotFound(long typeId) 
         => Error.NotFound($"Document type with ID '{typeId}' was not found.");
-    
     public static Error DocumentTypeCodeExists(string code) 
         => Error.Conflict($"Document type with code '{code}' already exists.");
-    
     public static Error InvalidStateTransition(long documentId, DocumentState fromState, DocumentState toState) 
         => Error.Validation($"Invalid state transition for document ID '{documentId}': from '{fromState}' to '{toState}'.");
-    
     public static Error DocumentAlreadyExists(long studentId, long requirementId) 
         => Error.Conflict($"Student '{studentId}' already has a document for requirement '{requirementId}'.");
-    
     public static Error NoFilesProvided() 
         => Error.Validation("At least one file must be provided.");
-    
     public static Error FileTooLarge(string fileName, long maxSizeBytes)
         => Error.Validation($"File '{fileName}' exceeds maximum size of {maxSizeBytes / 1024 / 1024}MB.");
-    
     public static Error InvalidFileType(string fileName, string contentType)
         => Error.Validation($"File '{fileName}' has invalid content type '{contentType}'.");
+}
+
+/// <summary>
+/// Domain-specific errors for Auth feature
+/// </summary>
+public static class AuthErrors
+{
+    public static Error UserNotFound() =>
+        new("User.UserNotFound", "User not found.");
+    public static Error RegistrationAlreadyCompleted() =>
+        new("User.RegistrationAlreadyCompleted", "Student registration has already been completed.");
+    public static Error MissingClaims() 
+        => new("Auth.MissingClaims", "Missing required claims from provider");
+    public static Error NoInvitation(string email) 
+        => new("Auth.NoInvitation", $"No valid invitation found for email '{email}'");
 }
