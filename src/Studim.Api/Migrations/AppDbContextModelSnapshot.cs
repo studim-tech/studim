@@ -210,13 +210,11 @@ namespace Studim.Api.Migrations
                     b.Property<DateTime>("ExpiresAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("Status")
+                    b.Property<int>("Role")
                         .HasColumnType("integer");
 
-                    b.Property<string>("Token")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                    b.Property<int>("State")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -224,9 +222,6 @@ namespace Studim.Api.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("Email")
-                        .IsUnique();
-
-                    b.HasIndex("Token")
                         .IsUnique();
 
                     b.ToTable("Invitations");
@@ -248,9 +243,6 @@ namespace Studim.Api.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
-                    b.Property<long>("InvitationId")
-                        .HasColumnType("bigint");
-
                     b.Property<string>("LastName")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -269,8 +261,6 @@ namespace Studim.Api.Migrations
                         .HasColumnType("bigint");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("InvitationId");
 
                     b.HasIndex("UserId")
                         .IsUnique();
@@ -366,6 +356,9 @@ namespace Studim.Api.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
+                    b.Property<long>("InvitationId")
+                        .HasColumnType("bigint");
+
                     b.Property<DateTime?>("LastLoginAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -384,6 +377,8 @@ namespace Studim.Api.Migrations
 
                     b.HasIndex("Email")
                         .IsUnique();
+
+                    b.HasIndex("InvitationId");
 
                     b.HasIndex("Provider", "ExternalProviderId")
                         .IsUnique();
@@ -426,19 +421,11 @@ namespace Studim.Api.Migrations
 
             modelBuilder.Entity("Studim.Api.Domain.Student", b =>
                 {
-                    b.HasOne("Studim.Api.Domain.Invitation", "Invitation")
-                        .WithMany()
-                        .HasForeignKey("InvitationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.HasOne("Studim.Api.Domain.User", "User")
                         .WithOne("Student")
                         .HasForeignKey("Studim.Api.Domain.Student", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("Invitation");
 
                     b.Navigation("User");
                 });
@@ -479,7 +466,15 @@ namespace Studim.Api.Migrations
                         .WithMany()
                         .HasForeignKey("CuratorId");
 
+                    b.HasOne("Studim.Api.Domain.Invitation", "Invitation")
+                        .WithMany()
+                        .HasForeignKey("InvitationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Curator");
+
+                    b.Navigation("Invitation");
                 });
 
             modelBuilder.Entity("Studim.Api.Domain.Student", b =>
