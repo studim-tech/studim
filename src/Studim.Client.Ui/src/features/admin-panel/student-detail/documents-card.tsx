@@ -7,9 +7,8 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { documents, getDaysUntil } from "../../../shared/api/mockData";
 
-export function DocumentsCard(){
+export function DocumentsCard({onAddClick}: {onAddClick: () => void}){
     const [isDocsOpen, setIsDocsOpen] = useState(true);
-    const [showAddDocumentModal, setShowAddDocumentModal] = useState(false);
 
     const [docsCurrentPage, setDocsCurrentPage] = useState(1);
     const docsItemsPerPage = 5;
@@ -37,7 +36,7 @@ export function DocumentsCard(){
                             <Button
                                 variant="outline"
                                 size="sm"
-                                onClick={() => setShowAddDocumentModal(true)}
+                                onClick={(e: React.MouseEvent) => { e.stopPropagation(); onAddClick?.(); }}
                                 className="bg-white border-[#DFE1E6] text-[#172B4D] hover:bg-[#F4F5F7] text-xs"
                             >
                                 <Plus className="w-4 h-4 mr-2" />

@@ -5,7 +5,7 @@ import { Button } from "../../../shared/button";
 import { Card, CardContent } from "../../../shared/card";
 import { StatusBadge } from "../../../shared/status-badge";
 import { useDocuments, DocumentState } from "../../../shared/api/documents";
-import { AddDocumentModal } from "./add-document-modal";
+import { AddDocumentModal } from "../student-detail/add-document-modal";
 import { ColumnFilterDropdown } from "../../../shared/column-filter-dropdown";
 import { Pagination } from "../../../shared/pagination";
 import type { DocumentStatus, DocumentType } from "../../../shared/api/mockData";

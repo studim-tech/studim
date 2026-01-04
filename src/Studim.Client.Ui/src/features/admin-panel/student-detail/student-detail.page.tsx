@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { Card, CardContent} from "../../../shared/card";
 import { AssignPhoneModal } from "./assign-phone-modal";
-import { AddDocumentModal } from "../document-list/add-document-modal";
+import { AddDocumentModal } from "./add-document-modal";
 import { AddAddressModal } from "./add-address-modal";
 import {
   getDocumentsByStudentId,
@@ -22,15 +22,26 @@ import { ActivityHistoryCard } from "./activity-history-card";
 import { AddressCard } from "./address-card";
 import { ErrorCard } from "./error-card";
 
+type ModalState =
+  | { type: "none" }
+  | { type: "assignPhone" }
+  | { type: "addDocument" }
+  | { type: "addAddress" };
+
 export function StudentDetail() {
   const { studentId } = useParams<{ studentId: string }>();
   const navigate = useNavigate();
-  
-  // ALL HOOKS MUST BE AT THE TOP - before any conditional returns
-  const [showPhoneModal, setShowPhoneModal] = useState(false);
-  const [showAddDocumentModal, setShowAddDocumentModal] = useState(false);
-  const [showAddAddressModal, setShowAddAddressModal] = useState(false);
+
   const [assignedPhoneId, setAssignedPhoneId] = useState<string | undefined>(undefined);
+
+
+  const [modal, setModal] = useState<ModalState>({ type: "none" });
+
+  const openAddAddress = () => setModal({ type: "addAddress" });
+  const openAddDocument = () => setModal({ type: "addDocument" });
+  const openAssignPhone = () => setModal({ type: "assignPhone" });
+
+  const closeModal = () => setModal({ type: "none" });
 
   // Fetch student from API - after all useState hooks
   const {
@@ -133,13 +144,13 @@ export function StudentDetail() {
                 lastName={student.lastName}
                 email={student.email}
               />
-              <DocumentsCard/>
+              <DocumentsCard onAddClick={openAddDocument} />
               <ActivityHistoryCard />
             </div>
 
             {/* Right Column - 1/3 width */}
             <div className="space-y-6">
-              <AddressCard/>
+              <AddressCard onAddClick={openAddAddress} />
 
               {/* Expiring Documents Alert */}
               {expiringDocs.length > 0 && (
@@ -166,8 +177,8 @@ export function StudentDetail() {
 
       {/* Assign Phone Modal */}
       <AssignPhoneModal
-        open={showPhoneModal}
-        onClose={() => setShowPhoneModal(false)}
+        isOpen={modal.type === "assignPhone"}
+        onClose={closeModal}
         onAssign={handleAssignPhone}
         currentPhoneId={assignedPhoneId}
         studentName={studentFullName}
@@ -176,8 +187,8 @@ export function StudentDetail() {
       {/* Add Document Modal */}
       {student && (
         <AddDocumentModal
-          open={showAddDocumentModal}
-          onClose={() => setShowAddDocumentModal(false)}
+          isOpen={modal.type === "addDocument"}
+          onClose={closeModal}
           onAdd={handleAddDocument}
           studentName={studentFullName}
           studentId={String(student.id)}
@@ -187,8 +198,8 @@ export function StudentDetail() {
       {/* Add Address Modal */}
       {student && (
         <AddAddressModal
-          open={showAddAddressModal}
-          onClose={() => setShowAddAddressModal(false)}
+          isOpen={modal.type === "addAddress"}
+          onClose={closeModal}
           onAdd={handleAddAddress}
           studentName={studentFullName}
           studentId={String(student.id)}
