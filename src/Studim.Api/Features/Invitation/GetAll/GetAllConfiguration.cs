@@ -2,7 +2,7 @@ using Studim.Api.Common.Filtering;
 using Studim.Api.Common.Pagination;
 using Studim.Api.Common.Sorting;
 
-namespace Studim.Api.Features.Invitation.GetAllInvitations;
+namespace Studim.Api.Features.Invitation.GetAll;
 
 public class InvitationFilterConfiguration : FilterConfiguration<Domain.Invitation>
 {

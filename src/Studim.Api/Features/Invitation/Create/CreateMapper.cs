@@ -1,6 +1,6 @@
-﻿namespace Studim.Api.Features.Invitation.CreateInvitation;
+﻿namespace Studim.Api.Features.Invitation.Create;
 
-public static class CreateInvitationMapper
+public static class CreateMapper
 {
     public static Domain.Invitation ToDomain(
         this CreateInvitationRequest request) => Domain.Invitation.Create(

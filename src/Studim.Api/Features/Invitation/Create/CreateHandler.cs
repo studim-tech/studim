@@ -4,7 +4,7 @@ using Studim.Api.Common.Result;
 using Studim.Api.Domain;
 using Studim.Api.Infrastructure;
 
-namespace Studim.Api.Features.Invitation.CreateInvitation;
+namespace Studim.Api.Features.Invitation.Create;
 
 public sealed record CreateInvitationRequest(
     string Email, 
@@ -17,20 +17,22 @@ public sealed record CreateInvitationResponse(
     UserRole Role,
     DateTime ExpiresAt);
 
-public interface ICreateInvitationHandler
+public interface ICreateHandler
 {
     /// <summary>
-    /// Creates a new invitation. For now just add to the database, but
-    /// in future send to broker for email notification.
+    /// Creates a new invitation.
     /// </summary>
+    /// <param name="request"></param>
+    /// <param name="сt"></param>
+    /// <returns></returns>
     Task<Result<CreateInvitationResponse>> HandleAsync(
         CreateInvitationRequest request, 
         CancellationToken сt);
 }
 
-internal sealed class CreateInvitationHandler(
+internal sealed class CreateHandler(
     IValidator<CreateInvitationRequest> validator,
-    AppDbContext dbContext) : ICreateInvitationHandler
+    AppDbContext dbContext) : ICreateHandler
 {
     public async Task<Result<CreateInvitationResponse>> HandleAsync(
         CreateInvitationRequest request, CancellationToken ct)

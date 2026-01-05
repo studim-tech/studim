@@ -4,8 +4,7 @@ namespace Studim.Api.Features.Auth.Login.Google;
 
 public static class GoogleLoginExtension
 {
-    public static AuthenticationBuilder AddGoogleProvider(
-        this AuthenticationBuilder builder,
+    public static void AddGoogleProvider(this AuthenticationBuilder builder,
         IConfiguration configuration,
         string frontendRedirectUrl)
     {
@@ -13,7 +12,7 @@ public static class GoogleLoginExtension
         var clientSecret = configuration["Authentication:Google:ClientSecret"]!;
         var callbackPath = configuration["Authentication:Google:CallbackPath"]!;
 
-        return builder.AddGoogle(options =>
+        builder.AddGoogle(options =>
         {
             options.ClientId = clientId;
             options.ClientSecret = clientSecret;

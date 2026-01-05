@@ -5,7 +5,7 @@ using Studim.Api.Common.Result;
 using Studim.Api.Domain;
 using Studim.Api.Infrastructure;
 
-namespace Studim.Api.Features.Invitation.GetAllInvitations;
+namespace Studim.Api.Features.Invitation.GetAll;
 
 public record GetAllInvitationsResponse(
     long Id,
@@ -16,32 +16,33 @@ public record GetAllInvitationsResponse(
     DateTime CreatedAt,
     DateTime? UpdatedAt);
 
-public interface IGetAllInvitationsHandler
+public interface IGetAllHandler
 {
     /// <summary>
-    /// Retrieves all invitations with pagination and filtering.
+    /// Gets all invitations with pagination, sorting, and filtering.
     /// </summary>
+    /// <param name="pagination"></param>
+    /// <param name="filter"></param>
+    /// <param name="ct"></param>
+    /// <returns></returns>
     Task<Result<PaginatedResponse<GetAllInvitationsResponse>>> HandleAsync(
-        PaginationRequest pagination, string? filter, CancellationToken ct);
+        PaginationRequest pagination, 
+        string? filter, 
+        CancellationToken ct);
 }
 
-public class GetAllInvitationsHandler(AppDbContext dbContext) : IGetAllInvitationsHandler
+public class GetAllHandler(AppDbContext dbContext) : IGetAllHandler
 {
     private static readonly InvitationSortConfiguration SortConfig = new();
     private static readonly InvitationFilterConfiguration FilterConfig = new();
-
     public async Task<Result<PaginatedResponse<GetAllInvitationsResponse>>> HandleAsync(
         PaginationRequest pagination, string? filter, CancellationToken ct)
-    {
-        var result = await dbContext.Invitations
+        => await dbContext.Invitations
             .AsNoTracking()
             .AsQueryable()
             .ToPaginatedAsync(
                 pagination,
-                SortConfig,
-                FilterConfig,
+                    SortConfig,
+                    FilterConfig,
                 filter, i => i.ToGetAllInvitationsResponse(), ct);
-
-        return result;
-    }
 }

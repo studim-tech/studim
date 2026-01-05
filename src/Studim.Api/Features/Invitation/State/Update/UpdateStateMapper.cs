@@ -1,6 +1,6 @@
-namespace Studim.Api.Features.Invitation.UpdateState;
+namespace Studim.Api.Features.Invitation.State.Update;
 
-public static class UpdateInvitationStateMapper
+public static class UpdateStateMapper
 {
     public static UpdateInvitationStateResponse ToResponse(this Domain.Invitation invitation)
     {

@@ -1,21 +1,22 @@
 using Microsoft.AspNetCore.Mvc;
 using Studim.Api.Common.Pagination;
 
-namespace Studim.Api.Features.Invitation.GetAllInvitations;
+namespace Studim.Api.Features.Invitation.GetAll;
 
-public static class GetAllInvitationsEndpoint
+public static class GetAllEndpoint
 {
-    public static void MapGetAllInvitationsEndpoint(this IEndpointRouteBuilder app)
+    public static void MapGetAllEndpoint(this IEndpointRouteBuilder app)
     {
         app.MapGet("/", async (
             [AsParameters] PaginationRequest pagination,
             [FromQuery] string? filter,
-            [FromServices] IGetAllInvitationsHandler handler,
+            [FromServices] IGetAllHandler handler,
             CancellationToken ct) =>
         {
             var result = await handler.HandleAsync(pagination, filter, ct);
             return Results.Ok(result.Value);
         })
+        .WithTags("Invitations")
         .Produces<PaginatedResponse<GetAllInvitationsResponse>>();
     }
 }

@@ -28,6 +28,9 @@ public static class InvitationErrors
     public static Error NotFound(long id) 
         => Error.NotFound($"Invitation with ID '{id}' was not found.");
     
+    public static Error InvalidState()
+        => Error.Validation("Invalid invitation state.");
+    
     public static Error EmailAlreadyInvited(string email) 
         => Error.Conflict($"Email '{email}' already has a pending invitation.");
     

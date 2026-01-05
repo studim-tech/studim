@@ -1,10 +1,10 @@
 ﻿using FluentValidation;
 
-namespace Studim.Api.Features.Invitation.CreateInvitation;
+namespace Studim.Api.Features.Invitation.Create;
 
-public sealed class CreateInvitationValidator : AbstractValidator<CreateInvitationRequest>
+public sealed class CreateValidator : AbstractValidator<CreateInvitationRequest>
 {
-    public CreateInvitationValidator()
+    public CreateValidator()
     {
         RuleFor(x => x.Email)
             .NotEmpty()

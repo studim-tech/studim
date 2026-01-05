@@ -1,6 +1,6 @@
-namespace Studim.Api.Features.Invitation.GetAllInvitations;
+namespace Studim.Api.Features.Invitation.GetAll;
 
-public static class GetAllInvitationsMapper
+public static class GetAllMapper
 {
     public static GetAllInvitationsResponse ToGetAllInvitationsResponse(
         this Domain.Invitation invitation) => new(
