@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Studim.Api.Common.Pagination;
+using Studim.Api.Features.Auth;
 
 namespace Studim.Api.Features.Document.Type.GetAll;
 
@@ -17,6 +18,7 @@ public static class GetAllTypesEndpoint
             return Results.Ok(result.Value);
         })
         .WithTags("Document")
-        .Produces<PaginatedResponse<GetTypeResponse>>();
+        .Produces<PaginatedResponse<GetTypeResponse>>()
+        .RequireAuthorization(AuthExtensions.Policies.CuratorOrStudent);
     }
 }

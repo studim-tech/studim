@@ -20,10 +20,7 @@ public static class CuratorExtensions
 
     public static void MapCuratorEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app
-            .MapGroup("/curators")
-            .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);
-        
+        var group = app.MapGroup("/curators");
         group.MapGetMeCuratorEndpoint();
         group.MapCreateMeEndpoint();
         group.MapGetAllEndpoint();

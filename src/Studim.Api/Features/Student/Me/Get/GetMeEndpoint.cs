@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Studim.Api.Common.Result;
+using Studim.Api.Features.Auth;
 
 namespace Studim.Api.Features.Student.Me.Get;
 
@@ -18,6 +19,7 @@ public static class GetMeEndpoint
         .WithTags("Me")
         .Produces<GetResponse>()
         .Produces<ProblemResponse>(StatusCodes.Status401Unauthorized)
-        .Produces<ProblemResponse>(StatusCodes.Status404NotFound);
+        .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
+        .RequireAuthorization(AuthExtensions.Policies.StudentOnly);
     }
 }

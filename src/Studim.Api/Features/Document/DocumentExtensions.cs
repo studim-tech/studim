@@ -36,9 +36,7 @@ public static class DocumentExtensions
 
     public static void MapDocumentEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app
-            .MapGroup("/documents")
-            .RequireAuthorization();
+        var group = app.MapGroup("/documents");
     
         group.MapUploadMeEndpoint();
         

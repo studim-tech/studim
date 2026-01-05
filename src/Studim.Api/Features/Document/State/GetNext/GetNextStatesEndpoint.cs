@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Studim.Api.Common.Result;
+using Studim.Api.Features.Auth;
 
 namespace Studim.Api.Features.Document.State.GetNext;
 
@@ -17,6 +18,7 @@ public static class GetNextStatesEndpoint
         })
         .WithTags("Document")
         .Produces<GetNextStatesResponse>()
-        .Produces<ProblemResponse>(StatusCodes.Status404NotFound);
+        .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
+        .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);
     }
 }

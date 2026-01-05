@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Studim.Api.Common.Result;
+using Studim.Api.Features.Auth;
 using Studim.Api.Features.Document.UpdateType;
 
 namespace Studim.Api.Features.Document.Type.Update;
@@ -19,6 +20,7 @@ public static class UpdateTypeEndpoint
         })
         .WithTags("Document")
         .Produces<UpdateTypeResponse>()
-        .Produces<ProblemResponse>(StatusCodes.Status404NotFound);
+        .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
+        .RequireAuthorization(AuthExtensions.Policies.CuratorOrStudent);
     }
 }

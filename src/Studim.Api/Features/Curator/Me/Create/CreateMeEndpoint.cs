@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Studim.Api.Common.Result;
+using Studim.Api.Features.Auth;
 
 namespace Studim.Api.Features.Curator.Me.Create;
 
@@ -19,6 +20,7 @@ public static class CreateMeEndpoint
         })
         .WithTags("Me")
         .Produces<CreateMeResponse>(StatusCodes.Status201Created)
-        .Produces<ProblemResponse>(StatusCodes.Status400BadRequest);
+        .Produces<ProblemResponse>(StatusCodes.Status400BadRequest)
+        .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);
     }
 }

@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Studim.Api.Common.Result;
+using Studim.Api.Features.Auth;
 
 namespace Studim.Api.Features.Document.Type.GetById;
 
@@ -17,6 +18,7 @@ public static class GetByIdTypeEndpoint
         })
         .WithTags("Document")
         .Produces<GetByIdTypeResponse>()
-        .Produces<ProblemResponse>(StatusCodes.Status404NotFound);
+        .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
+        .RequireAuthorization(AuthExtensions.Policies.CuratorOrStudent);
     }
 }

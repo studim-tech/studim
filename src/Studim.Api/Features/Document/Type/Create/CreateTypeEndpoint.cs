@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Studim.Api.Common.Result;
+using Studim.Api.Features.Auth;
 
 namespace Studim.Api.Features.Document.Type.Create;
 
@@ -18,6 +19,7 @@ public static class CreateTypeEndpoint
         })
         .WithTags("Document")
         .Produces<CreateTypeResponse>(StatusCodes.Status201Created)
-        .Produces<ProblemResponse>(StatusCodes.Status409Conflict);
+        .Produces<ProblemResponse>(StatusCodes.Status409Conflict)
+        .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);
     }
 }

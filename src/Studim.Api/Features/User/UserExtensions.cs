@@ -11,8 +11,7 @@ public static class UserExtensions
     
     public static void MapUserEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/users")
-            .RequireAuthorization();
+        var group = app.MapGroup("/users");
         
         group.MapGetMeEndpoint();
     }

@@ -33,9 +33,7 @@ public static class StudentExtensions
 
     public static void MapStudentEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app
-            .MapGroup("/students")
-            .RequireAuthorization(AuthExtensions.Policies.CuratorOrStudent);
+        var group = app.MapGroup("/students");
 
         group.MapCreateMeEndpoint();
         group.MapGetMeEndpoint();

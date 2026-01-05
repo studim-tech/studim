@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Studim.Api.Common.Result;
+using Studim.Api.Features.Auth;
 
 namespace Studim.Api.Features.Curator.Me.Get;
 
@@ -17,6 +18,7 @@ public static class GetMeEndpoint
         })
         .WithTags("Me")
         .Produces<GetMeCuratorResponse>()
-        .Produces(StatusCodes.Status404NotFound);
+        .Produces(StatusCodes.Status404NotFound)
+        .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);
     }
 }
