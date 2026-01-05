@@ -363,11 +363,15 @@ public class DocumentEndpointsTests(StudimApiFactory factory) : IClassFixture<St
         var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
         // create invitaiton 
-        var inviation = Invitation.Create(firstName, token: "1234");
+        var inviation = Invitation.Create(firstName, UserRole.Student);
         dbContext.Invitations.Add(inviation);
         await dbContext.SaveChangesAsync();
         
-        var student = Student.CreateFromInvitation("test@gmail.com", firstName, lastName, inviation.Id);
+        var user = User.Create("email@gmail.com", UserRole.Student, ExternalProvider.Google, "google-id-123", inviation.Id);
+        dbContext.Users.Add(user);
+        await dbContext.SaveChangesAsync();
+        
+        var student = Student.CreateFromInvitation(firstName, lastName, user.Id);
         dbContext.Students.Add(student);
         await dbContext.SaveChangesAsync();
 
@@ -388,7 +392,7 @@ public class DocumentEndpointsTests(StudimApiFactory factory) : IClassFixture<St
 
     #endregion
 
-    #region PATCH /documents/{documentId}/state - State Change Tests
+    #region PATCH /documents/{documentId}/state - Status Change Tests
 
     [Fact]
     public async Task UpdateDocumentState_WithValidTransition_ShouldReturn200()
@@ -446,7 +450,7 @@ public class DocumentEndpointsTests(StudimApiFactory factory) : IClassFixture<St
 
     #endregion
 
-    #region Document State History Integration Tests
+    #region Document Status History Integration Tests
 
     [Fact]
     public async Task UpdateDocumentState_ShouldCreateStateHistoryEntry()
