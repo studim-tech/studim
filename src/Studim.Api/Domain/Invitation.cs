@@ -8,7 +8,7 @@ public enum InvitationState
     /// <summary>
     /// Invitation sent, awaiting student registration
     /// </summary>
-    Pending,    
+    Pending = 1,    
     
     /// <summary>
     /// Student has completed registration

@@ -43,7 +43,7 @@ public static class GoogleLoginExtension
             options.Events.OnRedirectToAuthorizationEndpoint = context =>
             {
                 if (!string.IsNullOrEmpty(frontendRedirectUrl))
-                    context.Properties.Items["frontend_redirect"] = frontendRedirectUrl;
+                    context.Properties.Items["frontendRedirectUrl"] = frontendRedirectUrl;
 
                 context.Response.Redirect(context.RedirectUri);
                 return Task.CompletedTask;

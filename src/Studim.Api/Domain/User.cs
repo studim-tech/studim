@@ -8,7 +8,7 @@ public enum UserRole
     /// <summary>
     /// A regular student user.
     /// </summary>
-    Student,
+    Student = 1,
     
     /// <summary>
     /// A curator user with elevated permissions.

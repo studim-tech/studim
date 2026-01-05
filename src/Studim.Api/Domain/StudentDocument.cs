@@ -7,32 +7,32 @@ public enum DocumentState
     /// <summary>
     /// Awaiting student to upload files.
     /// </summary>
-    Pending = 0,
+    Pending = 1,
     
     /// <summary>
     /// Student has uploaded the document.
     /// </summary>
-    Uploaded = 1,
+    Uploaded,
     
     /// <summary>
     /// Physical copy has been sent (only for IsRequiredPhysicalCopy).
     /// </summary>
-    Sent = 2,
+    Sent,
     
     /// <summary>
     /// Physical copy received by admin (only for IsRequiredPhysicalCopy).
     /// </summary>
-    Received = 3,
+    Received,
     
     /// <summary>
     /// Document has been approved by admin.
     /// </summary>
-    Approved = 4,
+    Approved,
     
     /// <summary>
     /// Document has been rejected by admin.
     /// </summary>
-    Rejected = 5
+    Rejected
 }
 
 public class StudentDocument

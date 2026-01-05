@@ -10,22 +10,22 @@ public enum StudentStatus
     /// <summary>
     /// Initial status - student has submitted application
     /// </summary>
-    Application = 0,
+    Application = 1,
     
     /// <summary>
     /// Student is in the process of relocating
     /// </summary>
-    Relocation = 1,
+    Relocation,
     
     /// <summary>
     /// Student is going through legalization process
     /// </summary>
-    Legalization = 2,
+    Legalization,
     
     /// <summary>
     /// Process completed and confirmed
     /// </summary>
-    Completed = 3
+    Completed
 }
 
 public class Student
