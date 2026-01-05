@@ -1,5 +1,8 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.Google;
 using Studim.Api.Features.Auth.GoogleLogin;
 using Studim.Api.Features.Auth.Logout;
+using System.Security.Claims;
 using Studim.Api.Domain;
 
 namespace Studim.Api.Features.Auth;
@@ -23,7 +26,66 @@ public static partial class AuthExtensions
     public static void AddAuthProviders(this IServiceCollection services,
         IConfiguration configuration)
     {
-        services.AddGoogleAuthentication(configuration);
+        var frontendRedirectUrl = configuration["Authentication:Google:FrontendRedirectUrl"] ?? "/";
+
+        services.AddAuthentication(options =>
+        {
+            options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+            options.DefaultAuthenticateScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+            options.DefaultSignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+            options.DefaultChallengeScheme = GoogleDefaults.AuthenticationScheme;
+        })
+        .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, options =>
+        {
+            options.ExpireTimeSpan = TimeSpan.FromDays(7);
+            options.SlidingExpiration = true;
+            options.Cookie.HttpOnly = true;
+            options.Cookie.SameSite = SameSiteMode.Lax;
+            options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+            options.Cookie.Name = ".Studim.Auth.Cookie";
+            
+            options.Events.OnRedirectToLogin = context =>
+            {
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                return Task.CompletedTask;
+            };
+
+            options.Events.OnRedirectToAccessDenied = context =>
+            {
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                return Task.CompletedTask;
+            };
+
+            options.Events.OnValidatePrincipal = async context =>
+            {
+                var userIdClaim = context.Principal?.FindFirst(CustomClaimTypes.UserId);
+                if (userIdClaim is not null)
+                    return;
+
+                var providerId = context.Principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                if (string.IsNullOrEmpty(providerId))
+                    return;
+
+                var authService = context.HttpContext.RequestServices.GetRequiredService<IExternalAuthService>();
+                var result = await authService.ProcessExternalLoginAsync(
+                    context.Principal!,
+                    ExternalProvider.Google,
+                    context.HttpContext.RequestAborted);
+
+                if (result.IsSuccess)
+                {
+                    AuthService.EnrichPrincipalWithClaims(context.Principal!, result.Value);
+                    context.ShouldRenew = true;
+                }
+                else
+                {
+                    context.RejectPrincipal();
+                }
+            };
+        })
+        .AddGoogleProvider(configuration, frontendRedirectUrl);
+        
+        services.AddHttpContextAccessor();
     }
     
     public static void AddAuthPolicies(this IServiceCollection services)

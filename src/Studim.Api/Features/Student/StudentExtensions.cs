@@ -1,4 +1,5 @@
 using FluentValidation;
+using Studim.Api.Features.Auth;
 using Studim.Api.Features.Student.CreateStudent;
 using Studim.Api.Features.Student.GetAllStudents;
 using Studim.Api.Features.Student.GetDocuments;
@@ -35,8 +36,8 @@ public static class StudentExtensions
         var group = app
             .MapGroup("/students")
             .WithTags("Students")
-            .RequireAuthorization();
-        
+            .RequireAuthorization(AuthExtensions.Policies.CuratorOrStudent);
+
         group.MapCreateStudentEndpoint();
         group.MapGetStudentEndpoints();
         group.MapGetAllStudentsEndpoints();

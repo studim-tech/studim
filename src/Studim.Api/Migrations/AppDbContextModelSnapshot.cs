@@ -46,7 +46,13 @@ namespace Studim.Api.Migrations
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
 
                     b.ToTable("Curators");
                 });
@@ -343,9 +349,6 @@ namespace Studim.Api.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<long?>("CuratorId")
-                        .HasColumnType("bigint");
-
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(255)
@@ -373,8 +376,6 @@ namespace Studim.Api.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CuratorId");
-
                     b.HasIndex("Email")
                         .IsUnique();
 
@@ -384,6 +385,17 @@ namespace Studim.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("Studim.Api.Domain.Curator", b =>
+                {
+                    b.HasOne("Studim.Api.Domain.User", "User")
+                        .WithOne("Curator")
+                        .HasForeignKey("Studim.Api.Domain.Curator", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Studim.Api.Domain.DocumentBlob", b =>
@@ -462,17 +474,11 @@ namespace Studim.Api.Migrations
 
             modelBuilder.Entity("Studim.Api.Domain.User", b =>
                 {
-                    b.HasOne("Studim.Api.Domain.Curator", "Curator")
-                        .WithMany()
-                        .HasForeignKey("CuratorId");
-
                     b.HasOne("Studim.Api.Domain.Invitation", "Invitation")
                         .WithMany()
                         .HasForeignKey("InvitationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("Curator");
 
                     b.Navigation("Invitation");
                 });
@@ -493,6 +499,8 @@ namespace Studim.Api.Migrations
 
             modelBuilder.Entity("Studim.Api.Domain.User", b =>
                 {
+                    b.Navigation("Curator");
+
                     b.Navigation("Student");
                 });
 #pragma warning restore 612, 618

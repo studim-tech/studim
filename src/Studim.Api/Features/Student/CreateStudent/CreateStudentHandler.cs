@@ -21,7 +21,7 @@ public interface ICreateStudentHandler
     /// Creates a new student from invitation token.
     /// </summary>
     Task<Result<CreateStudentResponse>> HandleAsync(
-        ClaimsPrincipal user,
+        ClaimsPrincipal claims,
         CreateStudentRequest request,
         CancellationToken ct);
 }
@@ -31,7 +31,7 @@ public class CreateStudentHandler(
     AppDbContext dbContext) : ICreateStudentHandler
 {
     public async Task<Result<CreateStudentResponse>> HandleAsync(
-        ClaimsPrincipal user,
+        ClaimsPrincipal claims,
         CreateStudentRequest request, 
         CancellationToken ct = default)
     {
@@ -39,7 +39,7 @@ public class CreateStudentHandler(
         if (!validationResult.IsValid)
             return validationResult.ToError();
         
-        var userId = user.TryGetUserId();
+        var userId = claims.TryGetUserId();
         if (userId is null)
             return AuthErrors.UserNotFound();
         
