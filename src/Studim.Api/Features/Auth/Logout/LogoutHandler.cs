@@ -18,7 +18,7 @@ public interface ILogoutHandler
     Task<Result<LogoutResponse>> HandleAsync(HttpContext httpContext);
 }
 
-public class LogoutHandler(ILogger<LogoutHandler> logger) : ILogoutHandler
+public class LogoutHandler : ILogoutHandler
 {
     public async Task<Result<LogoutResponse>> HandleAsync(HttpContext httpContext)
     {

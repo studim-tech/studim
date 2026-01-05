@@ -1,0 +1,24 @@
+using Microsoft.AspNetCore.Mvc;
+using Studim.Api.Common.Result;
+
+namespace Studim.Api.Features.Curator.Me.Create;
+
+public static class CreateMeEndpoint
+{
+    public static void MapCreateMeEndpoint(this IEndpointRouteBuilder app)
+    {
+        app.MapPost("/me", async (
+            [FromBody] CreateMeRequest request, 
+            [FromServices] ICreateMeHandler handler,
+            HttpContext httpContext,
+            CancellationToken ct) =>
+        {
+            var result = await handler.HandleAsync(httpContext.User, request, ct);
+            return result.ToApiResult(
+                createdUri: result.IsSuccess ? $"/curators/{result.Value.Id}" : null);
+        })
+        .WithTags("Me")
+        .Produces<CreateMeResponse>(StatusCodes.Status201Created)
+        .Produces<ProblemResponse>(StatusCodes.Status400BadRequest);
+    }
+}

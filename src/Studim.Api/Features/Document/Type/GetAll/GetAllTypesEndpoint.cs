@@ -1,0 +1,22 @@
+using Microsoft.AspNetCore.Mvc;
+using Studim.Api.Common.Pagination;
+
+namespace Studim.Api.Features.Document.Type.GetAll;
+
+public static class GetAllTypesEndpoint
+{
+    public static void MapGetAllTypesEndpoint(this IEndpointRouteBuilder app)
+    {
+        app.MapGet("/types", async (
+            [AsParameters] PaginationRequest request,
+            [FromQuery] string? filter,
+            [FromServices] IGetAllTypesHandler handler,
+            CancellationToken ct) =>
+        {
+            var result = await handler.HandleAsync(request, filter, ct);
+            return Results.Ok(result.Value);
+        })
+        .WithTags("Document")
+        .Produces<PaginatedResponse<GetTypeResponse>>();
+    }
+}

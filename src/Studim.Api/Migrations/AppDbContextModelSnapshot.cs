@@ -57,7 +57,7 @@ namespace Studim.Api.Migrations
                     b.ToTable("Curators");
                 });
 
-            modelBuilder.Entity("Studim.Api.Domain.DocumentBlob", b =>
+            modelBuilder.Entity("Studim.Api.Domain.Document", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
@@ -75,6 +75,9 @@ namespace Studim.Api.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("FileName")
                         .IsRequired()
                         .HasMaxLength(255)
@@ -83,53 +86,28 @@ namespace Studim.Api.Migrations
                     b.Property<long>("SizeInBytes")
                         .HasColumnType("bigint");
 
-                    b.Property<long>("StudentDocumentId")
-                        .HasColumnType("bigint");
-
-                    b.Property<DateTime>("UploadedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("StudentDocumentId");
-
-                    b.ToTable("DocumentBlobs");
-                });
-
-            modelBuilder.Entity("Studim.Api.Domain.DocumentRequirement", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateOnly?>("DeadlineAt")
-                        .HasColumnType("date");
-
-                    b.Property<long>("DocumentTypeId")
-                        .HasColumnType("bigint");
-
-                    b.Property<bool>("IsMandatory")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("IsRequiredPhysicalCopy")
-                        .HasColumnType("boolean");
-
-                    b.Property<int>("RequiredForStatus")
+                    b.Property<int>("State")
                         .HasColumnType("integer");
+
+                    b.Property<DateTime?>("StateChangedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("StudentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("TypeId")
+                        .HasColumnType("bigint");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("DocumentTypeId");
+                    b.HasIndex("StudentId");
 
-                    b.ToTable("DocumentRequirements");
+                    b.HasIndex("TypeId");
+
+                    b.ToTable("Documents");
                 });
 
             modelBuilder.Entity("Studim.Api.Domain.DocumentStateHistory", b =>
@@ -274,41 +252,6 @@ namespace Studim.Api.Migrations
                     b.ToTable("Students");
                 });
 
-            modelBuilder.Entity("Studim.Api.Domain.StudentDocument", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<long>("DocumentRequirementId")
-                        .HasColumnType("bigint");
-
-                    b.Property<int>("State")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime?>("StateChangedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<long>("StudentId")
-                        .HasColumnType("bigint");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("DocumentRequirementId");
-
-                    b.HasIndex("StudentId");
-
-                    b.ToTable("StudentDocuments");
-                });
-
             modelBuilder.Entity("Studim.Api.Domain.StudentStatusHistory", b =>
                 {
                     b.Property<long>("Id")
@@ -398,31 +341,28 @@ namespace Studim.Api.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Studim.Api.Domain.DocumentBlob", b =>
+            modelBuilder.Entity("Studim.Api.Domain.Document", b =>
                 {
-                    b.HasOne("Studim.Api.Domain.StudentDocument", "StudentDocument")
-                        .WithMany("Blobs")
-                        .HasForeignKey("StudentDocumentId")
+                    b.HasOne("Studim.Api.Domain.Student", "Student")
+                        .WithMany("Documents")
+                        .HasForeignKey("StudentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("StudentDocument");
-                });
-
-            modelBuilder.Entity("Studim.Api.Domain.DocumentRequirement", b =>
-                {
-                    b.HasOne("Studim.Api.Domain.DocumentType", "DocumentType")
+                    b.HasOne("Studim.Api.Domain.DocumentType", "Type")
                         .WithMany()
-                        .HasForeignKey("DocumentTypeId")
+                        .HasForeignKey("TypeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("DocumentType");
+                    b.Navigation("Student");
+
+                    b.Navigation("Type");
                 });
 
             modelBuilder.Entity("Studim.Api.Domain.DocumentStateHistory", b =>
                 {
-                    b.HasOne("Studim.Api.Domain.StudentDocument", "Document")
+                    b.HasOne("Studim.Api.Domain.Document", "Document")
                         .WithMany("StateHistory")
                         .HasForeignKey("DocumentId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -440,25 +380,6 @@ namespace Studim.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
-                });
-
-            modelBuilder.Entity("Studim.Api.Domain.StudentDocument", b =>
-                {
-                    b.HasOne("Studim.Api.Domain.DocumentRequirement", "DocumentRequirement")
-                        .WithMany()
-                        .HasForeignKey("DocumentRequirementId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Studim.Api.Domain.Student", "Student")
-                        .WithMany("Documents")
-                        .HasForeignKey("StudentId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("DocumentRequirement");
-
-                    b.Navigation("Student");
                 });
 
             modelBuilder.Entity("Studim.Api.Domain.StudentStatusHistory", b =>
@@ -483,18 +404,16 @@ namespace Studim.Api.Migrations
                     b.Navigation("Invitation");
                 });
 
+            modelBuilder.Entity("Studim.Api.Domain.Document", b =>
+                {
+                    b.Navigation("StateHistory");
+                });
+
             modelBuilder.Entity("Studim.Api.Domain.Student", b =>
                 {
                     b.Navigation("Documents");
 
                     b.Navigation("StatusHistory");
-                });
-
-            modelBuilder.Entity("Studim.Api.Domain.StudentDocument", b =>
-                {
-                    b.Navigation("Blobs");
-
-                    b.Navigation("StateHistory");
                 });
 
             modelBuilder.Entity("Studim.Api.Domain.User", b =>

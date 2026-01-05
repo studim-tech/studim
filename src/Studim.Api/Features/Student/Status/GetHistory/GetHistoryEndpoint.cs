@@ -1,0 +1,22 @@
+using Microsoft.AspNetCore.Mvc;
+using Studim.Api.Common.Result;
+
+namespace Studim.Api.Features.Student.Status.GetHistory;
+
+public static class GetHistoryEndpoint
+{
+    public static void MapGetHistoryStatesEndpoint(this IEndpointRouteBuilder app)
+    {
+        app.MapGet("/{studentId:long}/statuses/history", async (
+            [FromRoute] long studentId,
+            [FromServices] IGetHistoryHandler handler,
+            CancellationToken ct) =>
+        {
+            var result = await handler.HandleAsync(studentId, ct);
+            return result.ToApiResult();
+        })
+        .WithTags("Students")
+        .Produces<GetHistoryResponse>()
+        .Produces<ProblemResponse>(StatusCodes.Status404NotFound);
+    }
+}

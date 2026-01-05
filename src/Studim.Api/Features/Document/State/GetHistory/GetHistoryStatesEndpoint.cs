@@ -1,0 +1,22 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Studim.Api.Common.Result;
+
+namespace Studim.Api.Features.Document.State.GetHistory;
+
+public static class GetHistoryStatesEndpoint
+{
+    public static void MapGetHistoryStateEndpoint(this IEndpointRouteBuilder app)
+    {
+        app.MapGet("/{documentId:long}/states/history", async (
+            [FromRoute] long documentId,
+            [FromServices] IGetHistoryStateMapper handler,
+            CancellationToken ct) =>
+        {
+            var result = await handler.HandleAsync(documentId, ct);
+            return result.ToApiResult();
+        })
+        .WithTags("Document")
+        .Produces<GetHistoryStatesResponse>()
+        .Produces<ProblemResponse>(StatusCodes.Status404NotFound);
+    }
+}

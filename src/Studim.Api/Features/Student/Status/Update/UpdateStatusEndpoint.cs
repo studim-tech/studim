@@ -1,0 +1,24 @@
+using Microsoft.AspNetCore.Mvc;
+using Studim.Api.Common.Result;
+
+namespace Studim.Api.Features.Student.Status.Update;
+
+public static class UpdateStatusEndpoint
+{
+    public static void MapUpdateStatusEndpoint(this IEndpointRouteBuilder app)
+    {
+        app.MapPatch("/{studentId:long}/statuses", async (
+            [FromRoute] long studentId,
+            [FromBody] UpdateRequest request,
+            [FromServices] IUpdateStatusHandler handler,
+            CancellationToken ct) =>
+        {
+            var result = await handler.HandleAsync(studentId, request, ct);
+            return result.ToApiResult();
+        })
+        .WithTags("Students")
+        .Produces<UpdateResponse>()
+        .Produces<ProblemResponse>(StatusCodes.Status400BadRequest)
+        .Produces<ProblemResponse>(StatusCodes.Status404NotFound);
+    }
+}

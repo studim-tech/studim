@@ -15,7 +15,6 @@ public static class HttpContextExtensions
     public static long GetUserId(this ClaimsPrincipal user)
     {
         var userIdClaim = user.FindFirst(AuthExtensions.CustomClaimTypes.UserId)?.Value;
-        
         if (string.IsNullOrEmpty(userIdClaim) || !long.TryParse(userIdClaim, out var userId))
         {
             throw new InvalidOperationException("User ID claim is missing or invalid");
@@ -37,6 +36,22 @@ public static class HttpContextExtensions
         }
         
         return userId;
+    }
+    
+    /// <summary>
+    /// Tries to get the current student's ID from claims
+    /// </summary>
+    /// <param name="user"></param>
+    /// <returns></returns>
+    public static long? TryGetStudentId(this ClaimsPrincipal user)
+    {
+        var studentIdClaim = user.FindFirst(AuthExtensions.CustomClaimTypes.StudentId)?.Value;
+        if (string.IsNullOrEmpty(studentIdClaim) || !long.TryParse(studentIdClaim, out var studentId))
+        {
+            return null;
+        }
+        
+        return studentId;
     }
     
     /// <summary>

@@ -52,8 +52,8 @@ public static class InvitationErrors
 /// </summary>
 public static class StudentErrors
 {
-    public static Error NotFound(long id) 
-        => Error.NotFound($"Student with ID '{id}' was not found.");
+    public static Error NotFound() 
+        => Error.NotFound($"Student with was not found.");
     
     public static Error EmailAlreadyExists(string email) 
         => Error.Conflict($"Student with email '{email}' already exists.");
@@ -73,8 +73,10 @@ public static class StudentErrors
 /// </summary>
 public static class DocumentErrors
 {
-    public static Error StudentNotFound(long studentId) 
-        => Error.NotFound($"Student with ID '{studentId}' was not found.");
+    public static Error StudentNotFound() 
+        => Error.NotFound($"Student was not found.");
+    public static Error EmptyFile() 
+        => Error.Validation("Uploaded file is empty.");
     public static Error DocumentNotFound(long documentId) 
         => Error.NotFound($"Document with ID '{documentId}' was not found.");
     public static Error BlobNotFound(long blobId) 
@@ -111,3 +113,13 @@ public static class AuthErrors
     public static Error NoInvitation(string email) 
         => new("Auth.NoInvitation", $"No valid invitation found for email '{email}'");
 }
+
+public static class CuratorErrors
+{
+    public static Error NotFound(long id) 
+        => Error.NotFound($"Curator with ID '{id}' was not found.");
+    
+    public static Error AlreadyExists(long id) 
+        => Error.Conflict($"Curator profile for user ID '{id}' already exists.");
+}
+

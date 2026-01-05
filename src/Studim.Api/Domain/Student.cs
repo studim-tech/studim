@@ -1,7 +1,4 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Runtime.InteropServices;
-using Microsoft.EntityFrameworkCore;
 
 namespace Studim.Api.Domain;
 
@@ -73,7 +70,7 @@ public class Student
     /// <summary>
     /// Documents uploaded by this student
     /// </summary>
-    public virtual ICollection<StudentDocument> Documents { get; init; } = [];
+    public virtual ICollection<Document> Documents { get; init; } = [];
     
     #endregion
     
@@ -144,20 +141,5 @@ public class Student
     public IReadOnlyList<StudentStatus> GetAllowedNextStatuses()
         => AllowedTransitions.TryGetValue(Status, out var allowed) ? allowed : [];
     
-    /// <summary>
-    /// Adds a new document for the student based on the given requirement.
-    /// </summary>
-    /// <param name="requirementId"></param>
-    /// <returns></returns>
-    public StudentDocument AddDocument(long requirementId)
-    {
-        var document = StudentDocument.Create(
-            studentId: Id,
-            requirementId: requirementId);
-
-        Documents.Add(document);
-        
-        return document;
-    }
     #endregion
 }

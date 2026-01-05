@@ -24,7 +24,7 @@ public class DocumentStateHistory
     /// <summary>
     /// The document whose state has changed.
     /// </summary>
-    public virtual StudentDocument? Document { get; set; }
+    public virtual Document? Document { get; set; }
     #endregion
     
     #region Factory Methods

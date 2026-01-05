@@ -1,13 +1,13 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.Google;
-using Studim.Api.Features.Auth.GoogleLogin;
 using Studim.Api.Features.Auth.Logout;
 using System.Security.Claims;
 using Studim.Api.Domain;
+using Studim.Api.Features.Auth.Login.Google;
 
 namespace Studim.Api.Features.Auth;
 
-public static partial class AuthExtensions
+public static class AuthExtensions
 {
     public static class CustomClaimTypes
     {

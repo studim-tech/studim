@@ -28,4 +28,8 @@
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
     </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="Features\Auth\Login\Facebook\" />
+    </ItemGroup>
 </Project>
