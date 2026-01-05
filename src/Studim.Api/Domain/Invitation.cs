@@ -3,12 +3,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Studim.Api.Domain;
 
-public enum InvitationStatus
+public enum InvitationState
 {
     /// <summary>
     /// Invitation sent, awaiting student registration
     /// </summary>
-    Pending,    
+    Pending = 1,    
     
     /// <summary>
     /// Student has completed registration
@@ -22,10 +22,16 @@ public enum InvitationStatus
 }
 
 [Index(nameof(Email), IsUnique = true)]
-[Index(nameof(Token), IsUnique = true)]
 public class Invitation
 {
     private const int DefaultExpirationDays = 7;
+    private static readonly Dictionary<InvitationState, InvitationState[]> AllowedTransitions = new()
+    {
+        [InvitationState.Pending] = [InvitationState.Completed, InvitationState.Cancelled],
+        [InvitationState.Completed] = [],
+        [InvitationState.Cancelled] = []
+    };
+    
     public long Id { get; init; }
     
     [Required]
@@ -33,16 +39,15 @@ public class Invitation
     public string Email { get; private init; } = null!;
     
     [Required]
-    [MaxLength(64)]
-    public string Token { get; private init; } = null!;
-    
-    [Required]
     public DateTime ExpiresAt { get; private init; }
 
     [Required]
-    public InvitationStatus Status { get; private set; }
+    public InvitationState State { get; private set; }
     
-    public DateTime CreatedAt { get; init; }
+    [Required]
+    public UserRole Role { get; private init; }
+    
+    public DateTime CreatedAt { get; private init; }
     
     public DateTime? UpdatedAt { get; set; }
     
@@ -53,16 +58,18 @@ public class Invitation
     /// </summary>
     public static Invitation Create(
         string email, 
-        string token,
+        UserRole role,
         int expirationDays = DefaultExpirationDays)
     {
+        var now = DateTime.UtcNow;
+        var expiry = now.AddDays(expirationDays);
         return new Invitation
         {
             Email = email.ToLowerInvariant().Trim(),
-            Token = token,
-            ExpiresAt = DateTime.UtcNow.AddDays(expirationDays),
-            Status = InvitationStatus.Pending,
-            CreatedAt = DateTime.UtcNow
+            ExpiresAt = expiry,
+            State = InvitationState.Pending,
+            Role = role,
+            CreatedAt = now
         };
     }
     
@@ -71,27 +78,25 @@ public class Invitation
     #region Domain Methods
     
     /// <summary>
-    /// Indicates whether the invitation has been completed
+    /// Validates if a state transition is allowed
     /// </summary>
-    public bool IsCompleted => 
-        Status == InvitationStatus.Completed;
+    private bool CanTransitionTo(InvitationState targetStatus)
+        => AllowedTransitions.TryGetValue(State, out var allowed) 
+           && allowed.Contains(targetStatus);
     
     /// <summary>
-    /// Mark the invitation as completed when the student registers
+    /// Changes invitation state with domain validation.
     /// </summary>
-    public void Complete()
+    /// <param name="newState"></param>
+    /// <returns></returns>
+    public bool ChangeState(InvitationState newState)
     {
-        Status = InvitationStatus.Completed;
+        if (!CanTransitionTo(newState))
+            return false;
+        
+        State = newState;
         UpdatedAt = DateTime.UtcNow;
-    }
-    
-    /// <summary>
-    /// Mark the invitation as cancelled by admin
-    /// </summary>
-    public void Cancel()
-    {
-        Status = InvitationStatus.Cancelled;
-        UpdatedAt = DateTime.UtcNow;
+        return true;
     }
     #endregion
 }

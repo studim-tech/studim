@@ -1,5 +1,7 @@
 using FluentValidation;
-using Studim.Api.Features.Invitation.CreateInvitation;
+using Studim.Api.Features.Invitation.Create;
+using Studim.Api.Features.Invitation.GetAll;
+using Studim.Api.Features.Invitation.State.Update;
 
 namespace Studim.Api.Features.Invitation;
 
@@ -7,17 +9,22 @@ public static class InvitationExtensions
 {
     public static void AddInvitationServices(this IServiceCollection services)
     {
-        services.AddScoped<ICreateInvitationHandler, CreateInvitationHandler>();
+        services.AddScoped<ICreateHandler, CreateHandler>();
+        services.AddScoped<IGetAllHandler, GetAllHandler>();
         
-        services.AddScoped<IValidator<CreateInvitationRequest>, CreateInvitationValidator>();
+        services.AddScoped<IUpdateStateHandler, UpdateStateHandler>();
+        
+        services.AddScoped<IValidator<CreateInvitationRequest>, CreateValidator>();
+        services.AddScoped<IValidator<UpdateInvitationStateRequest>, UpdateStateValidator>();
     }
 
     public static void MapInvitationEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app
-            .MapGroup("/invitations")
-            .WithTags("Invitations");
+            .MapGroup("/invitations");
         
         group.MapCreateInvitationEndpoint();
+        group.MapGetAllEndpoint();
+        group.MapUpdateStateEndpoint();
     }
 }
