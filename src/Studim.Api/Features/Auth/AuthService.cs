@@ -4,7 +4,7 @@ using Studim.Api.Common.Result;
 using Studim.Api.Domain;
 using Studim.Api.Infrastructure;
 
-namespace Studim.Api.Features.Auth.Common;
+namespace Studim.Api.Features.Auth;
 
 public interface IExternalAuthService
 {
@@ -21,7 +21,7 @@ public interface IExternalAuthService
         CancellationToken cancellationToken);
 }
 
-public class ExternalAuthService(AppDbContext dbContext) : IExternalAuthService
+public class AuthService(AppDbContext dbContext) : IExternalAuthService
 {
     public async Task<Result<Domain.User>> ProcessExternalLoginAsync(
         ClaimsPrincipal principal, 
@@ -35,8 +35,6 @@ public class ExternalAuthService(AppDbContext dbContext) : IExternalAuthService
             return AuthErrors.MissingClaims();
 
         var user = await dbContext.Users
-                // .Include(u => u.Student)
-                // .Include(u => u.Curator)
             .FirstOrDefaultAsync(u =>
                 u.ExternalProviderId == providerId &&
                 u.Provider == provider,

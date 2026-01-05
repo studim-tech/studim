@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.Google;
 using Studim.Api.Domain;
-using Studim.Api.Features.Auth.Common;
 
 namespace Studim.Api.Features.Auth;
 
@@ -44,7 +43,7 @@ public partial class AuthExtensions
             
             options.Events.OnValidatePrincipal = async context =>
             {
-                var userIdClaim = context.Principal?.FindFirst(AuthExtensions.CustomClaimTypes.UserId);
+                var userIdClaim = context.Principal?.FindFirst(CustomClaimTypes.UserId);
                 if (userIdClaim is null)
                 {
                     var providerId = context.Principal?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
@@ -58,7 +57,7 @@ public partial class AuthExtensions
                         
                         if (result.IsSuccess)
                         {
-                            ExternalAuthService.EnrichPrincipalWithClaims(context.Principal!, result.Value);
+                            AuthService.EnrichPrincipalWithClaims(context.Principal!, result.Value);
                             context.ShouldRenew = true;
                         }
                         else
@@ -93,7 +92,7 @@ public partial class AuthExtensions
                     return;
                 }
 
-                ExternalAuthService.EnrichPrincipalWithClaims(ctx.Principal!, result.Value);
+                AuthService.EnrichPrincipalWithClaims(ctx.Principal!, result.Value);
             };
             
             options.Events.OnRedirectToAuthorizationEndpoint = context =>

@@ -20,7 +20,8 @@ public static class InvitationExtensions
     {
         var group = app
             .MapGroup("/invitations")
-            .WithTags("Invitations");
+            .WithTags("Invitations")
+            .RequireAuthorization();
         
         group.MapCreateInvitationEndpoint();
         group.MapGetAllInvitationsEndpoint();

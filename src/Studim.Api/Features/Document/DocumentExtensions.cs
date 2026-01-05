@@ -43,7 +43,8 @@ public static class DocumentExtensions
     {
         var group = app
             .MapGroup("/documents")
-            .WithTags("Documents");
+            .WithTags("Documents")
+            .RequireAuthorization();
         
         group.MapGetRequirementsEndpoints();
         group.MapGetDocumentTypeEndpoints();

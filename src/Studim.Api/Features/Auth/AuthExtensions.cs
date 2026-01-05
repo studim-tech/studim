@@ -1,12 +1,6 @@
-using System.Security.Claims;
-using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Authentication.Google;
-using Microsoft.EntityFrameworkCore;
-using Studim.Api.Domain;
-using Studim.Api.Features.Auth.Common;
 using Studim.Api.Features.Auth.GoogleLogin;
 using Studim.Api.Features.Auth.Logout;
-using Studim.Api.Infrastructure;
+using Studim.Api.Domain;
 
 namespace Studim.Api.Features.Auth;
 
@@ -19,6 +13,13 @@ public static partial class AuthExtensions
         public const string CuratorId = "curator_id";
     }
     
+    public static class Policies
+    {
+        public const string StudentOnly = nameof(StudentOnly);
+        public const string CuratorOnly = nameof(CuratorOnly);
+        public const string CuratorOrStudent = nameof(CuratorOrStudent);
+    }
+    
     public static void AddAuthProviders(this IServiceCollection services,
         IConfiguration configuration)
     {
@@ -28,17 +29,17 @@ public static partial class AuthExtensions
     public static void AddAuthPolicies(this IServiceCollection services)
     {
         services.AddAuthorizationBuilder()
-            .AddPolicy("StudentOnly", policy => 
+            .AddPolicy(Policies.StudentOnly, policy => 
                 policy.RequireRole(UserRole.Student.ToString()))
-            .AddPolicy("CuratorOnly", policy => 
+            .AddPolicy(Policies.CuratorOnly, policy => 
                 policy.RequireRole(UserRole.Curator.ToString()))
-            .AddPolicy("CuratorOrStudent", policy => 
+            .AddPolicy(Policies.CuratorOrStudent, policy => 
                 policy.RequireRole(UserRole.Student.ToString(), UserRole.Curator.ToString()));
     }
     
     public static void AddAuthServices(this IServiceCollection services)
     {
-        services.AddScoped<IExternalAuthService, ExternalAuthService>();
+        services.AddScoped<IExternalAuthService, AuthService>();
         services.AddScoped<IGoogleLoginHandler, GoogleLoginHandler>();
         services.AddScoped<ILogoutHandler, LogoutHandler>();
     }
@@ -46,7 +47,8 @@ public static partial class AuthExtensions
     public static void MapAuthEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/auth")
-            .WithTags("Authentication");
+            .WithTags("Authentication")
+            .AllowAnonymous();
         
         group.MapGoogleLoginEndpoint();
         group.MapLogoutEndpoint();
