@@ -13,6 +13,7 @@ public class AddressSortConfiguration : SortConfiguration<Domain.Address>
         MapSort("state", a => a.State);
         MapSort("zipCode", a => a.ZipCode);
         MapSort("country", a => a.Country);
+        MapSort("type", a => a.Type);
         SetDefaultSort("id");
     }
 }
@@ -26,5 +27,6 @@ public class AddressFilterConfiguration : FilterConfiguration<Domain.Address>
         MapFilter("state", a => a.State);
         MapFilter("zipCode", a => a.ZipCode);
         MapFilter("country", a => a.Country);
+        MapFilter("type", a => a.Type);
     }
 }
