@@ -1,11 +1,15 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Loader2, AlertCircle } from 'lucide-react';
+import { Plus, Loader2, Search} from 'lucide-react';
 import { Button } from '../../../shared/button';
 import { Card, CardContent } from '../../../shared/card';
 import { useStudents, getStudentFullName } from '../../../shared/api/students';
 import { AddStudentModal } from './add-student-modal';
 import { Pagination } from '../../../shared/pagination';
+import { ErrorCard } from '../../../shared/error-card';
+import { SearchBar } from './search-bar';
+import { StudentTable } from './student-table';
+import { useDebouncedValue } from './useDebouncedValue';
 
 export function StudentList() {
   const navigate = useNavigate();
@@ -16,17 +20,28 @@ export function StudentList() {
   const containerRef = useRef<HTMLDivElement>(null);
   const tableRef = useRef<HTMLTableElement>(null);
 
+  const debouncedSearch = useDebouncedValue(searchQuery, 300);
+
+
   // Fetch students from API
+    // Build filter in the format expected by backend: field:operator:value
+  const buildSearchFilter = (search: string): string | undefined => {
+    if (!search.trim()) return undefined;
+    // Search by firstName (you can also combine multiple filters if backend supports)
+    return `firstName:contains:${search.trim()}`;
+  };
+
   const {
     data: studentsResponse,
     isLoading,
+    isFetching,
     isError,
     error,
     refetch
   } = useStudents({
     page: currentPage,
     limit: itemsPerPage,
-    filter: searchQuery || undefined,
+    filter: buildSearchFilter(debouncedSearch)
   });
 
   // Dynamic items per page calculation
@@ -54,18 +69,33 @@ export function StudentList() {
     return () => window.removeEventListener('resize', calculateItemsPerPage);
   }, []);
 
-  // Reset to first page when search changes
+
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchQuery]);
+  }, [debouncedSearch]);
 
   const students = studentsResponse?.items ?? [];
   const pagination = studentsResponse?.pagination;
 
-  const totalItems = pagination?.total ?? students.length;
-  const totalPages = pagination?.totalPages ?? Math.ceil(students.length / itemsPerPage);
+  // Local filtering while waiting for server response
+  const localFilteredStudents = searchQuery.trim()
+    ? students.filter((student) => {
+        const query = searchQuery.toLowerCase();
+        return (
+          student.email.toLowerCase().includes(query) ||
+          student.firstName.toLowerCase().includes(query) ||
+          student.lastName.toLowerCase().includes(query)
+        );
+      })
+    : students;
 
-  // Loading state
+  // Use local filtered results while fetching, server results when ready
+  const displayStudents = isFetching && !isLoading ? localFilteredStudents : students;
+
+  const totalItems = pagination?.total ?? displayStudents.length;
+  const totalPages = pagination?.totalPages ?? Math.ceil(displayStudents.length / itemsPerPage);
+
+  // Loading state (only for initial load)
   if (isLoading) {
     return (
       <div className="p-6 flex items-center justify-center min-h-[400px]">
@@ -79,27 +109,7 @@ export function StudentList() {
 
   // Error state
   if (isError) {
-    return (
-      <div className="p-6">
-        <Card className="bg-white border border-red-200">
-          <CardContent className="pt-6">
-            <div className="flex flex-col items-center gap-3 text-center">
-              <AlertCircle className="w-12 h-12 text-red-500" />
-              <h2 className="text-lg font-medium text-[#172B4D]">Помилка завантаження</h2>
-              <p className="text-[#5E6C84] text-sm max-w-md">
-                {error instanceof Error ? error.message : 'Не вдалося завантажити студентів. Спробуйте пізніше.'}
-              </p>
-              <Button
-                onClick={() => refetch()}
-                className="mt-2 bg-[#0052CC] hover:bg-[#0747A6] text-white"
-              >
-                Спробувати знову
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    );
+    return <ErrorCard error={error instanceof Error ? error : null} refetch={refetch} />;
   }
 
   return (
@@ -115,69 +125,17 @@ export function StudentList() {
         </Button>
       </div>
 
-      {/* Search Bar */}
-      <Card className="mb-4 bg-white border border-[#DFE1E6]">
-        <CardContent className="pt-5 pb-5">
-          <div>
-            <label className="text-xs text-[#5E6C84] mb-2 block uppercase tracking-wide">Пошук</label>
-            <input
-              type="text"
-              placeholder="Пошук за ім'ям, email..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full px-3 py-1.5 bg-[#FAFBFC] border border-[#DFE1E6] rounded-md text-sm text-[#172B4D] placeholder-[#5E6C84] focus:outline-none focus:bg-white focus:border-[#0052CC] transition-colors"
-            />
-          </div>
-        </CardContent>
-      </Card>
+     <SearchBar searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
 
-      {/* Table */}
-      <Card className="bg-white border border-[#DFE1E6]">
-        <CardContent className="p-0">
-          <div className="overflow-x-auto">
-            <table className="w-full" ref={tableRef}>
-              <thead>
-                <tr className="border-b border-[#DFE1E6] bg-[#F4F5F7]">
-                  <th className="text-left py-3 px-4 text-xs text-[#5E6C84] uppercase tracking-wide">ID</th>
-                  <th className="text-left py-3 px-4 text-xs text-[#5E6C84] uppercase tracking-wide">Ім'я студента</th>
-                  <th className="text-left py-3 px-4 text-xs text-[#5E6C84] uppercase tracking-wide">Email</th>
-                </tr>
-              </thead>
-              <tbody>
-                {students.length === 0 ? (
-                  <tr>
-                    <td colSpan={3} className="py-8 text-center text-[#5E6C84] text-sm">
-                      Студентів не знайдено
-                    </td>
-                  </tr>
-                ) : (
-                  students.map(student => {
-                    const fullName = getStudentFullName(student);
-                    
-                    return (
-                      <tr 
-                        key={student.id} 
-                        className="border-b border-[#DFE1E6] hover:bg-[#F4F5F7] transition-colors cursor-pointer"
-                        onClick={() => navigate(`/students/${student.id}`)}
-                      >
-                        <td className="py-3 px-4">
-                          <span className="text-sm text-[#5E6C84]">#{student.id}</span>
-                        </td>
-                        <td className="py-3 px-4">
-                          <div className="text-sm text-[#172B4D]">{fullName}</div>
-                        </td>
-                        <td className="py-3 px-4">
-                          <div className="text-sm text-[#5E6C84]">{student.email}</div>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-        </CardContent>
-      </Card>
+      {/* Show subtle loading indicator while fetching new results */}
+      {isFetching && !isLoading && (
+        <div className="text-sm text-gray-500 animate-pulse">Оновлення...</div>
+      )}
+
+      <StudentTable 
+        students={displayStudents} 
+        onRowClick={(id) => navigate(`/students/${id}`)} 
+      />
 
       {/* Pagination */}
       <Pagination

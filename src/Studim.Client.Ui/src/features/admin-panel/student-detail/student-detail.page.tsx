@@ -19,7 +19,7 @@ import { StudentInfoCard } from "./student-info-card";
 import { DocumentsCard } from "./documents-card";
 import { ActivityHistoryCard } from "./activity-history-card";
 import { AddressCard } from "./address-card";
-import { ErrorCard } from "./error-card";
+import { ErrorCard } from "../../../shared/error-card";
 import { StatusDropdown } from "./status-dropdown";
 
 type ModalState =

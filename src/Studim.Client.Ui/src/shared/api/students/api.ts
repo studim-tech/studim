@@ -32,6 +32,8 @@ export const studentsApi = {
           },
           signal,
         }),
+      // Keep previous data while fetching new results (smooth UX)
+      placeholderData: (previousData) => previousData,
     });
   },
 
