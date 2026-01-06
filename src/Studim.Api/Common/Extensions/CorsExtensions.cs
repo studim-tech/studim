@@ -6,19 +6,7 @@ public static class CorsExtensions
     {
         services.AddCors(options =>
         {
-            options.AddPolicy("Development", policy =>
-            {
-                policy.WithOrigins(
-                        "http://localhost:3000",
-                        "http://localhost:5173",
-                        "http://127.0.0.1:3000",
-                        "http://127.0.0.1:5173")
-                    .AllowAnyMethod()
-                    .AllowAnyHeader()
-                    .AllowCredentials();
-            });
-
-            options.AddPolicy("Production", policy =>
+            options.AddDefaultPolicy(policy =>
             {
                 var allowedOrigins = configuration
                     .GetSection("Cors:AllowedOrigins")
@@ -33,10 +21,5 @@ public static class CorsExtensions
     }
 
     public static void UseCorsPolicy(this WebApplication app)
-    {
-        var useDevMode = app.Environment.EnvironmentName is "Development" or "Docker";
-        var policyName = useDevMode ? "Development" : "Production";
-        
-        app.UseCors(policyName);
-    }
+        => app.UseCors();
 }
