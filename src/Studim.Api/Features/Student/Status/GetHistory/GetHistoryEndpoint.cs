@@ -17,7 +17,7 @@ public static class GetHistoryEndpoint
             return result.ToApiResult();
         })
         .WithTags("Students")
-        .Produces<GetHistoryResponse>()
+        .Produces<GetHistoryStudentStatusesResponse>()
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
         .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);
     }

@@ -5,7 +5,7 @@ using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Student.Status.GetNext;
 
-public record GetNextResponse(
+public record GetNextStudentStatusesResponse(
     IReadOnlyList<StudentStatus> Statuses);
 
 public interface IGetNextStatesHandler
@@ -13,13 +13,13 @@ public interface IGetNextStatesHandler
     /// <summary>
     /// Gets available next statuses for a student.
     /// </summary>
-    Task<Result<GetNextResponse>> HandleAsync(
+    Task<Result<GetNextStudentStatusesResponse>> HandleAsync(
         long studentId, CancellationToken ct);
 }
 
 public class GetNextStatesHandler(AppDbContext dbContext) : IGetNextStatesHandler
 {
-    public async Task<Result<GetNextResponse>> HandleAsync(
+    public async Task<Result<GetNextStudentStatusesResponse>> HandleAsync(
         long studentId, CancellationToken ct)
     {
         var student = await dbContext.Students
@@ -29,7 +29,7 @@ public class GetNextStatesHandler(AppDbContext dbContext) : IGetNextStatesHandle
         if (student is null)
             return StudentErrors.NotFound();
 
-        return new GetNextResponse(
+        return new GetNextStudentStatusesResponse(
             student.GetAllowedNextStatuses());
     }
 }

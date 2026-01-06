@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Studim.Api.Common.Extensions;
 using Studim.Api.Common.Result;
 
 namespace Studim.Api.Features.Auth.Logout;

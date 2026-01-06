@@ -4,7 +4,7 @@ namespace Studim.Api.Features.Student.Status.GetHistory;
 
 public static class GetHistoryMapper
 {
-    public static StatusHistoryResponse ToResponse(
+    public static StudentStatusHistoryResponse ToResponse(
         this StudentStatusHistory history)
         => new(
             history.Id,
