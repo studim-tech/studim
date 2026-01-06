@@ -6,6 +6,8 @@ using Studim.Api.Features.Student.GetAll;
 using Studim.Api.Features.Student.GetById;
 using Studim.Api.Features.Student.Me.Create;
 using Studim.Api.Features.Student.Me.Get;
+using Studim.Api.Features.Student.Me.Status.GetHistory;
+using Studim.Api.Features.Student.Me.Status.GetNext;
 using Studim.Api.Features.Student.Me.Update;
 using Studim.Api.Features.Student.Status.GetHistory;
 using Studim.Api.Features.Student.Status.GetNext;
@@ -30,6 +32,9 @@ public static class StudentExtensions
         services.AddScoped<IGetNextStatesHandler, GetNextStatesHandler>();
         services.AddScoped<IGetHistoryHandler, GetHistoryHandler>();
         
+        services.AddScoped<IGetMeNextStatesHandler, GetMeNextStatesHandler>();
+        services.AddScoped<IGetMeHistoryHandler, GetMeHistoryHandler>();
+        
         services.AddScoped<ICreateAddressHandler, CreateAddressHandler>();
         services.AddScoped<IGetAllAddressesHandler, GetAllAddressesHandler>();
         
@@ -47,6 +52,8 @@ public static class StudentExtensions
         group.MapCreateMeEndpoint();
         group.MapGetMeEndpoint();
         group.MapUpdateMeEndpoint();
+        group.MapGetMeNextStatesEndpoint();
+        group.MapGetMeHistoryStatesEndpoint();
         
         group.MapGetByIdEndpoint();
         group.MapGetAllEndpoints();

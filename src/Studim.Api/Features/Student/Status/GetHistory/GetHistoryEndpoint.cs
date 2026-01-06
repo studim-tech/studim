@@ -19,6 +19,6 @@ public static class GetHistoryEndpoint
         .WithTags("Students")
         .Produces<GetHistoryResponse>()
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
-        .RequireAuthorization(AuthExtensions.Policies.CuratorOrStudent);
+        .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);
     }
 }
