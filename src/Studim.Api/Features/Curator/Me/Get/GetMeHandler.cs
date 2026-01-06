@@ -37,7 +37,7 @@ public class GetMeHandler(AppDbContext dbContext) : IGetMeHandler
             .FirstOrDefaultAsync(c => c.Id == curatorId, ct);
         
         if (curator is null)
-            return CuratorErrors.NotFound(curatorId.Value);
+            return CuratorErrors.NotFound();
 
         return curator.ToResponse();        
     }

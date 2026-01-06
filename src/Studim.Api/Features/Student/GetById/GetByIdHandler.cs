@@ -25,13 +25,10 @@ public class GetByIdHandler(AppDbContext dbContext) : IGetByIdHandler
 {
     public async Task<Result<GetByIdResponse>> HandleAsync(long id, CancellationToken ct)
     {
-        var student = await dbContext.Students
-            .AsNoTracking()
-            .FirstOrDefaultAsync(s => s.Id == id, ct);
-        
+        var student = await dbContext.Students.FindAsync([id], ct);
         if (student is null)
             return StudentErrors.NotFound();
 
-        return student.ToGetStudentResponse();
+        return student.ToResponse();
     }
 }

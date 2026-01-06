@@ -1,5 +1,7 @@
 using FluentValidation;
-using Studim.Api.Features.Auth;
+
+using Studim.Api.Features.Student.Address.Create;
+using Studim.Api.Features.Student.Address.GetAll;
 using Studim.Api.Features.Student.GetAll;
 using Studim.Api.Features.Student.GetById;
 using Studim.Api.Features.Student.Me.Create;
@@ -28,10 +30,14 @@ public static class StudentExtensions
         services.AddScoped<IGetNextStatesHandler, GetNextStatesHandler>();
         services.AddScoped<IGetHistoryHandler, GetHistoryHandler>();
         
+        services.AddScoped<ICreateAddressHandler, CreateAddressHandler>();
+        services.AddScoped<IGetAllAddressesHandler, GetAllAddressesHandler>();
+        
         services.AddScoped<IValidator<CreateRequest>, CreateMeValidator>();
         services.AddScoped<IValidator<UpdateRequest>, UpdateStatusValidator>();
         services.AddScoped<IValidator<UpdateStudentRequest>, UpdateValidator>();
         services.AddScoped<IValidator<UpdateMeStudentRequest>, UpdateMeValidator>();
+        services.AddScoped<IValidator<CreateStudentAddressRequest>, CreateAddressValidator>();
     }
 
     public static void MapStudentEndpoints(this IEndpointRouteBuilder app)
@@ -44,8 +50,11 @@ public static class StudentExtensions
         
         group.MapGetByIdEndpoint();
         group.MapGetAllEndpoints();
-        
         group.MapUpdateEndpoint();
+        
+        group.MapCreateAddressEndpoint();
+        group.MapGetAllAddressesEndpoint();
+        
         group.MapUpdateStatusEndpoint();
         group.MapGetNextStatesEndpoint();
         group.MapGetHistoryStatesEndpoint();

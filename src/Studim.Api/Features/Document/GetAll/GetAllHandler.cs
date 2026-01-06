@@ -41,13 +41,12 @@ public class GetAllHandler(AppDbContext dbContext) : IGetAllHandler
         PaginationRequest pagination, string? filter, CancellationToken ct)
         => await dbContext.Documents
             .AsNoTracking()
-            .Include(d => d.Student)
-            .Include(d => d.Type)
+                .Include(d => d.Student)
+                .Include(d => d.Type)
             .ToPaginatedAsync(
                 pagination,
-                SortConfig,
-                FilterConfig,
+                    SortConfig,
+                    FilterConfig,
                 filter, 
-                d => d.ToResponse(), 
-                ct);
+                d => d.ToResponse(), ct);
 }

@@ -104,10 +104,10 @@ public class Student
 
     #region Domain Methods
     
-    public void Update(string firstName, string lastName)
+    public void Update(string? firstName, string? lastName)
     {
-        FirstName = firstName.Trim();
-        LastName = lastName.Trim();
+        FirstName = firstName?.Trim() ?? FirstName;
+        LastName = lastName?.Trim() ?? LastName;
         UpdatedAt = DateTime.UtcNow;
     }
 

@@ -54,8 +54,8 @@ public class UpdateMeHandler(
             return StudentErrors.NotFound();
 
         student.Update( 
-            firstName: request.FirstName ?? student.FirstName,
-            lastName: request.LastName ?? student.LastName 
+            firstName: request.FirstName,
+            lastName: request.LastName 
         );
 
         dbContext.Students.Update(student);

@@ -63,7 +63,7 @@ public class Address
     public DateTime? UpdatedAt { get; private set; }
 
     #region MyRegion
-    
+
     /// <summary>
     /// Student associated with this address.
     /// </summary>
@@ -73,6 +73,46 @@ public class Address
     /// University associated with this address.
     /// </summary>
     public virtual University? University { get; init; }
-    
+
+    #endregion
+
+    #region Factory Methods
+
+    public static Address Create(
+        long studentId,
+        string street,
+        string city,
+        string state,
+        string zipCode,
+        string country) => new() 
+        {
+            StudentId = studentId,
+            Street = street,
+            City = city,
+            State = state,
+            ZipCode = zipCode,
+            Country = country,
+            CreatedAt = DateTime.UtcNow
+        };
+
+    #endregion
+
+    #region Domain Methods
+
+    public void Update(
+        string? street,
+        string? city,
+        string? state,
+        string? zipCode,
+        string? country)
+    {
+        Street = street?.Trim() ?? Street;
+        City = city?.Trim() ?? City;
+        State = state?.Trim() ?? State;
+        ZipCode = zipCode?.Trim() ?? ZipCode;
+        Country = country?.Trim() ?? Country;
+        UpdatedAt = DateTime.UtcNow;
+    }
+
     #endregion
 }

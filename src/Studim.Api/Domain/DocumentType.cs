@@ -38,10 +38,10 @@ public class DocumentType
     
     #region Domain Methods
     
-    public void Update(string name, string? description)
+    public void Update(string? name, string? description)
     {
-        Name = name.Trim();
-        Description = description?.Trim();
+        Name = name?.Trim() ?? Name;
+        Description = description?.Trim() ?? Description;
         UpdatedAt = DateTime.UtcNow;
     }
     

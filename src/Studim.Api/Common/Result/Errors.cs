@@ -119,10 +119,16 @@ public static class AuthErrors
 
 public static class CuratorErrors
 {
-    public static Error NotFound(long id) 
-        => Error.NotFound($"Curator with ID '{id}' was not found.");
+    public static Error NotFound() 
+        => Error.NotFound($"Curator was not found.");
     
     public static Error AlreadyExists(long id) 
         => Error.Conflict($"Curator profile for user ID '{id}' already exists.");
+}
+
+public static class AddressErrors
+{
+    public static Error NotFound() 
+        => Error.NotFound($"Address was not found.");
 }
 

@@ -6,20 +6,27 @@ using Studim.Api.Infrastructure;
 namespace Studim.Api.Features.Student.Update;
 
 public record UpdateStudentRequest(
-    string FirstName, string LastName);
+    string? FirstName, 
+    string? LastName);
 
 public record UpdateStudentResponse(
-    long Id, string FirstName, string LastName);
+    long Id, 
+    string FirstName, 
+    string LastName);
 
 public interface IUpdateHandler
 {
     /// <summary>
-    /// Updates an existing student profile.
+    /// Handles the update of a student's information.
     /// </summary>
+    /// <param name="id"></param>
+    /// <param name="request"></param>
+    /// <param name="ct"></param>
+    /// <returns></returns>
     Task<Result<UpdateStudentResponse>> HandleAsync(
         long id,
         UpdateStudentRequest request,
-        CancellationToken ct = default);
+        CancellationToken ct);
 }
 
 public class UpdateHandler(
@@ -27,9 +34,7 @@ public class UpdateHandler(
     AppDbContext dbContext) : IUpdateHandler
 {
     public async Task<Result<UpdateStudentResponse>> HandleAsync(
-        long id,
-        UpdateStudentRequest request,
-        CancellationToken ct = default)
+        long id, UpdateStudentRequest request, CancellationToken ct)
     {
         var validationResult = await validator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)
@@ -37,16 +42,14 @@ public class UpdateHandler(
 
         var student = await dbContext.Students
             .FirstOrDefaultAsync(s => s.Id == id, ct);
-
         if (student is null)
             return StudentErrors.NotFound();
 
         student.Update(
-            request.FirstName, 
-            request.LastName);
-        
+            firstName: request.FirstName, 
+            lastName: request.LastName
+        );
         await dbContext.SaveChangesAsync(ct);
-
         return student.ToUpdateStudentResponse();
     }
 }

@@ -100,9 +100,9 @@ public class User
     
     #region Domain Methods
     
-    public void UpdateEmail(string newEmail)
+    public void UpdateEmail(string? newEmail)
     {
-        Email = newEmail;
+        Email = newEmail ?? Email;
         UpdatedAt = DateTime.UtcNow;
     }
     
