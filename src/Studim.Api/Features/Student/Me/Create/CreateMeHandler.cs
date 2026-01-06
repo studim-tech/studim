@@ -35,13 +35,13 @@ public class CreateMeHandler(
         CreateRequest request, 
         CancellationToken ct = default)
     {
-        var validationResult = await validator.ValidateAsync(request, ct);
-        if (!validationResult.IsValid)
-            return validationResult.ToError();
-        
         var userId = claims.TryGetUserId();
         if (userId is null)
             return AuthErrors.UserNotFound();
+        
+        var validationResult = await validator.ValidateAsync(request, ct);
+        if (!validationResult.IsValid)
+            return validationResult.ToError();
         
         var student = request.ToDomain(userId.Value);
         dbContext.Students.Add(student);

@@ -48,13 +48,13 @@ public class UploadHandler(
         UploadRequest request,
         CancellationToken ct)
     {
-        var validationResult = await validator.ValidateAsync(request, ct);
-        if (!validationResult.IsValid)
-            return validationResult.ToError();
-
         var userId = claims.TryGetUserId();
         if (userId is null)
             return AuthErrors.UserNotFound();
+        
+        var validationResult = await validator.ValidateAsync(request, ct);
+        if (!validationResult.IsValid)
+            return validationResult.ToError();
         
         var student = await dbContext.Students
             .AsNoTracking()

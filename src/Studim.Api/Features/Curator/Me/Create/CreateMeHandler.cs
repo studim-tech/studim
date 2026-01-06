@@ -35,14 +35,14 @@ public class CreateMeHandler(
         CreateMeRequest meRequest, 
         CancellationToken ct = default)
     {
+        var userId = claims.TryGetUserId();
+        if (userId is null)
+            return AuthErrors.UserNotFound();
+        
         var validationResult = await validator.ValidateAsync(meRequest, ct);
         if (!validationResult.IsValid)
             return validationResult.ToError();
         
-        var userId = claims.TryGetUserId();
-        if (userId is null)
-            return AuthErrors.UserNotFound();
-
         var curator = meRequest.ToDomain(userId.Value);
         dbContext.Curators.Add(curator);
         

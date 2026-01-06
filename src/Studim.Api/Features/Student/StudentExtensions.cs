@@ -4,6 +4,7 @@ using Studim.Api.Features.Student.GetAll;
 using Studim.Api.Features.Student.GetById;
 using Studim.Api.Features.Student.Me.Create;
 using Studim.Api.Features.Student.Me.Get;
+using Studim.Api.Features.Student.Me.Update;
 using Studim.Api.Features.Student.Status.GetHistory;
 using Studim.Api.Features.Student.Status.GetNext;
 using Studim.Api.Features.Student.Status.Update;
@@ -17,6 +18,7 @@ public static class StudentExtensions
     {
         services.AddScoped<IGetAllHandler, GetAllHandler>();
         services.AddScoped<IGetByIdHandler, GetByIdHandler>();
+        services.AddScoped<IUpdateMeHandler, UpdateMeHandler>();
         
         services.AddScoped<ICreateMeHandler, CreateMeHandler>();
         services.AddScoped<IGetMeHandler, GetMeMeHandler>();
@@ -29,6 +31,7 @@ public static class StudentExtensions
         services.AddScoped<IValidator<CreateRequest>, CreateMeValidator>();
         services.AddScoped<IValidator<UpdateRequest>, UpdateStatusValidator>();
         services.AddScoped<IValidator<UpdateStudentRequest>, UpdateValidator>();
+        services.AddScoped<IValidator<UpdateMeStudentRequest>, UpdateMeValidator>();
     }
 
     public static void MapStudentEndpoints(this IEndpointRouteBuilder app)
@@ -37,6 +40,7 @@ public static class StudentExtensions
 
         group.MapCreateMeEndpoint();
         group.MapGetMeEndpoint();
+        group.MapUpdateMeEndpoint();
         
         group.MapGetByIdEndpoint();
         group.MapGetAllEndpoints();

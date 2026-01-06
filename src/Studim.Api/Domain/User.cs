@@ -51,7 +51,6 @@ public class User
     public long InvitationId { get; private init; }
     
     public DateTime CreatedAt { get; init; }
-    
     public DateTime? UpdatedAt { get; set; }
     public DateTime? LastLoginAt { get; set; }
     

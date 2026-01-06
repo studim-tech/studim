@@ -1,6 +1,64 @@
-﻿namespace Studim.Api.Features.Student.Me.Update;
+﻿using System.Security.Claims;
+using FluentValidation;
+using Studim.Api.Common.Extensions;
+using Studim.Api.Common.Result;
+using Studim.Api.Infrastructure;
 
-public class UpdateMeHandler
+namespace Studim.Api.Features.Student.Me.Update;
+
+public record UpdateMeStudentRequest(
+    string? FirstName,
+    string? LastName);
+
+public record UpdateMeStudentResponse(
+    long Id,
+    string FirstName,
+    string LastName);
+
+public interface IUpdateMeHandler
 {
-    
+    /// <summary>
+    /// Handles updating the current student's information
+    /// </summary>
+    /// <param name="claims"></param>
+    /// <param name="request"></param>
+    /// <param name="ct"></param>
+    /// <returns></returns>
+    Task<Result<UpdateMeStudentResponse>> HandleAsync(
+        ClaimsPrincipal claims,
+        UpdateMeStudentRequest request, 
+        CancellationToken ct);
+}
+public class UpdateMeHandler(
+    IValidator<UpdateMeStudentRequest> validator,
+    AppDbContext dbContext
+) : IUpdateMeHandler
+{
+    public async Task<Result<UpdateMeStudentResponse>> HandleAsync(
+        ClaimsPrincipal claims, 
+        UpdateMeStudentRequest request, 
+        CancellationToken ct)
+    {
+        var userId = claims.TryGetUserId();
+        if (userId is null)
+            return AuthErrors.UserNotFound();
+        
+        var validationResult = await validator.ValidateAsync(request, ct);
+        if (!validationResult.IsValid)
+            validationResult.ToError();
+
+        var student = await dbContext.Students.FindAsync([userId], ct);
+        if (student is null)
+            return StudentErrors.NotFound();
+
+        student.Update( 
+            firstName: request.FirstName ?? student.FirstName,
+            lastName: request.LastName ?? student.LastName 
+        );
+
+        dbContext.Students.Update(student);
+        await dbContext.SaveChangesAsync(ct);
+        
+        return student.ToResponse();
+    }
 }
