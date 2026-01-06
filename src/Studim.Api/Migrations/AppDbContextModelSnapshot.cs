@@ -56,6 +56,9 @@ namespace Studim.Api.Migrations
                     b.Property<long?>("StudentId")
                         .HasColumnType("bigint");
 
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
                     b.Property<long?>("UniversityId")
                         .HasColumnType("bigint");
 

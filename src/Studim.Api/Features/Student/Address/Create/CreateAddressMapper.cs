@@ -5,6 +5,7 @@ public static class CreateAddressMapper
     public static CreateStudentAddressResponse ToResponse(
         this Domain.Address address) => new CreateStudentAddressResponse(
         address.Id,
+        address.Type,
         address.Street,
         address.City,
         address.State,
@@ -14,6 +15,7 @@ public static class CreateAddressMapper
     public static Domain.Address ToDomain(
         this CreateStudentAddressRequest request, 
         long studentId) => Domain.Address.Create(
+        request.Type,
         studentId,
         request.Street,
         request.City,

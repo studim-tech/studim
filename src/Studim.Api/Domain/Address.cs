@@ -39,6 +39,9 @@ public class Address
     public long? StudentId { get; private init; }
     public long? UniversityId { get; private init; }
     
+    [Required]
+    public AddressType Type { get; private set; }
+    
     [Required] 
     [MaxLength(200)] 
     public string Street { get; private set; } = null!;
@@ -79,6 +82,7 @@ public class Address
     #region Factory Methods
 
     public static Address Create(
+        AddressType type,
         long studentId,
         string street,
         string city,
@@ -86,6 +90,7 @@ public class Address
         string zipCode,
         string country) => new() 
         {
+            Type = type,
             StudentId = studentId,
             Street = street,
             City = city,
@@ -100,12 +105,14 @@ public class Address
     #region Domain Methods
 
     public void Update(
+        AddressType? type,
         string? street,
         string? city,
         string? state,
         string? zipCode,
         string? country)
     {
+        Type = type ?? Type;
         Street = street?.Trim() ?? Street;
         City = city?.Trim() ?? City;
         State = state?.Trim() ?? State;

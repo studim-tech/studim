@@ -1,11 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Result;
+using Studim.Api.Domain;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Student.Address.GetAll;
 
 public record GetStudentAddressResponse(
     long Id,
+    AddressType Type,
     string Street,
     string City,
     string State,

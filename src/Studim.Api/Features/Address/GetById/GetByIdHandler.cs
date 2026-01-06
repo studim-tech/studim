@@ -1,10 +1,12 @@
 ﻿using Studim.Api.Common.Result;
+using Studim.Api.Domain;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Address.GetById;
 
 public record GetByIdAddressResponse(
     long Id,
+    AddressType Type,
     string Street,
     string City,
     string State,

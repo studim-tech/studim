@@ -2,12 +2,14 @@ using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Extensions;
 using Studim.Api.Common.Result;
+using Studim.Api.Domain;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Address.Me.GetAll;
 
 public record GetAllMeAddressResponse(
     long Id,
+    AddressType Type,
     string Street,
     string City,
     string State,

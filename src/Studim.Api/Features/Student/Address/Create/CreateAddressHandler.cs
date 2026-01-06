@@ -1,10 +1,12 @@
 ﻿using FluentValidation;
 using Studim.Api.Common.Result;
+using Studim.Api.Domain;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Student.Address.Create;
 
 public record CreateStudentAddressRequest(
+    AddressType Type,
     string Street,
     string City,
     string State,
@@ -14,6 +16,7 @@ public record CreateStudentAddressRequest(
 
 public record CreateStudentAddressResponse(
     long Id,
+    AddressType Type,
     string Street,
     string City,
     string State,

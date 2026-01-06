@@ -1,11 +1,13 @@
 ﻿using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Result;
+using Studim.Api.Domain;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Address.Update;
 
 public record UpdateAddressRequest(
+    AddressType? Type,
     string? Street,
     string? City,
     string? State,
@@ -14,6 +16,7 @@ public record UpdateAddressRequest(
 
 public record UpdateAddressResponse(
     long Id,
+    AddressType Type,
     string Street,
     string City,
     string State,
@@ -48,6 +51,7 @@ public class UpdateAddressHandler(
             return AddressErrors.NotFound();
 
         address.Update(
+            type: address.Type,
             street: request.Street,
             city: request.City,
             state: request.State,

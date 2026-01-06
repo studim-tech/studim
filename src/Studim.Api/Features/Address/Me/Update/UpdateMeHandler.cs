@@ -64,6 +64,7 @@ public class UpdateMeAddressHandler(
             return AddressErrors.NotFound();
 
         address.Update(
+            type: address.Type,
             street: request.Street,
             city: request.City,
             state: request.State,
