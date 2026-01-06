@@ -2,7 +2,7 @@ namespace Studim.Api.Common.Extensions;
 
 public static class SwaggerExtensions
 {
-    public static void AddSwagger(this IServiceCollection services)
+    public static void AddSwagger(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddSwaggerGen();
         services.AddOpenApi();

@@ -8,10 +8,12 @@ public class DocumentType
 {
     public long Id { get; init; }
     
-    [Required, MaxLength(200)]
+    [Required]
+    [MaxLength(200)]
     public string Name { get; private set; } = null!;
     
-    [Required, MaxLength(100)]
+    [Required]
+    [MaxLength(100)]
     public string Code { get; private set; } = null!;
     
     [MaxLength(500)]
@@ -36,10 +38,10 @@ public class DocumentType
     
     #region Domain Methods
     
-    public void Update(string name, string? description)
+    public void Update(string? name, string? description)
     {
-        Name = name.Trim();
-        Description = description?.Trim();
+        Name = name?.Trim() ?? Name;
+        Description = description?.Trim() ?? Description;
         UpdatedAt = DateTime.UtcNow;
     }
     
