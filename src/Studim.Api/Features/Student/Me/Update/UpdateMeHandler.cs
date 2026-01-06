@@ -1,5 +1,6 @@
 ﻿using System.Security.Claims;
 using FluentValidation;
+using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Extensions;
 using Studim.Api.Common.Result;
 using Studim.Api.Infrastructure;
@@ -45,9 +46,10 @@ public class UpdateMeHandler(
         
         var validationResult = await validator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)
-            validationResult.ToError();
+            return validationResult.ToError();
 
-        var student = await dbContext.Students.FindAsync([userId], ct);
+        var student = await dbContext.Students
+            .FirstOrDefaultAsync(s => s.UserId == userId, ct);
         if (student is null)
             return StudentErrors.NotFound();
 

@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using Microsoft.EntityFrameworkCore;
 
 namespace Studim.Api.Domain;
 
@@ -25,6 +26,7 @@ public enum StudentStatus
     Completed
 }
 
+[Index(nameof(UserId), IsUnique = true)]
 public class Student
 {
     private static readonly Dictionary<StudentStatus, StudentStatus[]> AllowedTransitions = new()
