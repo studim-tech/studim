@@ -2,7 +2,6 @@
 using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 using Studim.Api.Infrastructure;
@@ -12,11 +11,9 @@ using Studim.Api.Infrastructure;
 namespace Studim.Api.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260106075105_university_related_entities")]
-    partial class university_related_entities
+    partial class AppDbContextModelSnapshot : ModelSnapshot
     {
-        /// <inheritdoc />
-        protected override void BuildTargetModel(ModelBuilder modelBuilder)
+        protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
@@ -58,6 +55,9 @@ namespace Studim.Api.Migrations
 
                     b.Property<long?>("StudentId")
                         .HasColumnType("bigint");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
 
                     b.Property<long?>("UniversityId")
                         .HasColumnType("bigint");
@@ -581,7 +581,7 @@ namespace Studim.Api.Migrations
             modelBuilder.Entity("Studim.Api.Domain.EnrollmentStatusHistory", b =>
                 {
                     b.HasOne("Studim.Api.Domain.Enrollment", "Enrollment")
-                        .WithMany("StatusHistories")
+                        .WithMany("StatusHistory")
                         .HasForeignKey("EnrollmentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -640,7 +640,7 @@ namespace Studim.Api.Migrations
 
             modelBuilder.Entity("Studim.Api.Domain.Enrollment", b =>
                 {
-                    b.Navigation("StatusHistories");
+                    b.Navigation("StatusHistory");
                 });
 
             modelBuilder.Entity("Studim.Api.Domain.Student", b =>
