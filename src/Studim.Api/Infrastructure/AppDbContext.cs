@@ -1,15 +1,21 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Studim.Api.Domain;
 
 namespace Studim.Api.Infrastructure;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
-    public DbSet<Domain.User> Users { get; init; }
-    public DbSet<Domain.Student> Students { get; init; }
-    public DbSet<Domain.Invitation> Invitations { get; init; }
-    public DbSet<Domain.Curator> Curators { get; init; }
-    public DbSet<Domain.StudentStatusHistory> StudentStatusHistory { get; init; }
-    public DbSet<Domain.DocumentType> DocumentTypes { get; init; }
-    public DbSet<Domain.Document> Documents { get; init; }
-    public DbSet<Domain.DocumentStateHistory> DocumentStateHistory { get; init; }
+    public DbSet<User> Users { get; init; }
+    public DbSet<Student> Students { get; init; }
+    public DbSet<Invitation> Invitations { get; init; }
+    public DbSet<Curator> Curators { get; init; }
+    public DbSet<StudentStatusHistory> StudentStatusHistory { get; init; }
+    public DbSet<DocumentType> DocumentTypes { get; init; }
+    public DbSet<Document> Documents { get; init; }
+    public DbSet<DocumentStateHistory> DocumentStateHistory { get; init; }
+    public DbSet<Address> Addresses { get; init; }
+    public DbSet<University> Universities { get; init; }
+    public DbSet<Specialization> Specializations { get; init; }
+    public DbSet<Enrollment> Enrollments { get; init; }
+    public DbSet<EnrollmentStatusHistory> EnrollmentStatusHistory { get; init; }
 }

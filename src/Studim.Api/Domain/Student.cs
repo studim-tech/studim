@@ -53,7 +53,7 @@ public class Student
     [Required]
     public StudentStatus Status { get; private set; } = StudentStatus.Application;
     
-    public DateTime CreatedAt { get; init; }
+    public DateTime CreatedAt { get; private init; }
     public DateTime? UpdatedAt { get; private set; }
     public DateTime? StatusChangedAt { get; private set; }
     
@@ -73,6 +73,11 @@ public class Student
     /// Documents uploaded by this student
     /// </summary>
     public virtual ICollection<Document> Documents { get; init; } = [];
+    
+    /// <summary>
+    /// Addresses associated with this student
+    /// </summary>
+    public virtual ICollection<Address> Addresses { get; init; } = [];
     
     #endregion
     

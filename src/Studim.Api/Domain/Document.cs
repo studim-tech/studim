@@ -44,26 +44,27 @@ public class Document
     public long Id { get; init; }
     
     [Required]
-    public long StudentId { get; init; }
+    public long StudentId { get; private init; }
     
     [Required]
-    public long TypeId { get; init; }
+    public long TypeId { get; private init; }
     
-    [Required, MaxLength(255)]
+    [Required]
+    [MaxLength(255)]
     public string FileName { get; private set; } = null!;
     
-    [Required, MaxLength(100)]
+    [Required]
+    [MaxLength(100)]
     public string ContentType { get; private set; } = null!;
-    
     public long SizeInBytes { get; private set; }
     
-    [Required, MaxLength(500)]
+    [Required]
+    [MaxLength(500)]
     public string BlobUri { get; private set; } = null!;
     
     [Required]
-    public DocumentState State { get; private set; } = DocumentState.Uploaded;
-    
-    public DateTime CreatedAt { get; init; }
+    public DocumentState State { get; private set; }
+    public DateTime CreatedAt { get; private init; }
     public DateTime? UpdatedAt { get; private set; }
     public DateTime? StateChangedAt { get; private set; }
     

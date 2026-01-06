@@ -33,26 +33,28 @@ public enum ExternalProvider
 [Index(nameof(Email), IsUnique = true)]
 public class User
 {
-    public long Id { get; set; }
-    
-    [Required, MaxLength(255)]
-    public string Email { get; set; } = null!;
+    public long Id { get; init; }
     
     [Required]
-    public UserRole Role { get; set; }
+    [MaxLength(255)]
+    public string Email { get; private set; } = null!;
     
     [Required]
-    public ExternalProvider Provider { get; init; } 
+    public UserRole Role { get; private set; }
     
-    [Required, MaxLength(255)]
-    public string ExternalProviderId { get; init; } = null!;
+    [Required]
+    public ExternalProvider Provider { get; private init; } 
+    
+    [Required]
+    [MaxLength(255)]
+    public string ExternalProviderId { get; private init; } = null!;
     
     [Required]
     public long InvitationId { get; private init; }
     
-    public DateTime CreatedAt { get; init; }
-    public DateTime? UpdatedAt { get; set; }
-    public DateTime? LastLoginAt { get; set; }
+    public DateTime CreatedAt { get; private init; }
+    public DateTime? UpdatedAt { get; private set; }
+    public DateTime? LastLoginAt { get; private set; }
     
     #region Related Entities
     

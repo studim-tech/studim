@@ -10,15 +10,15 @@ public class StudentStatusHistory
     public long Id { get; init; }
     
     [Required]
-    public long StudentId { get; init; }
+    public long StudentId { get; private init; }
     
     [Required]
-    public StudentStatus FromStatus { get; init; }
+    public StudentStatus FromStatus { get; private init; }
     
     [Required]
-    public StudentStatus ToStatus { get; init; }
+    public StudentStatus ToStatus { get; private init; }
     
-    public DateTime CreatedAt { get; init; }
+    public DateTime CreatedAt { get; private init; }
     
     #region Related Entities
     

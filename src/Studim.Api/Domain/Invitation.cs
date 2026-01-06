@@ -48,8 +48,7 @@ public class Invitation
     public UserRole Role { get; private init; }
     
     public DateTime CreatedAt { get; private init; }
-    
-    public DateTime? UpdatedAt { get; set; }
+    public DateTime? UpdatedAt { get; private set; }
     
     #region Factory Methods
     

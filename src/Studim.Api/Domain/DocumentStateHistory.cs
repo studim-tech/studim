@@ -7,24 +7,25 @@ namespace Studim.Api.Domain;
 [Index(nameof(CreatedAt))]
 public class DocumentStateHistory
 {
-    public long Id { get; set; }
+    public long Id { get; init; }
     
     [Required]
-    public long DocumentId { get; set; }
+    public long DocumentId { get; private init; }
     
     [Required]
-    public DocumentState FromState { get; set; }
+    public DocumentState FromState { get; private set; }
     
     [Required]
-    public DocumentState ToState { get; set; }
-    
-    public DateTime CreatedAt { get; set; }
+    public DocumentState ToState { get; private set; }
+    public DateTime CreatedAt { get; private init; }
     
     #region Related Entities
+    
     /// <summary>
     /// The document whose state has changed.
     /// </summary>
-    public virtual Document? Document { get; set; }
+    public virtual Document? Document { get; init; }
+    
     #endregion
     
     #region Factory Methods

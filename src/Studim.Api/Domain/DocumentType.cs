@@ -8,10 +8,12 @@ public class DocumentType
 {
     public long Id { get; init; }
     
-    [Required, MaxLength(200)]
+    [Required]
+    [MaxLength(200)]
     public string Name { get; private set; } = null!;
     
-    [Required, MaxLength(100)]
+    [Required]
+    [MaxLength(100)]
     public string Code { get; private set; } = null!;
     
     [MaxLength(500)]

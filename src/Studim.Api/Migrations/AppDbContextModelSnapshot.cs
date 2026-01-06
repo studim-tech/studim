@@ -22,6 +22,61 @@ namespace Studim.Api.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Studim.Api.Domain.Address", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Country")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Street")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<long?>("StudentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("UniversityId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ZipCode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("UniversityId")
+                        .IsUnique();
+
+                    b.ToTable("Addresses");
+                });
+
             modelBuilder.Entity("Studim.Api.Domain.Curator", b =>
                 {
                     b.Property<long>("Id")
@@ -175,6 +230,68 @@ namespace Studim.Api.Migrations
                     b.ToTable("DocumentTypes");
                 });
 
+            modelBuilder.Entity("Studim.Api.Domain.Enrollment", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("StatusChangedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("StudentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("UniversityId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("UniversityId");
+
+                    b.ToTable("Enrollments");
+                });
+
+            modelBuilder.Entity("Studim.Api.Domain.EnrollmentStatusHistory", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("EnrollmentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("FromStatus")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ToStatus")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EnrollmentId");
+
+                    b.ToTable("EnrollmentStatusHistory");
+                });
+
             modelBuilder.Entity("Studim.Api.Domain.Invitation", b =>
                 {
                     b.Property<long>("Id")
@@ -209,6 +326,35 @@ namespace Studim.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("Invitations");
+                });
+
+            modelBuilder.Entity("Studim.Api.Domain.Specialization", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<long>("UniversityId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UniversityId");
+
+                    b.ToTable("Specializations");
                 });
 
             modelBuilder.Entity("Studim.Api.Domain.Student", b =>
@@ -281,6 +427,30 @@ namespace Studim.Api.Migrations
                     b.ToTable("StudentStatusHistory");
                 });
 
+            modelBuilder.Entity("Studim.Api.Domain.University", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Universities");
+                });
+
             modelBuilder.Entity("Studim.Api.Domain.User", b =>
                 {
                     b.Property<long>("Id")
@@ -330,6 +500,21 @@ namespace Studim.Api.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("Studim.Api.Domain.Address", b =>
+                {
+                    b.HasOne("Studim.Api.Domain.Student", "Student")
+                        .WithMany("Addresses")
+                        .HasForeignKey("StudentId");
+
+                    b.HasOne("Studim.Api.Domain.University", "University")
+                        .WithOne("Address")
+                        .HasForeignKey("Studim.Api.Domain.Address", "UniversityId");
+
+                    b.Navigation("Student");
+
+                    b.Navigation("University");
+                });
+
             modelBuilder.Entity("Studim.Api.Domain.Curator", b =>
                 {
                     b.HasOne("Studim.Api.Domain.User", "User")
@@ -371,6 +556,47 @@ namespace Studim.Api.Migrations
                     b.Navigation("Document");
                 });
 
+            modelBuilder.Entity("Studim.Api.Domain.Enrollment", b =>
+                {
+                    b.HasOne("Studim.Api.Domain.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Studim.Api.Domain.University", "University")
+                        .WithMany()
+                        .HasForeignKey("UniversityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Student");
+
+                    b.Navigation("University");
+                });
+
+            modelBuilder.Entity("Studim.Api.Domain.EnrollmentStatusHistory", b =>
+                {
+                    b.HasOne("Studim.Api.Domain.Enrollment", "Enrollment")
+                        .WithMany("StatusHistories")
+                        .HasForeignKey("EnrollmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Enrollment");
+                });
+
+            modelBuilder.Entity("Studim.Api.Domain.Specialization", b =>
+                {
+                    b.HasOne("Studim.Api.Domain.University", "University")
+                        .WithMany("Specializations")
+                        .HasForeignKey("UniversityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("University");
+                });
+
             modelBuilder.Entity("Studim.Api.Domain.Student", b =>
                 {
                     b.HasOne("Studim.Api.Domain.User", "User")
@@ -409,11 +635,25 @@ namespace Studim.Api.Migrations
                     b.Navigation("StateHistory");
                 });
 
+            modelBuilder.Entity("Studim.Api.Domain.Enrollment", b =>
+                {
+                    b.Navigation("StatusHistories");
+                });
+
             modelBuilder.Entity("Studim.Api.Domain.Student", b =>
                 {
+                    b.Navigation("Addresses");
+
                     b.Navigation("Documents");
 
                     b.Navigation("StatusHistory");
+                });
+
+            modelBuilder.Entity("Studim.Api.Domain.University", b =>
+                {
+                    b.Navigation("Address");
+
+                    b.Navigation("Specializations");
                 });
 
             modelBuilder.Entity("Studim.Api.Domain.User", b =>
