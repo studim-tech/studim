@@ -12,17 +12,14 @@ public static class AddressExtensions
 {
     public static void AddAddressServices(this IServiceCollection services)
     {
-        // Curator handlers
         services.AddScoped<IGetByIdHandler, GetByIdHandler>();
         services.AddScoped<IGetAllHandler, GetAllHandler>();
         services.AddScoped<IUpdateAddressHandler, UpdateAddressHandler>();
         
-        // Me handlers
         services.AddScoped<ICreateMeAddressHandler, CreateMeAddressHandler>();
         services.AddScoped<IGetAllMeAddressesHandler, GetAllMeAddressesHandler>();
         services.AddScoped<IUpdateMeAddressHandler, UpdateMeAddressHandler>();
         
-        // Validators
         services.AddScoped<IValidator<UpdateAddressRequest>, UpdateAddressValidator>();
         services.AddScoped<IValidator<CreateMeAddressRequest>, CreateMeAddressValidator>();
         services.AddScoped<IValidator<UpdateMeAddressRequest>, UpdateMeAddressValidator>();
@@ -32,12 +29,10 @@ public static class AddressExtensions
     {
         var group = app.MapGroup("/addresses");
         
-        // Curator endpoints
         group.MapGetByIdEndpoint();
         group.MapGetAllEndpoint();
         group.MapUpdateAddressEndpoint();
         
-        // Me endpoints (StudentOnly)
         group.MapCreateMeAddressEndpoint();
         group.MapGetAllMeAddressesEndpoint();
         group.MapUpdateMeAddressEndpoint();
