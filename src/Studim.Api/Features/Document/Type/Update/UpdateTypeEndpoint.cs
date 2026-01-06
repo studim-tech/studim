@@ -21,6 +21,6 @@ public static class UpdateTypeEndpoint
         .WithTags("Document")
         .Produces<UpdateTypeResponse>()
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
-        .RequireAuthorization(AuthExtensions.Policies.CuratorOrStudent);
+        .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);
     }
 }

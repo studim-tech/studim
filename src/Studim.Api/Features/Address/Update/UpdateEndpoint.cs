@@ -21,6 +21,6 @@ public static class UpdateEndpoint
         .Produces<UpdateAddressResponse>()
         .Produces<ProblemResponse>(StatusCodes.Status400BadRequest)
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
-        .RequireAuthorization(AuthExtensions.Policies.CuratorOrStudent);
+        .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);
     }
 }
