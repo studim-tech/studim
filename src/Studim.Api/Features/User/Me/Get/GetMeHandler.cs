@@ -39,7 +39,7 @@ public interface IGetMeHandler
         ClaimsPrincipal user, CancellationToken ct);
 }
 
-public class GetMeMeHandler(AppDbContext dbContext) : IGetMeHandler
+public class GetMeHandler(AppDbContext dbContext) : IGetMeHandler
 {
     public async Task<Result<GetMeUserResponse>> HandleAsync(
         ClaimsPrincipal user, CancellationToken ct)

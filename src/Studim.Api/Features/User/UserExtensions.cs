@@ -6,7 +6,7 @@ public static class UserExtensions
 {
     public static void AddUserServices(this IServiceCollection services)
     {
-        services.AddScoped<IGetMeHandler, GetMeMeHandler>();
+        services.AddScoped<IGetMeHandler, GetMeHandler>();
     }
     
     public static void MapUserEndpoints(this IEndpointRouteBuilder app)

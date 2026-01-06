@@ -9,7 +9,7 @@ namespace Studim.Api.Tests.Unit.User.GetMe;
 public class GetMeHandlerTests : IDisposable
 {
     private readonly AppDbContext _dbContext;
-    private readonly GetMeMeHandler _meHandler;
+    private readonly GetMeHandler _meHandler;
 
     public GetMeHandlerTests()
     {
@@ -18,7 +18,7 @@ public class GetMeHandlerTests : IDisposable
             .Options;
         
         _dbContext = new AppDbContext(options);
-        _meHandler = new GetMeMeHandler(_dbContext);
+        _meHandler = new GetMeHandler(_dbContext);
     }
 
     [Fact]
