@@ -581,7 +581,7 @@ namespace Studim.Api.Migrations
             modelBuilder.Entity("Studim.Api.Domain.EnrollmentStatusHistory", b =>
                 {
                     b.HasOne("Studim.Api.Domain.Enrollment", "Enrollment")
-                        .WithMany("StatusHistories")
+                        .WithMany("StatusHistory")
                         .HasForeignKey("EnrollmentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -640,7 +640,7 @@ namespace Studim.Api.Migrations
 
             modelBuilder.Entity("Studim.Api.Domain.Enrollment", b =>
                 {
-                    b.Navigation("StatusHistories");
+                    b.Navigation("StatusHistory");
                 });
 
             modelBuilder.Entity("Studim.Api.Domain.Student", b =>

@@ -5,27 +5,27 @@ using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Student.Status.GetHistory;
 
-public record StatusHistoryResponse(
+public record StudentStatusHistoryResponse(
     long Id,
     StudentStatus FromStatus,
     StudentStatus ToStatus,
     DateTime CreatedAt);
 
-public record GetHistoryResponse(
-    IReadOnlyList<StatusHistoryResponse> History);
+public record GetHistoryStudentStatusesResponse(
+    IReadOnlyList<StudentStatusHistoryResponse> History);
 
 public interface IGetHistoryHandler
 {
     /// <summary>
     /// Gets the status change history for a student.
     /// </summary>
-    Task<Result<GetHistoryResponse>> HandleAsync(
+    Task<Result<GetHistoryStudentStatusesResponse>> HandleAsync(
         long studentId, CancellationToken ct);
 }
 
 public class GetHistoryHandler(AppDbContext dbContext) : IGetHistoryHandler
 {
-    public async Task<Result<GetHistoryResponse>> HandleAsync(
+    public async Task<Result<GetHistoryStudentStatusesResponse>> HandleAsync(
         long studentId, CancellationToken ct)
     {
         var studentExists = await dbContext.Students
@@ -41,7 +41,7 @@ public class GetHistoryHandler(AppDbContext dbContext) : IGetHistoryHandler
             .OrderByDescending(h => h.CreatedAt)
             .ToListAsync(ct);
 
-        return new GetHistoryResponse(
+        return new GetHistoryStudentStatusesResponse(
             history.Select(h => h.ToResponse()).ToList());
     }
 }

@@ -81,7 +81,7 @@ public class Address
 
     #region Factory Methods
 
-    public static Address Create(
+    public static Address CreateForStudent(
         AddressType type,
         long studentId,
         string street,
@@ -92,6 +92,24 @@ public class Address
         {
             Type = type,
             StudentId = studentId,
+            Street = street,
+            City = city,
+            State = state,
+            ZipCode = zipCode,
+            Country = country,
+            CreatedAt = DateTime.UtcNow
+        };
+
+    public static Address CreateForUniversity(
+        long universityId,
+        string street,
+        string city,
+        string state,
+        string zipCode,
+        string country) => new()
+        {
+            Type = AddressType.University,
+            UniversityId = universityId,
             Street = street,
             City = city,
             State = state,

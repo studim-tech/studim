@@ -5,7 +5,7 @@ namespace Studim.Api.Common.Configurations;
 /// </summary>
 public class MinioOptions
 {
-    public const string SectionName = "Minio";
+    public const string SectionName = "FileStorage:Minio";
 
     /// <summary>
     /// MinIO server endpoint (e.g., "localhost:9000").

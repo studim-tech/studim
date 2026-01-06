@@ -14,7 +14,7 @@ public static class CreateAddressMapper
     
     public static Domain.Address ToDomain(
         this CreateStudentAddressRequest request, 
-        long studentId) => Domain.Address.Create(
+        long studentId) => Domain.Address.CreateForStudent(
         request.Type,
         studentId,
         request.Street,

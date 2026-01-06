@@ -26,4 +26,27 @@ public class Specialization
     public virtual University? University { get; init; }
 
     #endregion
+
+    #region Factory Methods
+
+    public static Specialization Create(
+        long universityId,
+        string name) => new()
+    {
+        UniversityId = universityId,
+        Name = name,
+        CreatedAt = DateTime.UtcNow
+    };
+
+    #endregion
+
+    #region Domain Methods
+
+    public void Update(string? name)
+    {
+        Name = name?.Trim() ?? Name;
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    #endregion
 }

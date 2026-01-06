@@ -13,14 +13,14 @@ public interface IGetMeNextStatesHandler
     /// <summary>
     /// Gets available next statuses for the current user's student profile.
     /// </summary>
-    Task<Result<GetNextResponse>> HandleAsync(
+    Task<Result<GetNextStudentStatusesResponse>> HandleAsync(
         ClaimsPrincipal claims,
         CancellationToken ct);
 }
 
 public class GetMeNextStatesHandler(AppDbContext dbContext) : IGetMeNextStatesHandler
 {
-    public async Task<Result<GetNextResponse>> HandleAsync(
+    public async Task<Result<GetNextStudentStatusesResponse>> HandleAsync(
         ClaimsPrincipal claims,
         CancellationToken ct)
     {
@@ -35,7 +35,7 @@ public class GetMeNextStatesHandler(AppDbContext dbContext) : IGetMeNextStatesHa
         if (student is null)
             return StudentErrors.NotFound();
 
-        return new GetNextResponse(
+        return new GetNextStudentStatusesResponse(
             student.GetAllowedNextStatuses());
     }
 }

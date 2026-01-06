@@ -3,7 +3,7 @@ namespace Studim.Api.Features.Address.Me.Create;
 public static class CreateMeMapper
 {
     public static Domain.Address ToDomain(this CreateMeAddressRequest request, long studentId)
-        => Domain.Address.Create(
+        => Domain.Address.CreateForStudent(
             type: request.Type,
             studentId: studentId,
             street: request.Street,
