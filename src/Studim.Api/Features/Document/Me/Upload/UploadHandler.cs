@@ -1,5 +1,7 @@
 using System.Security.Claims;
 using FluentValidation;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Extensions;
 using Studim.Api.Common.Interfaces;
 using Studim.Api.Common.Result;
@@ -24,8 +26,12 @@ public record UploadResponse(
 public interface IUploadHandler
 {
     /// <summary>
-    /// Uploads a new document for the current student.
+    /// Handles the upload of a document for the current student
     /// </summary>
+    /// <param name="claims"></param>
+    /// <param name="request"></param>
+    /// <param name="ct"></param>
+    /// <returns></returns>
     Task<Result<UploadResponse>> HandleAsync(
         ClaimsPrincipal claims,
         UploadRequest request,
@@ -46,8 +52,14 @@ public class UploadHandler(
         if (!validationResult.IsValid)
             return validationResult.ToError();
 
-        var studentId = claims.TryGetStudentId();
-        if (studentId is null)
+        var userId = claims.TryGetUserId();
+        if (userId is null)
+            return AuthErrors.UserNotFound();
+        
+        var student = await dbContext.Students
+            .AsNoTracking()
+            .FirstOrDefaultAsync(s => s.UserId == userId.Value, ct);
+        if (student is null)
             return DocumentErrors.StudentNotFound();
         
         await using var stream = request.File.OpenReadStream();
@@ -55,10 +67,10 @@ public class UploadHandler(
             stream,
             request.File.FileName,
             request.File.ContentType,
-            folder: $"students/{studentId.Value}/documents", ct);
+            folder: $"students/{student.Id}/documents", ct);
         
         var document = Domain.Document.Create(
-            studentId: studentId.Value,
+            studentId: student.Id,
             typeId: request.TypeId,
             fileName: uploadResult.FileName,
             contentType: uploadResult.ContentType,
