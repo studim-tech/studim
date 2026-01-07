@@ -1,6 +1,6 @@
 namespace Studim.Api.Features.University.Address.GetAll;
 
-public static class GetAllUniversityAddressesMapper
+public static class GetAllAddressesMapper
 {
     public static GetUniversityAddressResponse ToResponse(this Domain.Address address)
         => new(

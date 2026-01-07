@@ -2,9 +2,9 @@ using FluentValidation;
 
 namespace Studim.Api.Features.University.Create;
 
-public class CreateUniversityValidator : AbstractValidator<CreateUniversityRequest>
+public class CreateValidator : AbstractValidator<UniversityCreateRequest>
 {
-    public CreateUniversityValidator()
+    public CreateValidator()
     {
         RuleFor(x => x.Name)
             .NotEmpty()

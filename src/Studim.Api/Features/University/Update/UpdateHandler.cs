@@ -5,32 +5,23 @@ using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.University.Update;
 
-public record UpdateUniversityRequest(
-    string? Name);
-
-public record UpdateUniversityResponse(
-    long Id,
-    string Name,
-    DateTime CreatedAt,
-    DateTime? UpdatedAt);
-
 public interface IUpdateUniversityHandler
 {
     /// <summary>
     /// Handles the update of a university.
     /// </summary>
-    Task<Result<UpdateUniversityResponse>> HandleAsync(
+    Task<Result<UniversityResponse>> HandleAsync(
         long id,
-        UpdateUniversityRequest request,
+        UniversityUpdateRequest request,
         CancellationToken ct);
 }
 
-public class UpdateUniversityHandler(
-    IValidator<UpdateUniversityRequest> validator,
+public class UpdateHandler(
+    IValidator<UniversityUpdateRequest> validator,
     AppDbContext dbContext) : IUpdateUniversityHandler
 {
-    public async Task<Result<UpdateUniversityResponse>> HandleAsync(
-        long id, UpdateUniversityRequest request, CancellationToken ct)
+    public async Task<Result<UniversityResponse>> HandleAsync(
+        long id, UniversityUpdateRequest request, CancellationToken ct)
     {
         var validationResult = await validator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)
@@ -45,6 +36,6 @@ public class UpdateUniversityHandler(
             name: request.Name);
         
         await dbContext.SaveChangesAsync(ct);
-        return university.ToUpdateResponse();
+        return university.ToResponse();
     }
 }

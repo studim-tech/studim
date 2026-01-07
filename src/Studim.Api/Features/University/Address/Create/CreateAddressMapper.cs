@@ -2,7 +2,7 @@ using Studim.Api.Domain;
 
 namespace Studim.Api.Features.University.Address.Create;
 
-public static class CreateUniversityAddressMapper
+public static class CreateAddressMapper
 {
     public static CreateUniversityAddressResponse ToResponse(
         this Domain.Address address) => new(

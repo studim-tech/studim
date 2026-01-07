@@ -32,7 +32,7 @@ public interface ICreateUniversityAddressHandler
         CancellationToken ct);
 }
 
-public class CreateUniversityAddressHandler(
+public class CreateAddressHandler(
     IValidator<CreateUniversityAddressRequest> validator,
     AppDbContext dbContext) : ICreateUniversityAddressHandler
 {

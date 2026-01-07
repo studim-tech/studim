@@ -4,7 +4,7 @@ using Studim.Api.Features.Auth;
 
 namespace Studim.Api.Features.University.Address.Create;
 
-public static class CreateUniversityAddressEndpoint
+public static class CreateAddressEndpoint
 {
     public static void MapCreateUniversityAddressEndpoint(this IEndpointRouteBuilder app)
     {

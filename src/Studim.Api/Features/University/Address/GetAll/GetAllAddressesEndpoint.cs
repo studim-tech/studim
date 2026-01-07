@@ -4,7 +4,7 @@ using Studim.Api.Features.Auth;
 
 namespace Studim.Api.Features.University.Address.GetAll;
 
-public static class GetAllUniversityAddressesEndpoint
+public static class GetAllAddressesEndpoint
 {
     public static void MapGetAllUniversityAddressesEndpoint(this IEndpointRouteBuilder app)
     {

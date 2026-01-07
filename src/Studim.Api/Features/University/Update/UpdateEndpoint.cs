@@ -4,13 +4,13 @@ using Studim.Api.Features.Auth;
 
 namespace Studim.Api.Features.University.Update;
 
-public static class UpdateUniversityEndpoint
+public static class UpdateEndpoint
 {
     public static void MapUpdateUniversityEndpoint(this IEndpointRouteBuilder app)
     {
         app.MapPut("/{id:long}", async (
             [FromRoute] long id,
-            [FromBody] UpdateUniversityRequest request,
+            [FromBody] UniversityUpdateRequest request,
             [FromServices] IUpdateUniversityHandler handler,
             CancellationToken ct) =>
         {
@@ -18,7 +18,7 @@ public static class UpdateUniversityEndpoint
             return result.ToApiResult();
         })
         .WithTags("Universities")
-        .Produces<UpdateUniversityResponse>()
+        .Produces<UniversityResponse>()
         .Produces<ProblemResponse>(StatusCodes.Status400BadRequest)
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
         .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);

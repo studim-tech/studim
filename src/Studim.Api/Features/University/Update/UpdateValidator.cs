@@ -2,9 +2,9 @@ using FluentValidation;
 
 namespace Studim.Api.Features.University.Update;
 
-public class UpdateUniversityValidator : AbstractValidator<UpdateUniversityRequest>
+public class UpdateValidator : AbstractValidator<UniversityUpdateRequest>
 {
-    public UpdateUniversityValidator()
+    public UpdateValidator()
     {
         RuleFor(x => x.Name)
             .MaximumLength(200)

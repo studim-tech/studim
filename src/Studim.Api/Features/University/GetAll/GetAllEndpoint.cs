@@ -5,7 +5,7 @@ using Studim.Api.Features.Auth;
 
 namespace Studim.Api.Features.University.GetAll;
 
-public static class GetAllUniversitiesEndpoint
+public static class GetAllEndpoint
 {
     public static void MapGetAllUniversitiesEndpoint(this IEndpointRouteBuilder app)
     {
@@ -19,7 +19,7 @@ public static class GetAllUniversitiesEndpoint
             return response.ToApiResult();
         })
         .WithTags("Universities")
-        .Produces<PaginatedResponse<UniversityDto>>()
+        .Produces<PaginatedResponse<UniversityListItem>>()
         .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);
     }
 }

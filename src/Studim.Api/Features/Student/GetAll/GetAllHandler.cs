@@ -8,6 +8,7 @@ namespace Studim.Api.Features.Student.GetAll;
 
 public record GetAllStudentsResponse(
     long Id, 
+    string Email,
     string FirstName, 
     string LastName);
 
@@ -30,6 +31,7 @@ public class GetAllHandler(AppDbContext dbContext) : IGetAllHandler
         PaginationRequest pagination, string? filter, CancellationToken ct = default)
         => await dbContext.Students
             .AsNoTracking()
+                .Include(s => s.User)
             .ToPaginatedAsync(
                 pagination, 
                     SortConfig,

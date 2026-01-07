@@ -24,6 +24,16 @@ public class EnrollmentFilterConfiguration : FilterConfiguration<Domain.Enrollme
     {
         MapFilter("studentId", e => e.StudentId);
         MapFilter("universityId", e => e.UniversityId);
+        MapFilter("universityName", e => e.University!.Name);
+        
+        MapFilter("studentFirstName", d => d.Student!.FirstName)
+            .AllowOperators(FilterOperator.Equal)
+            .AllowStringOperators();
+        
+        MapFilter("studentLastName", d => d.Student!.LastName)
+            .AllowOperators(FilterOperator.Equal)
+            .AllowStringOperators();
+        
         MapFilter("status", e => e.Status);
     }
 }

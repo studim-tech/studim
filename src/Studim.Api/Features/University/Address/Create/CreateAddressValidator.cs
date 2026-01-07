@@ -2,9 +2,9 @@ using FluentValidation;
 
 namespace Studim.Api.Features.University.Address.Create;
 
-public class CreateUniversityAddressValidator : AbstractValidator<CreateUniversityAddressRequest>
+public class CreateAddressValidator : AbstractValidator<CreateUniversityAddressRequest>
 {
-    public CreateUniversityAddressValidator()
+    public CreateAddressValidator()
     {
         RuleFor(x => x.Street)
             .NotEmpty()

@@ -10,7 +10,9 @@ namespace Studim.Api.Features.Enrollment.GetAll;
 public record EnrollmentDto(
     long Id,
     long StudentId,
+    string StudentName,
     long UniversityId,
+    string UniversityName,
     EnrollmentStatus Status,
     DateTime CreatedAt,
     DateTime? UpdatedAt,
@@ -40,10 +42,12 @@ public class GetAllHandler(AppDbContext dbContext) : IGetAllHandler
         PaginationRequest pagination, string? filter, CancellationToken ct)
         => await dbContext.Enrollments
             .AsNoTracking()
+                .Include(e => e.Student)
+                .Include(e => e.University)
             .ToPaginatedAsync(
                 pagination, 
-                SortConfig,
-                FilterConfig,
+                    SortConfig,
+                    FilterConfig,
                 filter, 
                 e => e.ToResponse(), ct);
 }

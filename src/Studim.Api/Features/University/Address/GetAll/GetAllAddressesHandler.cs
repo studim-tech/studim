@@ -24,7 +24,7 @@ public interface IGetAllUniversityAddressesHandler
         CancellationToken ct);
 }
 
-public class GetAllUniversityAddressesHandler(AppDbContext dbContext) : IGetAllUniversityAddressesHandler
+public class GetAllAddressesHandler(AppDbContext dbContext) : IGetAllUniversityAddressesHandler
 {
     public async Task<Result<IEnumerable<GetUniversityAddressResponse>>> HandleAsync(
         long universityId,
