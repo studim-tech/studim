@@ -14,6 +14,7 @@ public record DocumentListItem(
     string? TypeCode,
     string FileName,
     string ContentType,
+    string BlobUri,
     long SizeInBytes,
     DocumentState State,
     DateTime CreatedAt,
@@ -30,9 +31,17 @@ public record DocumentResponse(
     long TypeId,
     string FileName,
     string ContentType,
+    string BlobUri,
     long SizeInBytes,
     DocumentState State,
     DateTime CreatedAt);
+
+public record DocumentDownloadResponse(
+    long Id,
+    string FileName,
+    string ContentType,
+    long SizeInBytes,
+    string DownloadUrl);
 
 #endregion
 

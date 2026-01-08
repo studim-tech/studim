@@ -17,6 +17,7 @@ public static class DocumentMapper
             document.Type?.Code,
             document.FileName,
             document.ContentType,
+            document.BlobUri,
             document.SizeInBytes,
             document.State,
             document.CreatedAt,
@@ -30,6 +31,7 @@ public static class DocumentMapper
             document.TypeId,
             document.FileName,
             document.ContentType,
+            document.BlobUri,
             document.SizeInBytes,
             document.State,
             document.CreatedAt);

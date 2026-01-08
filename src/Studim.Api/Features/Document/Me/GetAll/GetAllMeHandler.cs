@@ -33,6 +33,7 @@ public class GetAllMeHandler(AppDbContext dbContext) : IGetAllMeHandler
             return StudentErrors.NotFound();
         
         var documents = await dbContext.Documents
+            .Include(x => x.Type)
             .AsNoTracking()
             .Where(d => d.Student!.UserId == userId)
             .Select(d => d.ToListItem())

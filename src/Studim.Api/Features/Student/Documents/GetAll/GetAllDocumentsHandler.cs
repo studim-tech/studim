@@ -21,11 +21,18 @@ public class GetAllDocumentsHandler(AppDbContext dbContext) : IGetAllDocumentsHa
     public async Task<Result<IEnumerable<DocumentListItem>>> HandleAsync(
         long id, CancellationToken ct)
     {
+        var studentExists = await dbContext.Students
+            .AnyAsync(s => s.Id == id, ct);
+        if (!studentExists)
+            return StudentErrors.NotFound();
+        
         var documents = await dbContext.Documents
+                .Include(x => x.Type)
             .AsNoTracking()
             .Where(d => d.Student!.Id == id)
             .Select(d => d.ToListItem())
             .ToListAsync(ct);
+        
         return documents;
     }
 }

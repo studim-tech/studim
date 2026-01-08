@@ -1,5 +1,6 @@
 using FluentValidation;
 
+using Studim.Api.Features.Document.Download;
 using Studim.Api.Features.Document.GetAll;
 using Studim.Api.Features.Document.Me.GetAll;
 using Studim.Api.Features.Document.Me.Upload;
@@ -20,6 +21,7 @@ public static class DocumentExtensions
         services.AddScoped<IGetAllHandler, GetAllHandler>();
         services.AddScoped<IUploadHandler, UploadHandler>();
         services.AddScoped<IGetAllMeHandler, GetAllMeHandler>();
+        services.AddScoped<IDownloadHandler, DownloadHandler>();
         
         services.AddScoped<IUpdateStateHandler, UpdateStateHandler>();
         services.AddScoped<IGetNextStateHandler, GetNextStatesHandler>();
@@ -45,6 +47,7 @@ public static class DocumentExtensions
         group.MapGetAllMeEndpoint();
         
         group.MapGetAllEndpoint();
+        group.MapDownloadEndpoint();
         
         group.MapGetByIdTypeEndpoint();
         group.MapCreateTypeEndpoint();
