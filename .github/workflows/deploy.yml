@@ -54,10 +54,10 @@ jobs:
           
           echo "📝 Updating global environment variables..."
           
-          # Update environment variables in /deployment/env.sh
-          if [ -f /deployment/env.sh ]; then
-            sudo sed -i "s|export BACKEND_IMAGE=.*|export BACKEND_IMAGE=studim/studim-backend:$TAG|" /deployment/env.sh
-            sudo sed -i "s|export FRONTEND_IMAGE=.*|export FRONTEND_IMAGE=studim/studim-frontend:$TAG|" /deployment/env.sh
+          # Update environment variables in /deployment/.env
+          if [ -f /deployment/.env ]; then
+            sudo sed -i "s|BACKEND_IMAGE=.*|BACKEND_IMAGE=studim/studim-backend:$TAG|" /deployment/.env
+            sudo sed -i "s|FRONTEND_IMAGE=.*|FRONTEND_IMAGE=studim/studim-frontend:$TAG|" /deployment/.env
             
             echo "✅ Updated /deployment/env.sh"
           else
@@ -81,13 +81,6 @@ jobs:
           echo "🐳 Pulling new Docker images..."
           
           cd /deployment
-          
-          # Source environment variables
-          source env.sh
-          
-          export BACKEND_IMAGE="${{ env.BACKEND_IMAGE }}"
-          export FRONTEND_IMAGE="${{ env.FRONTEND_IMAGE }}"
-          
           docker-compose -f docker-compose.prod.yaml pull backend frontend
           
           echo "✅ Images pulled successfully"
@@ -97,12 +90,6 @@ jobs:
           echo "🔄 Recreating application containers..."
           
           cd /deployment
-          
-          # Source environment variables
-          source env.sh
-          
-          export BACKEND_IMAGE="${{ env.BACKEND_IMAGE }}"
-          export FRONTEND_IMAGE="${{ env.FRONTEND_IMAGE }}"
           
           # Stop and remove only app containers (not infrastructure)
           docker rm -f studim_frontend studim_backend 2>/dev/null || true
