@@ -80,7 +80,7 @@ jobs:
         run: |
           echo "🐳 Pulling new Docker images..."
           
-          cd /deployment
+          cd /home/vlad/deployment
           docker-compose -f docker-compose.prod.yaml pull backend frontend
           
           echo "✅ Images pulled successfully"
@@ -89,7 +89,7 @@ jobs:
         run: |
           echo "🔄 Recreating application containers..."
           
-          cd /deployment
+          cd /home/vlad/deployment
           
           # Stop and remove only app containers (not infrastructure)
           docker rm -f studim_frontend studim_backend 2>/dev/null || true

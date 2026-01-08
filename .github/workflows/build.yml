@@ -114,7 +114,7 @@ jobs:
       - name: Deploy to Production
         run: |
           set -e
-          cd /deployment
+          cd /home/vlad/deployment
           
           TAG="${{ needs.build-images.outputs.image-tag }}"
           echo "🏷️ Deploying tag: $TAG"
