@@ -10,16 +10,17 @@ public static class GetAllDocumentsEndpoint
 {
     public static void MapGetAllDocumentsEndpoint(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/me", async (
+        app.MapGet("{id}/documents", async (
+            [FromRoute] int id,
             [FromServices] IGetAllDocumentsHandler handler,
             HttpContext httpContext,
             CancellationToken ct) =>
         {
-            var result = await handler.HandleAsync(httpContext.User, ct);
+            var result = await handler.HandleAsync(id, ct);
             return result.ToApiResult();
         })
-        .WithTags("Document")
+        .WithTags("Students")
         .Produces<PaginatedResponse<DocumentListItem>>()
-        .RequireAuthorization(AuthExtensions.Policies.StudentOnly);
+        .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);
     }
 }

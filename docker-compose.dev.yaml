@@ -28,13 +28,11 @@
     volumes:
       - ./src/Studim.Client.Ui:/app
       - /app/node_modules
-    environment:
-      - VITE_API_URL=http://localhost:5049
-      - VITE_ENV=docker
+    env_file:
+      - ./src/Studim.Client.Ui/.env.docker
     depends_on:
       - backend
     restart: unless-stopped
-
 
   backend:
     container_name: studim_backend_dev

@@ -10,35 +10,22 @@ namespace Studim.Api.Features.Student.Documents.GetAll;
 public interface IGetAllDocumentsHandler
 {
     /// <summary>
-    /// Gets all documents for the current student.
+    /// Get all documents for a student
     /// </summary>
-    /// <param name="claims"></param>
-    /// <param name="ct"></param>
-    /// <returns></returns>
     Task<Result<IEnumerable<DocumentListItem>>> HandleAsync(
-        ClaimsPrincipal claims, CancellationToken ct);
+        long id, CancellationToken ct);
 }
 
 public class GetAllDocumentsHandler(AppDbContext dbContext) : IGetAllDocumentsHandler
 {
     public async Task<Result<IEnumerable<DocumentListItem>>> HandleAsync(
-        ClaimsPrincipal claims, CancellationToken ct)
+        long id, CancellationToken ct)
     {
-        var userId = claims.TryGetUserId();
-        if (userId is null)
-            return AuthErrors.UserNotFound();
-        
-        var studentExists = await dbContext.Students
-            .AnyAsync(s => s.UserId == userId, ct);
-        if (!studentExists)
-            return StudentErrors.NotFound();
-        
         var documents = await dbContext.Documents
             .AsNoTracking()
-            .Where(d => d.Student!.UserId == userId)
+            .Where(d => d.Student!.Id == id)
             .Select(d => d.ToListItem())
             .ToListAsync(ct);
-        
         return documents;
     }
 }

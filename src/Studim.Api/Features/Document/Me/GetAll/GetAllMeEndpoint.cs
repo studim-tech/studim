@@ -17,7 +17,7 @@ public static class GetAllMeEndpoint
             var result = await handler.HandleAsync(httpContext.User, ct);
             return result.ToApiResult();
         })
-        .WithTags("Document")
+        .WithTags("Me")
         .Produces<PaginatedResponse<DocumentListItem>>()
         .RequireAuthorization(AuthExtensions.Policies.StudentOnly);
     }
