@@ -2,22 +2,22 @@ using Microsoft.AspNetCore.Mvc;
 using Studim.Api.Common.Result;
 using Studim.Api.Features.Auth;
 
-namespace Studim.Api.Features.Specialization.Update;
+namespace Studim.Api.Features.University.Specialization.Update;
 
-public static class UpdateEndpoint
+public static class UpdateSpecializationEndpoint
 {
-    public static void MapUpdateEndpoint(this IEndpointRouteBuilder app)
+    public static void MapUpdateSpecializationEndpoint(this IEndpointRouteBuilder app)
     {
-        app.MapPut("/{id:long}", async (
+        app.MapPut("/specializations/{id:long}", async (
             [FromRoute] long id,
             [FromBody] UpdateSpecializationRequest request,
-            [FromServices] IUpdateHandler handler,
+            [FromServices] IUpdateSpecializationHandler handler,
             CancellationToken ct) =>
         {
             var result = await handler.HandleAsync(id, request, ct);
             return result.ToApiResult();
         })
-        .WithTags("Specializations")
+        .WithTags("Universities")
         .Produces<UpdateSpecializationResponse>()
         .Produces<ProblemResponse>(StatusCodes.Status400BadRequest)
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)

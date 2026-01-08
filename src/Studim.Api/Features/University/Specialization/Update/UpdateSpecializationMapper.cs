@@ -1,6 +1,7 @@
-namespace Studim.Api.Features.Specialization.Update;
+namespace Studim.Api.Features.University.Specialization.Update;
 
-public static class UpdateMapper
+
+public static class UpdateSpecializationMapper
 {
     public static UpdateSpecializationResponse ToUpdateResponse(this Domain.Specialization specialization)
         => new(

@@ -2,7 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Result;
 using Studim.Api.Infrastructure;
 
-namespace Studim.Api.Features.Specialization.GetById;
+namespace Studim.Api.Features.University.Specialization.GetById;
+
 
 public record GetByIdSpecializationResponse(
     long Id,
@@ -12,7 +13,7 @@ public record GetByIdSpecializationResponse(
     DateTime CreatedAt,
     DateTime? UpdatedAt);
 
-public interface IGetByIdHandler
+public interface IGetByIdSpecializationHandler
 {
     /// <summary>
     /// Gets a specialization by its ID.
@@ -20,7 +21,7 @@ public interface IGetByIdHandler
     Task<Result<GetByIdSpecializationResponse>> HandleAsync(long id, CancellationToken ct);
 }
 
-public class GetByIdHandler(AppDbContext dbContext) : IGetByIdHandler
+public class GetByIdSpecializationHandler(AppDbContext dbContext) : IGetByIdSpecializationHandler
 {
     public async Task<Result<GetByIdSpecializationResponse>> HandleAsync(long id, CancellationToken ct)
     {

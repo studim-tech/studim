@@ -1,10 +1,10 @@
 using FluentValidation;
 
-namespace Studim.Api.Features.Specialization.Update;
+namespace Studim.Api.Features.University.Specialization.Update;
 
-public class UpdateValidator : AbstractValidator<UpdateSpecializationRequest>
+public class UpdateSpecializationValidator : AbstractValidator<UpdateSpecializationRequest>
 {
-    public UpdateValidator()
+    public UpdateSpecializationValidator()
     {
         RuleFor(x => x.Name)
             .MaximumLength(200)

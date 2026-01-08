@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Result;
 using Studim.Api.Infrastructure;
 
-namespace Studim.Api.Features.Specialization.Update;
+namespace Studim.Api.Features.University.Specialization.Update;
 
 public record UpdateSpecializationRequest(
     string? Name);
@@ -15,7 +15,7 @@ public record UpdateSpecializationResponse(
     DateTime CreatedAt,
     DateTime? UpdatedAt);
 
-public interface IUpdateHandler
+public interface IUpdateSpecializationHandler
 {
     /// <summary>
     /// Handles the update of a specialization.
@@ -26,9 +26,9 @@ public interface IUpdateHandler
         CancellationToken ct);
 }
 
-public class UpdateHandler(
+public class UpdateSpecializationHandler(
     IValidator<UpdateSpecializationRequest> validator,
-    AppDbContext dbContext) : IUpdateHandler
+    AppDbContext dbContext) : IUpdateSpecializationHandler
 {
     public async Task<Result<UpdateSpecializationResponse>> HandleAsync(
         long id, UpdateSpecializationRequest request, CancellationToken ct)

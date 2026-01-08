@@ -2,21 +2,21 @@ using Microsoft.AspNetCore.Mvc;
 using Studim.Api.Common.Result;
 using Studim.Api.Features.Auth;
 
-namespace Studim.Api.Features.Specialization.GetById;
+namespace Studim.Api.Features.University.Specialization.GetById;
 
-public static class GetByIdEndpoint
+public static class GetByIdSpecializationEndpoint
 {
-    public static void MapGetByIdEndpoint(this IEndpointRouteBuilder app)
+    public static void MapGetByIdSpecializationEndpoint(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/{id:long}", async (
+        app.MapGet("/specializations/{id:long}", async (
             [FromRoute] long id,
-            [FromServices] IGetByIdHandler handler,
+            [FromServices] IGetByIdSpecializationHandler handler,
             CancellationToken cancellationToken) =>
         {
             var specialization = await handler.HandleAsync(id, cancellationToken);
             return specialization.ToApiResult();
         })
-        .WithTags("Specializations")
+        .WithTags("Universities")
         .Produces<GetByIdSpecializationResponse>()
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
         .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);

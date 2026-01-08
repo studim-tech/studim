@@ -1,6 +1,6 @@
-namespace Studim.Api.Features.Specialization.GetById;
+namespace Studim.Api.Features.University.Specialization.GetById;
 
-public static class GetByIdMapper
+public static class GetByIdSpecializationMapper
 {
     public static GetByIdSpecializationResponse ToResponse(
         this Domain.Specialization specialization) => new(

@@ -5,7 +5,6 @@ using Studim.Api.Features.Curator;
 using Studim.Api.Features.Document;
 using Studim.Api.Features.Enrollment;
 using Studim.Api.Features.Invitation;
-using Studim.Api.Features.Specialization;
 using Studim.Api.Features.Student;
 using Studim.Api.Features.University;
 using Studim.Api.Features.User;
@@ -28,7 +27,6 @@ builder.Services.AddDocumentServices();
 builder.Services.AddAddressServices();
 builder.Services.AddEnrollmentServices();
 builder.Services.AddUniversityServices();
-builder.Services.AddSpecializationServices();
 
 var app = builder.Build();
 await app.ApplyMigrationsAsync();
@@ -50,7 +48,6 @@ app.MapDocumentEndpoints();
 app.MapAddressEndpoints();
 app.MapEnrollmentEndpoints();
 app.MapUniversityEndpoints();
-app.MapSpecializationEndpoints();
 
 app.Run();
 
