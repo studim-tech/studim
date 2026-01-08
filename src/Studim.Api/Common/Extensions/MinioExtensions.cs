@@ -11,12 +11,10 @@ public static class MinioExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        services.Configure<MinioOptions>(
-            configuration.GetSection(MinioOptions.SectionName));
-
-        var options = configuration
-            .GetSection(MinioOptions.SectionName)
-            .Get<MinioOptions>() ?? new MinioOptions();
+        var options = new MinioOptions();
+        configuration.GetSection(MinioOptions.SectionName).Bind(options);
+        
+        services.AddSingleton(options);
 
         services.AddSingleton<IMinioClient>(_ =>
         {

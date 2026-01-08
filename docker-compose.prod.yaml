@@ -1,57 +1,63 @@
 ﻿services:
-  postgres:
-    container_name: studim_postgres
-    image: postgres:18
-    environment:
-      POSTGRES_DB: studim_db
-      POSTGRES_USER: studim_user
-      POSTGRES_PASSWORD: studim_password
-    ports:
-      - "5432:5432"
-    volumes:
-      - db_data:/var/lib/postgresql
-    restart: unless-stopped
-    healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U studim_user" ]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-  
-  frontend:
-    container_name: studim_frontend
-    image: ${FRONTEND_IMAGE:-studim/studim-frontend:latest}
-    ports:
-      - "3000:80"
-    depends_on:
-      - backend
-    restart: unless-stopped
-    # Note: VITE_ environment variables are build-time only, not runtime.
-
   backend:
     container_name: studim_backend
     image: ${BACKEND_IMAGE:-studim/studim-backend:latest}
-    environment:
-      ASPNETCORE_ENVIRONMENT: "Production"
-    ports:
-      - "5049:8080" # http
-      - "5050:8081" # https
-    depends_on:
-      postgres:
-        condition: service_healthy
     restart: unless-stopped
-
-  minio:
-    image: minio/minio
-    command: server /data --console-address ":9001"
-    ports:
-      - "9000:9000"   # API
-      - "9001:9001"   # Console
     environment:
-      MINIO_ROOT_USER: admin
-      MINIO_ROOT_PASSWORD: password123
-    volumes:
-      - minio_data:/data
+      # Database
+      - Database__ConnectionString=Host=postgres;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+      - Database__AutoMigrate=${AUTO_MIGRATE:-true}
+      
+      # Minio File Storage
+      - FileStorage__Minio__Endpoint=${MINIO_ENDPOINT:-minio:9000}
+      - FileStorage__Minio__AccessKey=${MINIO_ACCESS_KEY}
+      - FileStorage__Minio__SecretKey=${MINIO_SECRET_KEY}
+      - FileStorage__Minio__BucketName=${MINIO_BUCKET_NAME:-studim-documents}
+      - FileStorage__Minio__UseSsl=${MINIO_USE_SSL:-false}
+      - FileStorage__Minio__PresignedUrlExpiration=${MINIO_PRESIGNED_EXPIRATION:-01:00:00}
+      
+      # Authentication
+      - Authentication__Google__ClientId=${GOOGLE_CLIENT_ID}
+      - Authentication__Google__ClientSecret=${GOOGLE_CLIENT_SECRET}
+      - Authentication__Google__CallbackPath=/signin-google
+      - Authentication__Google__FrontendRedirectUrl=${FRONTEND_URL}
+      - Authentication__Google__ErrorRedirectUrl=${FRONTEND_URL}/login?error=auth_failed
+      
+      # CORS
+      - Cors__AllowedOrigins__0=${FRONTEND_URL}
+      
+      # ASP.NET Environment
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:8080
+    ports:
+      - "${BACKEND_PORT:-5049}:8080"
+    networks:
+      - studim_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
 
-volumes:
-  db_data:
-  minio_data:
+  frontend:
+    container_name: studim_frontend
+    image: ${FRONTEND_IMAGE:-studim/studim-frontend:latest}
+    restart: unless-stopped
+    environment:
+      - VITE_API_URL=${BACKEND_API_URL:-http://localhost:5049}
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    networks:
+      - studim_network
+    depends_on:
+      - backend
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  studim_network:
+    external: true
