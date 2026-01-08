@@ -2,6 +2,7 @@ using FluentValidation;
 
 using Studim.Api.Features.Student.Address.Create;
 using Studim.Api.Features.Student.Address.GetAll;
+using Studim.Api.Features.Student.Documents.GetAll;
 using Studim.Api.Features.Student.Enrollment.Create;
 using Studim.Api.Features.Student.Enrollment.GetAll;
 using Studim.Api.Features.Student.GetAll;
@@ -43,6 +44,8 @@ public static class StudentExtensions
         services.AddScoped<ICreateEnrollmentHandler, CreateEnrollmentHandler>();
         services.AddScoped<IGetAllEnrollmentsHandler, GetAllEnrollmentsHandler>();
         
+        services.AddScoped<IGetAllDocumentsHandler, GetAllDocumentsHandler>();
+        
         services.AddScoped<IValidator<StudentCreateRequest>, StudentCreateValidator>();
         services.AddScoped<IValidator<StudentUpdateRequest>, StudentUpdateValidator>();
         services.AddScoped<IValidator<StudentStatusUpdateRequest>, StudentStatusUpdateValidator>();
@@ -67,6 +70,8 @@ public static class StudentExtensions
         
         group.MapCreateEnrollmentEndpoint();
         group.MapGetAllEnrollmentsEndpoint();
+        
+        group.MapGetAllDocumentsEndpoint();
         
         group.MapUpdateStatusEndpoint();
         group.MapGetNextStatesEndpoint();

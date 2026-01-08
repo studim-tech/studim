@@ -1,6 +1,7 @@
 using FluentValidation;
 
 using Studim.Api.Features.Document.GetAll;
+using Studim.Api.Features.Document.Me.GetAll;
 using Studim.Api.Features.Document.Me.Upload;
 using Studim.Api.Features.Document.State.GetHistory;
 using Studim.Api.Features.Document.State.GetNext;
@@ -18,6 +19,7 @@ public static class DocumentExtensions
     {
         services.AddScoped<IGetAllHandler, GetAllHandler>();
         services.AddScoped<IUploadHandler, UploadHandler>();
+        services.AddScoped<IGetAllMeHandler, GetAllMeHandler>();
         
         services.AddScoped<IUpdateStateHandler, UpdateStateHandler>();
         services.AddScoped<IGetNextStateHandler, GetNextStatesHandler>();
@@ -40,6 +42,7 @@ public static class DocumentExtensions
         var group = app.MapGroup("/documents");
     
         group.MapUploadMeEndpoint();
+        group.MapGetAllMeEndpoint();
         
         group.MapGetAllEndpoint();
         
