@@ -71,11 +71,19 @@ jobs:
           echo "BACKEND_IMAGE=$BACKEND_IMAGE" >> $GITHUB_ENV
           echo "FRONTEND_IMAGE=$FRONTEND_IMAGE" >> $GITHUB_ENV
       
+      - name: Ensure Network Exists
+        run: |
+          echo "🌐 Ensuring Docker network exists..."
+          docker network create studim_network 2>/dev/null || echo "Network already exists"
+      
       - name: Pull New Images
         run: |
           echo "🐳 Pulling new Docker images..."
           
           cd /deployment
+          
+          # Source environment variables
+          source env.sh
           
           export BACKEND_IMAGE="${{ env.BACKEND_IMAGE }}"
           export FRONTEND_IMAGE="${{ env.FRONTEND_IMAGE }}"
@@ -89,6 +97,9 @@ jobs:
           echo "🔄 Recreating application containers..."
           
           cd /deployment
+          
+          # Source environment variables
+          source env.sh
           
           export BACKEND_IMAGE="${{ env.BACKEND_IMAGE }}"
           export FRONTEND_IMAGE="${{ env.FRONTEND_IMAGE }}"
