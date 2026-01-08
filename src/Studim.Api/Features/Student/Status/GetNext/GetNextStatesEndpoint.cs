@@ -17,7 +17,7 @@ public static class GetNextStatesEndpoint
             return result.ToApiResult();
         })
         .WithTags("Students")
-        .Produces<GetNextStudentStatusesResponse>()
+        .Produces<StudentStatusNextResponse>()
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
         .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);
     }

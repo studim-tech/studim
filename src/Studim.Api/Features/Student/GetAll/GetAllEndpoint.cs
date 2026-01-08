@@ -19,7 +19,7 @@ public static class GetAllEndpoint
             return response.ToApiResult();
         })
         .WithTags("Students")
-        .Produces<PaginatedResponse<GetAllStudentsResponse>>()
+        .Produces<PaginatedResponse<StudentListItem>>()
         .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);
     }
 }

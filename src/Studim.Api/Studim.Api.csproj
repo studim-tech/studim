@@ -30,7 +30,6 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="Common\Caching\" />
       <Folder Include="Features\Auth\Login\Facebook\" />
     </ItemGroup>
 </Project>

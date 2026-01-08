@@ -10,7 +10,7 @@ public static class CreateMeEndpoint
     {
         app.MapPost("/me", async (
             [FromServices] ICreateMeAddressHandler handler,
-            [FromBody] CreateMeAddressRequest request,
+            [FromBody] AddressCreateRequest request,
             HttpContext httpContext,
             CancellationToken ct) =>
         {
@@ -19,7 +19,7 @@ public static class CreateMeEndpoint
                 createdUri: result.IsSuccess ? $"/addresses/{result.Value.Id}" : null);
         })
         .WithTags("Me")
-        .Produces<CreateMeAddressResponse>(StatusCodes.Status201Created)
+        .Produces<AddressResponse>(StatusCodes.Status201Created)
         .Produces<ProblemResponse>(StatusCodes.Status400BadRequest)
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
         .RequireAuthorization(AuthExtensions.Policies.StudentOnly);

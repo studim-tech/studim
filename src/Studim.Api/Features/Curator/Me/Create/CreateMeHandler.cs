@@ -6,33 +6,24 @@ using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Curator.Me.Create;
 
-public record CreateMeRequest(
-    string FirstName, 
-    string LastName);
-
-public record CreateMeResponse(
-    long Id, 
-    string FirstName, 
-    string LastName);
-
 public interface ICreateMeHandler
 {
     /// <summary>
     /// Creates a new curator profile for the current user.
     /// </summary>
-    Task<Result<CreateMeResponse>> HandleAsync(
+    Task<Result<CuratorResponse>> HandleAsync(
         ClaimsPrincipal claims,
-        CreateMeRequest meRequest,
+        CuratorCreateRequest meRequest,
         CancellationToken ct);
 }
 
 public class CreateMeHandler(
-    IValidator<CreateMeRequest> validator, 
+    IValidator<CuratorCreateRequest> validator, 
     AppDbContext dbContext) : ICreateMeHandler
 {
-    public async Task<Result<CreateMeResponse>> HandleAsync(
+    public async Task<Result<CuratorResponse>> HandleAsync(
         ClaimsPrincipal claims,
-        CreateMeRequest meRequest, 
+        CuratorCreateRequest meRequest, 
         CancellationToken ct = default)
     {
         var userId = claims.TryGetUserId();

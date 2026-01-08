@@ -17,7 +17,7 @@ public static class GetAllMeEndpoint
             return result.ToApiResult();
         })
         .WithTags("Me")
-        .Produces<IEnumerable<GetAllMeAddressResponse>>()
+        .Produces<IEnumerable<AddressListItem>>()
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
         .RequireAuthorization(AuthExtensions.Policies.StudentOnly);
     }

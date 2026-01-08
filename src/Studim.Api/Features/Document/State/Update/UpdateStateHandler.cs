@@ -1,18 +1,9 @@
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Result;
-using Studim.Api.Domain;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Document.State.Update;
-
-public record UpdateStateRequest(
-    DocumentState State);
-
-public record UpdateStateResponse(
-    long Id,
-    DocumentState State,
-    DateTime? UpdatedAt);
 
 public interface IUpdateStateHandler
 {
@@ -23,19 +14,19 @@ public interface IUpdateStateHandler
     /// <param name="request"></param>
     /// <param name="ct"></param>
     /// <returns></returns>
-    Task<Result<UpdateStateResponse>> HandleAsync(
+    Task<Result<DocumentStateUpdateResponse>> HandleAsync(
         long documentId,
-        UpdateStateRequest request,
+        DocumentStateUpdateRequest request,
         CancellationToken ct);
 }
 
 public class UpdateStateHandler(
-    IValidator<UpdateStateRequest> validator,
+    IValidator<DocumentStateUpdateRequest> validator,
     AppDbContext dbContext) : IUpdateStateHandler
 {
-    public async Task<Result<UpdateStateResponse>> HandleAsync(
+    public async Task<Result<DocumentStateUpdateResponse>> HandleAsync(
         long documentId,
-        UpdateStateRequest request,
+        DocumentStateUpdateRequest request,
         CancellationToken ct)
     {
         var validationResult = await validator.ValidateAsync(request, ct);
@@ -54,6 +45,6 @@ public class UpdateStateHandler(
             return DocumentErrors.InvalidStateTransition(documentId, previousState, request.State);
 
         await dbContext.SaveChangesAsync(ct);
-        return document.ToResponse();
+        return document.ToStateUpdateResponse();
     }
 }

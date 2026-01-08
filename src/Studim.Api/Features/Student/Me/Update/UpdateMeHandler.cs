@@ -7,15 +7,6 @@ using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Student.Me.Update;
 
-public record UpdateMeStudentRequest(
-    string? FirstName,
-    string? LastName);
-
-public record UpdateMeStudentResponse(
-    long Id,
-    string FirstName,
-    string LastName);
-
 public interface IUpdateMeHandler
 {
     /// <summary>
@@ -25,19 +16,19 @@ public interface IUpdateMeHandler
     /// <param name="request"></param>
     /// <param name="ct"></param>
     /// <returns></returns>
-    Task<Result<UpdateMeStudentResponse>> HandleAsync(
+    Task<Result<StudentResponse>> HandleAsync(
         ClaimsPrincipal claims,
-        UpdateMeStudentRequest request, 
+        StudentUpdateRequest request, 
         CancellationToken ct);
 }
 public class UpdateMeHandler(
-    IValidator<UpdateMeStudentRequest> validator,
+    IValidator<StudentUpdateRequest> validator,
     AppDbContext dbContext
 ) : IUpdateMeHandler
 {
-    public async Task<Result<UpdateMeStudentResponse>> HandleAsync(
+    public async Task<Result<StudentResponse>> HandleAsync(
         ClaimsPrincipal claims, 
-        UpdateMeStudentRequest request, 
+        StudentUpdateRequest request, 
         CancellationToken ct)
     {
         var userId = claims.TryGetUserId();

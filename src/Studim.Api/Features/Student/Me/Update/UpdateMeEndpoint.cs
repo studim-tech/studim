@@ -9,7 +9,7 @@ public static class UpdateMeEndpoint
     {
         app.MapPut("/me", async (
             [FromServices] IUpdateMeHandler handler,
-            [FromBody] UpdateMeStudentRequest request,
+            [FromBody] StudentUpdateRequest request,
             HttpContext httpContext,
             CancellationToken ct) =>
         {
@@ -17,7 +17,7 @@ public static class UpdateMeEndpoint
             return result.ToApiResult();
         })
         .WithTags("Me")
-        .Produces<UpdateMeStudentResponse>()
+        .Produces<StudentResponse>()
         .Produces<ProblemResponse>(StatusCodes.Status400BadRequest)
         .RequireAuthorization();
     }

@@ -2,19 +2,10 @@ using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Result;
 using Studim.Api.Domain;
+using Studim.Api.Features.Enrollment;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Student.Enrollment.Create;
-
-public record CreateStudentEnrollmentRequest(
-    long UniversityId);
-
-public record CreateStudentEnrollmentResponse(
-    long Id,
-    long StudentId,
-    long UniversityId,
-    EnrollmentStatus Status,
-    DateTime CreatedAt);
 
 public interface ICreateEnrollmentHandler
 {
@@ -25,18 +16,18 @@ public interface ICreateEnrollmentHandler
     /// <param name="request"></param>
     /// <param name="ct"></param>
     /// <returns></returns>
-    Task<Result<CreateStudentEnrollmentResponse>> HandleAsync(
+    Task<Result<EnrollmentResponse>> HandleAsync(
         long studentId,
-        CreateStudentEnrollmentRequest request,
+        EnrollmentCreateRequest request,
         CancellationToken ct);
 }
 
 public class CreateEnrollmentHandler(
-    IValidator<CreateStudentEnrollmentRequest> validator,
+    IValidator<EnrollmentCreateRequest> validator,
     AppDbContext dbContext) : ICreateEnrollmentHandler
 {
-    public async Task<Result<CreateStudentEnrollmentResponse>> HandleAsync(
-        long studentId, CreateStudentEnrollmentRequest request, CancellationToken ct)
+    public async Task<Result<EnrollmentResponse>> HandleAsync(
+        long studentId, EnrollmentCreateRequest request, CancellationToken ct)
     {
         var validationResult = await validator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)

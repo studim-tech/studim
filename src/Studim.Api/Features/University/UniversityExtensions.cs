@@ -1,4 +1,5 @@
 using FluentValidation;
+
 using Studim.Api.Features.University.Address.Create;
 using Studim.Api.Features.University.Address.GetAll;
 using Studim.Api.Features.University.Create;
@@ -6,7 +7,10 @@ using Studim.Api.Features.University.GetAll;
 using Studim.Api.Features.University.GetById;
 using Studim.Api.Features.University.Specialization.Create;
 using Studim.Api.Features.University.Specialization.GetAll;
+using Studim.Api.Features.University.Specialization.GetById;
+using Studim.Api.Features.University.Specialization.Update;
 using Studim.Api.Features.University.Update;
+using IGetByIdHandler = Studim.Api.Features.University.GetById.IGetByIdHandler;
 
 namespace Studim.Api.Features.University;
 
@@ -14,21 +18,24 @@ public static class UniversityExtensions
 {
     public static void AddUniversityServices(this IServiceCollection services)
     {
-        services.AddScoped<ICreateUniversityHandler, CreateUniversityHandler>();
-        services.AddScoped<IGetAllUniversitiesHandler, GetAllUniversitiesHandler>();
-        services.AddScoped<IGetByIdUniversityHandler, GetByIdUniversityHandler>();
-        services.AddScoped<IUpdateUniversityHandler, UpdateUniversityHandler>();
+        services.AddScoped<ICreateHandler, CreateHandler>();
+        services.AddScoped<IGetAllUniversitiesHandler, GetAllHandler>();
+        services.AddScoped<IGetByIdHandler, GetByIdHandler>();
+        services.AddScoped<IUpdateUniversityHandler, UpdateHandler>();
         
-        services.AddScoped<ICreateUniversityAddressHandler, CreateUniversityAddressHandler>();
-        services.AddScoped<IGetAllUniversityAddressesHandler, GetAllUniversityAddressesHandler>();
+        services.AddScoped<ICreateUniversityAddressHandler, CreateAddressHandler>();
+        services.AddScoped<IGetAllUniversityAddressesHandler, GetAllAddressesHandler>();
         
         services.AddScoped<ICreateSpecializationHandler, CreateSpecializationHandler>();
         services.AddScoped<IGetAllSpecializationsHandler, GetAllSpecializationsHandler>();
+        services.AddScoped<IGetByIdSpecializationHandler, GetByIdSpecializationHandler>();
+        services.AddScoped<IUpdateSpecializationHandler, UpdateSpecializationHandler>();
         
-        services.AddScoped<IValidator<CreateUniversityRequest>, CreateUniversityValidator>();
-        services.AddScoped<IValidator<UpdateUniversityRequest>, UpdateUniversityValidator>();
-        services.AddScoped<IValidator<CreateUniversityAddressRequest>, CreateUniversityAddressValidator>();
-        services.AddScoped<IValidator<CreateUniversitySpecializationRequest>, CreateSpecializationValidator>();
+        services.AddScoped<IValidator<UniversityCreateRequest>, UniversityCreateValidator>();
+        services.AddScoped<IValidator<UniversityUpdateRequest>, UniversityUpdateValidator>();
+        services.AddScoped<IValidator<SpecializationCreateRequest>, CreateSpecializationValidator>();
+        services.AddScoped<IValidator<SpecializationUpdateRequest>, UpdateSpecializationValidator>();
+
     }
 
     public static void MapUniversityEndpoints(this IEndpointRouteBuilder app)
@@ -43,6 +50,8 @@ public static class UniversityExtensions
         group.MapCreateUniversityAddressEndpoint();
         group.MapGetAllUniversityAddressesEndpoint();
         
+        group.MapGetByIdSpecializationEndpoint();
+        group.MapUpdateSpecializationEndpoint();
         group.MapCreateSpecializationEndpoint();
         group.MapGetAllSpecializationsEndpoint();
     }

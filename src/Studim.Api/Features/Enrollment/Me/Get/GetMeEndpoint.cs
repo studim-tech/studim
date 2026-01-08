@@ -17,7 +17,7 @@ public static class GetMeEndpoint
             return result.ToApiResult();
         })
         .WithTags("Me")
-        .Produces<IEnumerable<GetMeEnrollmentResponse>>()
+        .Produces<IEnumerable<EnrollmentDetailResponse>>()
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
         .RequireAuthorization(AuthExtensions.Policies.StudentOnly);
     }

@@ -1,21 +1,9 @@
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Result;
-using Studim.Api.Features.Document.UpdateType;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Document.Type.Update;
-
-public record UpdateTypeRequest(
-    string Name,
-    string? Description);
-
-public record UpdateTypeResponse(
-    long Id,
-    string Name,
-    string Code,
-    string? Description,
-    DateTime? UpdatedAt);
 
 public interface IUpdateTypeHandler
 {
@@ -26,19 +14,19 @@ public interface IUpdateTypeHandler
     /// <param name="request"></param>
     /// <param name="ct"></param>
     /// <returns></returns>
-    Task<Result<UpdateTypeResponse>> HandleAsync(
+    Task<Result<DocumentTypeResponse>> HandleAsync(
         long id,
-        UpdateTypeRequest request,
+        DocumentTypeUpdateRequest request,
         CancellationToken ct);
 }
 
 public class UpdateTypeHandler(
-    IValidator<UpdateTypeRequest> validator,
+    IValidator<DocumentTypeUpdateRequest> validator,
     AppDbContext dbContext) : IUpdateTypeHandler
 {
-    public async Task<Result<UpdateTypeResponse>> HandleAsync(
+    public async Task<Result<DocumentTypeResponse>> HandleAsync(
         long id,
-        UpdateTypeRequest request,
+        DocumentTypeUpdateRequest request,
         CancellationToken ct)
     {
         var validationResult = await validator.ValidateAsync(request, ct);

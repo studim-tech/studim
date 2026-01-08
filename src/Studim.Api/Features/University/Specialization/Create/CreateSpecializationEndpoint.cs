@@ -11,7 +11,7 @@ public static class CreateSpecializationEndpoint
         app.MapPost("/{universityId:long}/specializations", async (
             [FromServices] ICreateSpecializationHandler handler,
             [FromRoute] long universityId,
-            [FromBody] CreateUniversitySpecializationRequest request,
+            [FromBody] SpecializationCreateRequest request,
             CancellationToken ct) =>
         {
             var result = await handler.HandleAsync(universityId, request, ct);
@@ -19,7 +19,7 @@ public static class CreateSpecializationEndpoint
                 createdUri: result.IsSuccess ? $"/specializations/{result.Value.Id}" : null);
         })
         .WithTags("Universities")
-        .Produces<CreateUniversitySpecializationResponse>(StatusCodes.Status201Created)
+        .Produces<SpecializationResponse>(StatusCodes.Status201Created)
         .Produces<ProblemResponse>(StatusCodes.Status400BadRequest)
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
         .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);

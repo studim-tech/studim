@@ -20,9 +20,8 @@ public static class AddressExtensions
         services.AddScoped<IGetAllMeAddressesHandler, GetAllMeAddressesHandler>();
         services.AddScoped<IUpdateMeAddressHandler, UpdateMeAddressHandler>();
         
-        services.AddScoped<IValidator<UpdateAddressRequest>, UpdateAddressValidator>();
-        services.AddScoped<IValidator<CreateMeAddressRequest>, CreateMeAddressValidator>();
-        services.AddScoped<IValidator<UpdateMeAddressRequest>, UpdateMeAddressValidator>();
+        services.AddScoped<IValidator<AddressCreateRequest>,CreateMeAddressValidator>();
+        services.AddScoped<IValidator<AddressUpdateRequest>,UpdateAddressValidator>();
     }
 
     public static void MapAddressEndpoints(this IEndpointRouteBuilder app)

@@ -2,6 +2,7 @@ using FluentValidation;
 
 using Studim.Api.Features.Student.Address.Create;
 using Studim.Api.Features.Student.Address.GetAll;
+using Studim.Api.Features.Student.Documents.GetAll;
 using Studim.Api.Features.Student.Enrollment.Create;
 using Studim.Api.Features.Student.Enrollment.GetAll;
 using Studim.Api.Features.Student.GetAll;
@@ -43,12 +44,11 @@ public static class StudentExtensions
         services.AddScoped<ICreateEnrollmentHandler, CreateEnrollmentHandler>();
         services.AddScoped<IGetAllEnrollmentsHandler, GetAllEnrollmentsHandler>();
         
-        services.AddScoped<IValidator<CreateRequest>, CreateMeValidator>();
-        services.AddScoped<IValidator<UpdateRequest>, UpdateStatusValidator>();
-        services.AddScoped<IValidator<UpdateStudentRequest>, UpdateValidator>();
-        services.AddScoped<IValidator<UpdateMeStudentRequest>, UpdateMeValidator>();
-        services.AddScoped<IValidator<CreateStudentAddressRequest>, CreateAddressValidator>();
-        services.AddScoped<IValidator<CreateStudentEnrollmentRequest>, CreateEnrollmentValidator>();
+        services.AddScoped<IGetAllDocumentsHandler, GetAllDocumentsHandler>();
+        
+        services.AddScoped<IValidator<StudentCreateRequest>, StudentCreateValidator>();
+        services.AddScoped<IValidator<StudentUpdateRequest>, StudentUpdateValidator>();
+        services.AddScoped<IValidator<StudentStatusUpdateRequest>, StudentStatusUpdateValidator>();
     }
 
     public static void MapStudentEndpoints(this IEndpointRouteBuilder app)
@@ -70,6 +70,8 @@ public static class StudentExtensions
         
         group.MapCreateEnrollmentEndpoint();
         group.MapGetAllEnrollmentsEndpoint();
+        
+        group.MapGetAllDocumentsEndpoint();
         
         group.MapUpdateStatusEndpoint();
         group.MapGetNextStatesEndpoint();

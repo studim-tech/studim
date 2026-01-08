@@ -1,18 +1,9 @@
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Result;
-using Studim.Api.Domain;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Invitation.State.Update;
-
-public record UpdateInvitationStateRequest(
-    InvitationState State);
-
-public record UpdateInvitationStateResponse(
-    long Id,
-    InvitationState State,
-    DateTime? UpdatedAt);
 
 public interface IUpdateStateHandler
 {
@@ -23,18 +14,18 @@ public interface IUpdateStateHandler
     /// <param name="request"></param>
     /// <param name="ct"></param>
     /// <returns></returns>
-    Task<Result<UpdateInvitationStateResponse>> HandleAsync(
+    Task<Result<InvitationStateUpdateResponse>> HandleAsync(
         long id, 
-        UpdateInvitationStateRequest request,
+        InvitationStateUpdateRequest request,
         CancellationToken ct);
 }
 
 public class UpdateStateHandler(
-    IValidator<UpdateInvitationStateRequest> validator,
+    IValidator<InvitationStateUpdateRequest> validator,
     AppDbContext dbContext) : IUpdateStateHandler
 {
-    public async Task<Result<UpdateInvitationStateResponse>> HandleAsync(
-        long id, UpdateInvitationStateRequest request,
+    public async Task<Result<InvitationStateUpdateResponse>> HandleAsync(
+        long id, InvitationStateUpdateRequest request,
         CancellationToken ct)
     {
         var validationResult = await validator.ValidateAsync(request, ct);
@@ -49,6 +40,6 @@ public class UpdateStateHandler(
         invitation.ChangeState(request.State);
         await dbContext.SaveChangesAsync(ct);
 
-        return invitation.ToResponse();
+        return invitation.ToStateUpdateResponse();
     }
 }

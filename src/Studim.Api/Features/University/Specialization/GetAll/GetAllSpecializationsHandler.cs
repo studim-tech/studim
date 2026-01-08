@@ -4,26 +4,19 @@ using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.University.Specialization.GetAll;
 
-public record GetUniversitySpecializationResponse(
-    long Id,
-    long UniversityId,
-    string Name,
-    DateTime CreatedAt,
-    DateTime? UpdatedAt);
-
 public interface IGetAllSpecializationsHandler
 {
     /// <summary>
     /// Gets all specializations for a specific university.
     /// </summary>
-    Task<Result<IEnumerable<GetUniversitySpecializationResponse>>> HandleAsync(
+    Task<Result<IEnumerable<SpecializationListItem>>> HandleAsync(
         long universityId,
         CancellationToken ct);
 }
 
 public class GetAllSpecializationsHandler(AppDbContext dbContext) : IGetAllSpecializationsHandler
 {
-    public async Task<Result<IEnumerable<GetUniversitySpecializationResponse>>> HandleAsync(
+    public async Task<Result<IEnumerable<SpecializationListItem>>> HandleAsync(
         long universityId,
         CancellationToken ct)
     {

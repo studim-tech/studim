@@ -16,8 +16,8 @@ public static class CuratorExtensions
         
         services.AddScoped<IGetAllHandler, GetAllHandler>();
 
-        services.AddScoped<IValidator<CreateMeRequest>, CreateMeValidator>();
-        services.AddScoped<IValidator<UpdateMeRequest>, UpdateMeValidator>();
+        services.AddScoped<IValidator<CuratorCreateRequest>, CuratorCreateValidator>();
+        services.AddScoped<IValidator<CuratorUpdateRequest>, CuratorUpdateValidator>();
     }
 
     public static void MapCuratorEndpoints(this IEndpointRouteBuilder app)

@@ -6,33 +6,24 @@ using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Student.Me.Create;
 
-public record CreateRequest(
-    string FirstName, 
-    string LastName);
-
-public record CreateResponse(
-    long Id, 
-    string FirstName, 
-    string LastName);
-
 public interface ICreateMeHandler
 {
     /// <summary>
     /// Creates a new student profile for the current user.
     /// </summary>
-    Task<Result<CreateResponse>> HandleAsync(
+    Task<Result<StudentResponse>> HandleAsync(
         ClaimsPrincipal claims,
-        CreateRequest request,
+        StudentCreateRequest request,
         CancellationToken ct);
 }
 
 public class CreateMeHandler(
-    IValidator<CreateRequest> validator, 
+    IValidator<StudentCreateRequest> validator, 
     AppDbContext dbContext) : ICreateMeHandler
 {
-    public async Task<Result<CreateResponse>> HandleAsync(
+    public async Task<Result<StudentResponse>> HandleAsync(
         ClaimsPrincipal claims,
-        CreateRequest request, 
+        StudentCreateRequest request, 
         CancellationToken ct = default)
     {
         var userId = claims.TryGetUserId();

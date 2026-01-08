@@ -9,7 +9,7 @@ public static class CreateMeEndpoint
     public static void MapCreateMeEndpoint(this IEndpointRouteBuilder app)
     {
         app.MapPost("/me", async (
-            [FromBody] CreateMeRequest request, 
+            [FromBody] CuratorCreateRequest request, 
             [FromServices] ICreateMeHandler handler,
             HttpContext httpContext,
             CancellationToken ct) =>
@@ -19,7 +19,7 @@ public static class CreateMeEndpoint
                 createdUri: result.IsSuccess ? $"/curators/{result.Value.Id}" : null);
         })
         .WithTags("Me")
-        .Produces<CreateMeResponse>(StatusCodes.Status201Created)
+        .Produces<CuratorResponse>(StatusCodes.Status201Created)
         .Produces<ProblemResponse>(StatusCodes.Status400BadRequest)
         .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);
     }

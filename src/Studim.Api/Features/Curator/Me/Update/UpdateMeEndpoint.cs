@@ -10,7 +10,7 @@ public static class UpdateMeEndpoint
     {
         endpoints.MapPut("/me", async (
             [FromServices] IUpdateMeHandler handler,
-            [FromBody] UpdateMeRequest request,
+            [FromBody] CuratorUpdateRequest request,
             HttpContext httpContext,
             CancellationToken ct) =>
         {
@@ -18,7 +18,7 @@ public static class UpdateMeEndpoint
             return result.ToApiResult();
         })
         .WithTags("Me")
-        .Produces<UpdateMeResponse>()
+        .Produces<CuratorResponse>()
         .Produces<ProblemResponse>(StatusCodes.Status400BadRequest)
         .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);
         return endpoints;

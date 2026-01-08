@@ -10,7 +10,7 @@ public static class UpdateStatusEndpoint
     {
         app.MapPatch("/{studentId:long}/statuses", async (
             [FromRoute] long studentId,
-            [FromBody] UpdateRequest request,
+            [FromBody] StudentStatusUpdateRequest request,
             [FromServices] IUpdateStatusHandler handler,
             CancellationToken ct) =>
         {
@@ -18,7 +18,7 @@ public static class UpdateStatusEndpoint
             return result.ToApiResult();
         })
         .WithTags("Students")
-        .Produces<UpdateResponse>()
+        .Produces<StudentStatusUpdateResponse>()
         .Produces<ProblemResponse>(StatusCodes.Status400BadRequest)
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
         .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);

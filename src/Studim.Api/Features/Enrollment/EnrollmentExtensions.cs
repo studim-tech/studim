@@ -22,8 +22,9 @@ public static class EnrollmentExtensions
         
         services.AddScoped<IGetMeHandler, GetMeHandler>();
         
-        services.AddScoped<IValidator<UpdateEnrollmentRequest>, UpdateEnrollmentValidator>();
-        services.AddScoped<IValidator<UpdateEnrollmentStatusRequest>, UpdateEnrollmentStatusValidator>();
+        services.AddScoped<IValidator<EnrollmentCreateRequest>, CreateEnrollmentValidator>();
+        services.AddScoped<IValidator<EnrollmentUpdateRequest>, UpdateEnrollmentValidator>();
+        services.AddScoped<IValidator<EnrollmentStatusUpdateRequest>, UpdateEnrollmentStatusValidator>();
     }
 
     public static void MapEnrollmentEndpoints(this IEndpointRouteBuilder app)

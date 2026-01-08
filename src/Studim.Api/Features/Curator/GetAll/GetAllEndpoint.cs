@@ -19,7 +19,7 @@ public static class GetAllEndpoint
             return response.ToApiResult();
         })
         .WithTags("Curators")
-        .Produces<PaginatedResponse<GetAllResponse>>()
+        .Produces<PaginatedResponse<CuratorListItem>>()
         .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);
 
     }

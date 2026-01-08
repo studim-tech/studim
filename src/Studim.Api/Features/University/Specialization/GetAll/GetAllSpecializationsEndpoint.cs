@@ -17,7 +17,7 @@ public static class GetAllSpecializationsEndpoint
             return result.ToApiResult();
         })
         .WithTags("Universities")
-        .Produces<IEnumerable<GetUniversitySpecializationResponse>>()
+        .Produces<IEnumerable<SpecializationListItem>>()
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
         .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);
     }

@@ -8,7 +8,7 @@ public static class CreateEndpoint
     public static void MapCreateInvitationEndpoint(this IEndpointRouteBuilder app)
     {
         app.MapPost("/", async (
-            [FromBody] CreateInvitationRequest request,
+            [FromBody] InvitationCreateRequest request,
             [FromServices] ICreateHandler handler,
             CancellationToken ct) =>
         {
@@ -17,7 +17,7 @@ public static class CreateEndpoint
                 createdUri: result.IsSuccess ? $"/invitations/{result.Value.Id}" : null);
         })
         .WithTags("Invitations")
-        .Produces<CreateInvitationResponse>(StatusCodes.Status201Created)
+        .Produces<InvitationResponse>(StatusCodes.Status201Created)
         .Produces<ProblemResponse>(StatusCodes.Status400BadRequest)
         .Produces<ProblemResponse>(StatusCodes.Status409Conflict);
     } 

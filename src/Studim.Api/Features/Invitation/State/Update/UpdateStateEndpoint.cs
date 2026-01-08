@@ -9,7 +9,7 @@ public static class UpdateStateEndpoint
     {
         app.MapPatch("/{id:long}/states", async (
             [FromRoute] long id,
-            [FromBody] UpdateInvitationStateRequest request,
+            [FromBody] InvitationStateUpdateRequest request,
             [FromServices] IUpdateStateHandler handler,
             CancellationToken ct) =>
         {
@@ -17,7 +17,7 @@ public static class UpdateStateEndpoint
             return result.ToApiResult();
         })
         .WithTags("Invitations")
-        .Produces<UpdateInvitationStateResponse>()
+        .Produces<InvitationStateUpdateResponse>()
         .Produces<ProblemResponse>(StatusCodes.Status400BadRequest)
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound);
     }

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Studim.Api.Common.Result;
 using Studim.Api.Features.Auth;
+using Studim.Api.Features.Enrollment;
 
 namespace Studim.Api.Features.Student.Enrollment.GetAll;
 
@@ -17,7 +18,7 @@ public static class GetAllEnrollmentsEndpoint
             return result.ToApiResult();
         })
         .WithTags("Students")
-        .Produces<IEnumerable<GetStudentEnrollmentResponse>>()
+        .Produces<IEnumerable<EnrollmentListItem>>()
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
         .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);
     }

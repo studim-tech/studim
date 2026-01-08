@@ -13,6 +13,22 @@ public class DocumentFilterConfiguration : FilterConfiguration<Domain.Document>
 
         MapFilter("typeId", d => d.TypeId)
             .AllowOperators(FilterOperator.Equal, FilterOperator.In);
+        
+        MapFilter("typeName", d => d.Type!.Name)
+            .AllowOperators(FilterOperator.Equal, FilterOperator.In)
+            .AllowStringOperators();
+        
+        MapFilter("typeCode", d => d.Type!.Code)
+            .AllowOperators(FilterOperator.Equal, FilterOperator.In)
+            .AllowStringOperators();
+        
+        MapFilter("studentFirstName", d => d.Student!.FirstName)
+            .AllowOperators(FilterOperator.Equal)
+            .AllowStringOperators();
+        
+        MapFilter("studentLastName", d => d.Student!.LastName)
+            .AllowOperators(FilterOperator.Equal)
+            .AllowStringOperators();
 
         MapFilter("state", d => d.State)
             .AllowOperators(

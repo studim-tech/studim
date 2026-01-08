@@ -104,6 +104,13 @@ public class Student
 
     #region Domain Methods
     
+    public string FullName => $"{FirstName} {LastName}";
+    
+    /// <summary>
+    /// Updates student's personal information.
+    /// </summary>
+    /// <param name="firstName"></param>
+    /// <param name="lastName"></param>
     public void Update(string? firstName, string? lastName)
     {
         FirstName = firstName?.Trim() ?? FirstName;

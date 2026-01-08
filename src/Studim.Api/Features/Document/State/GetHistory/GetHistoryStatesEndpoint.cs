@@ -17,7 +17,7 @@ public static class GetHistoryStatesEndpoint
             return result.ToApiResult();
         })
         .WithTags("Document")
-        .Produces<GetHistoryStatesResponse>()
+        .Produces<DocumentStateHistoryResponse>()
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
         .RequireAuthorization(AuthExtensions.Policies.CuratorOrStudent);
     }

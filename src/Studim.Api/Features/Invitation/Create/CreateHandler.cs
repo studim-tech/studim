@@ -6,17 +6,6 @@ using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Invitation.Create;
 
-public sealed record CreateInvitationRequest(
-    string Email, 
-    UserRole Role);
-
-public sealed record CreateInvitationResponse(
-    long Id, 
-    string Email, 
-    InvitationState State, 
-    UserRole Role,
-    DateTime ExpiresAt);
-
 public interface ICreateHandler
 {
     /// <summary>
@@ -25,17 +14,17 @@ public interface ICreateHandler
     /// <param name="request"></param>
     /// <param name="сt"></param>
     /// <returns></returns>
-    Task<Result<CreateInvitationResponse>> HandleAsync(
-        CreateInvitationRequest request, 
+    Task<Result<InvitationResponse>> HandleAsync(
+        InvitationCreateRequest request, 
         CancellationToken сt);
 }
 
 internal sealed class CreateHandler(
-    IValidator<CreateInvitationRequest> validator,
+    IValidator<InvitationCreateRequest> validator,
     AppDbContext dbContext) : ICreateHandler
 {
-    public async Task<Result<CreateInvitationResponse>> HandleAsync(
-        CreateInvitationRequest request, CancellationToken ct)
+    public async Task<Result<InvitationResponse>> HandleAsync(
+        InvitationCreateRequest request, CancellationToken ct)
     {
         var validationResult = await validator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)

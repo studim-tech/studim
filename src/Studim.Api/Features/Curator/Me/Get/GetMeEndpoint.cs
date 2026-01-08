@@ -17,7 +17,7 @@ public static class GetMeEndpoint
             return response.ToApiResult();
         })
         .WithTags("Me")
-        .Produces<GetMeCuratorResponse>()
+        .Produces<CuratorDetailResponse>()
         .Produces(StatusCodes.Status404NotFound)
         .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);
     }

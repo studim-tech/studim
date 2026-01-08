@@ -1,40 +1,27 @@
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Result;
-using Studim.Api.Domain;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Enrollment.Update;
-
-public record UpdateEnrollmentRequest(
-    long? UniversityId);
-
-public record UpdateEnrollmentResponse(
-    long Id,
-    long StudentId,
-    long UniversityId,
-    EnrollmentStatus Status,
-    DateTime CreatedAt,
-    DateTime? UpdatedAt,
-    DateTime? StatusChangedAt);
 
 public interface IUpdateHandler
 {
     /// <summary>
     /// Handles the update of an enrollment.
     /// </summary>
-    Task<Result<UpdateEnrollmentResponse>> HandleAsync(
+    Task<Result<EnrollmentResponse>> HandleAsync(
         long id,
-        UpdateEnrollmentRequest request,
+        EnrollmentUpdateRequest request,
         CancellationToken ct);
 }
 
 public class UpdateHandler(
-    IValidator<UpdateEnrollmentRequest> validator,
+    IValidator<EnrollmentUpdateRequest> validator,
     AppDbContext dbContext) : IUpdateHandler
 {
-    public async Task<Result<UpdateEnrollmentResponse>> HandleAsync(
-        long id, UpdateEnrollmentRequest request, CancellationToken ct)
+    public async Task<Result<EnrollmentResponse>> HandleAsync(
+        long id, EnrollmentUpdateRequest request, CancellationToken ct)
     {
         var validationResult = await validator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)

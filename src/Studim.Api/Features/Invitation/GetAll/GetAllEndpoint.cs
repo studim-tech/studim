@@ -17,6 +17,6 @@ public static class GetAllEndpoint
             return Results.Ok(result.Value);
         })
         .WithTags("Invitations")
-        .Produces<PaginatedResponse<GetAllInvitationsResponse>>();
+        .Produces<PaginatedResponse<InvitationListItem>>();
     }
 }
