@@ -1,6 +1,5 @@
 using System.Security.Claims;
 using FluentValidation;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Extensions;
 using Studim.Api.Common.Interfaces;
@@ -8,20 +7,6 @@ using Studim.Api.Common.Result;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Document.Me.Upload;
-
-public record UploadRequest(
-    long TypeId,
-    IFormFile File);
-
-public record UploadResponse(
-    long Id,
-    long StudentId,
-    long TypeId,
-    string FileName,
-    string ContentType,
-    long SizeInBytes,
-    Domain.DocumentState State,
-    DateTime CreatedAt);
 
 public interface IUploadHandler
 {
@@ -32,20 +17,20 @@ public interface IUploadHandler
     /// <param name="request"></param>
     /// <param name="ct"></param>
     /// <returns></returns>
-    Task<Result<UploadResponse>> HandleAsync(
+    Task<Result<DocumentResponse>> HandleAsync(
         ClaimsPrincipal claims,
-        UploadRequest request,
+        DocumentUploadRequest request,
         CancellationToken ct);
 }
 
 public class UploadHandler(
-    IValidator<UploadRequest> validator,
+    IValidator<DocumentUploadRequest> validator,
     AppDbContext dbContext,
     IFileStorage fileStorage) : IUploadHandler
 {
-    public async Task<Result<UploadResponse>> HandleAsync(
+    public async Task<Result<DocumentResponse>> HandleAsync(
         ClaimsPrincipal claims,
-        UploadRequest request,
+        DocumentUploadRequest request,
         CancellationToken ct)
     {
         var userId = claims.TryGetUserId();

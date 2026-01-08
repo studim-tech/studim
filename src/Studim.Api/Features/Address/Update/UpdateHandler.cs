@@ -1,45 +1,27 @@
 ﻿using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Result;
-using Studim.Api.Domain;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Address.Update;
-
-public record UpdateAddressRequest(
-    AddressType? Type,
-    string? Street,
-    string? City,
-    string? State,
-    string? ZipCode,
-    string? Country);
-
-public record UpdateAddressResponse(
-    long Id,
-    AddressType Type,
-    string Street,
-    string City,
-    string State,
-    string ZipCode,
-    string Country);
 
 public interface IUpdateAddressHandler
 {
     /// <summary>
     /// Handles the update of an address.
     /// </summary>
-    Task<Result<UpdateAddressResponse>> HandleAsync(
+    Task<Result<AddressResponse>> HandleAsync(
         long id,
-        UpdateAddressRequest request,
+        AddressUpdateRequest request,
         CancellationToken ct);
 }
 
 public class UpdateAddressHandler(
-    IValidator<UpdateAddressRequest> validator,
+    IValidator<AddressUpdateRequest> validator,
     AppDbContext dbContext) : IUpdateAddressHandler
 {
-    public async Task<Result<UpdateAddressResponse>> HandleAsync(
-        long id, UpdateAddressRequest request, CancellationToken ct)
+    public async Task<Result<AddressResponse>> HandleAsync(
+        long id, AddressUpdateRequest request, CancellationToken ct)
     {
         var validationResult = await validator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)
@@ -60,6 +42,6 @@ public class UpdateAddressHandler(
         );
         
         await dbContext.SaveChangesAsync(ct);
-        return address.ToUpdateResponse();
+        return address.ToResponse();
     }
 }

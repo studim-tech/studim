@@ -1,31 +1,21 @@
 using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Result;
-using Studim.Api.Domain;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Enrollment.Status.GetHistory;
-
-public record EnrollmentStatusHistoryResponse(
-    long Id,
-    EnrollmentStatus FromStatus,
-    EnrollmentStatus ToStatus,
-    DateTime CreatedAt);
-
-public record GetHistoryEnrollmentStatusesResponse(
-    IReadOnlyList<EnrollmentStatusHistoryResponse> History);
 
 public interface IGetHistoryHandler
 {
     /// <summary>
     /// Gets the status change history for an enrollment.
     /// </summary>
-    Task<Result<GetHistoryEnrollmentStatusesResponse>> HandleAsync(
+    Task<Result<EnrollmentStatusHistoryResponse>> HandleAsync(
         long enrollmentId, CancellationToken ct);
 }
 
 public class GetHistoryHandler(AppDbContext dbContext) : IGetHistoryHandler
 {
-    public async Task<Result<GetHistoryEnrollmentStatusesResponse>> HandleAsync(
+    public async Task<Result<EnrollmentStatusHistoryResponse>> HandleAsync(
         long enrollmentId, CancellationToken ct)
     {
         var enrollmentExists = await dbContext.Enrollments
@@ -41,7 +31,7 @@ public class GetHistoryHandler(AppDbContext dbContext) : IGetHistoryHandler
             .OrderByDescending(h => h.CreatedAt)
             .ToListAsync(ct);
 
-        return new GetHistoryEnrollmentStatusesResponse(
-            history.Select(h => h.ToResponse()).ToList());
+        return new EnrollmentStatusHistoryResponse(
+            history.Select(h => h.ToHistoryItem()).ToList());
     }
 }

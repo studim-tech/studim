@@ -1,0 +1,52 @@
+[
+  {
+    "id": 1,
+    "universityId": 1,
+    "name": "Інформатика"
+  },
+  {
+    "id": 2,
+    "universityId": 1,
+    "name": "Кібербезпека"
+  },
+  {
+    "id": 3,
+    "universityId": 1,
+    "name": "Штучний інтелект"
+  },
+  {
+    "id": 4,
+    "universityId": 1,
+    "name": "Програмна інженерія"
+  },
+  {
+    "id": 5,
+    "universityId": 1,
+    "name": "Комп'ютерні мережі"
+  },
+  {
+    "id": 6,
+    "universityId": 1,
+    "name": "Електротехніка"
+  },
+  {
+    "id": 7,
+    "universityId": 1,
+    "name": "Машинобудування"
+  },
+  {
+    "id": 8,
+    "universityId": 1,
+    "name": "Будівництво"
+  },
+  {
+    "id": 9,
+    "universityId": 1,
+    "name": "Економіка та менеджмент"
+  },
+  {
+    "id": 10,
+    "universityId": 1,
+    "name": "Металургія"
+  }
+]

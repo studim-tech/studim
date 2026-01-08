@@ -17,7 +17,7 @@ public static class GetByIdSpecializationEndpoint
             return specialization.ToApiResult();
         })
         .WithTags("Universities")
-        .Produces<GetByIdSpecializationResponse>()
+        .Produces<SpecializationDetailResponse>()
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
         .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);
     }

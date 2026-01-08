@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Studim.Api.Common.Result;
+using Studim.Api.Features.Address;
 using Studim.Api.Features.Auth;
 
 namespace Studim.Api.Features.University.Address.Create;
@@ -11,7 +12,7 @@ public static class CreateAddressEndpoint
         app.MapPost("/{universityId:long}/addresses", async (
             [FromServices] ICreateUniversityAddressHandler handler,
             [FromRoute] long universityId,
-            [FromBody] CreateUniversityAddressRequest request,
+            [FromBody] AddressCreateRequest request,
             CancellationToken ct) =>
         {
             var result = await handler.HandleAsync(universityId, request, ct);
@@ -19,7 +20,7 @@ public static class CreateAddressEndpoint
                 createdUri: result.IsSuccess ? $"/addresses/{result.Value.Id}" : null);
         })
         .WithTags("Universities")
-        .Produces<CreateUniversityAddressResponse>(StatusCodes.Status201Created)
+        .Produces<AddressResponse>(StatusCodes.Status201Created)
         .Produces<ProblemResponse>(StatusCodes.Status400BadRequest)
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
         .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);

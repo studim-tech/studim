@@ -10,7 +10,7 @@ public static class UpdateStateEndpoint
     {
         app.MapPatch("/{documentId:long}/states", async (
             [FromRoute] long documentId,
-            [FromBody] UpdateStateRequest request,
+            [FromBody] DocumentStateUpdateRequest request,
             [FromServices] IUpdateStateHandler handler,
             CancellationToken ct) =>
         {
@@ -18,7 +18,7 @@ public static class UpdateStateEndpoint
             return result.ToApiResult();
         })
         .WithTags("Document")
-        .Produces<UpdateStateResponse>()
+        .Produces<DocumentStateUpdateResponse>()
         .Produces<ProblemResponse>(StatusCodes.Status400BadRequest)
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
         .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);

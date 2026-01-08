@@ -2,19 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Extensions;
 using Studim.Api.Common.Pagination;
 using Studim.Api.Common.Result;
-using Studim.Api.Domain;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Invitation.GetAll;
-
-public record GetAllInvitationsResponse(
-    long Id,
-    string Email,
-    InvitationState State,
-    UserRole Role,
-    DateTime ExpiresAt,
-    DateTime CreatedAt,
-    DateTime? UpdatedAt);
 
 public interface IGetAllHandler
 {
@@ -25,7 +15,7 @@ public interface IGetAllHandler
     /// <param name="filter"></param>
     /// <param name="ct"></param>
     /// <returns></returns>
-    Task<Result<PaginatedResponse<GetAllInvitationsResponse>>> HandleAsync(
+    Task<Result<PaginatedResponse<InvitationListItem>>> HandleAsync(
         PaginationRequest pagination, 
         string? filter, 
         CancellationToken ct);
@@ -35,7 +25,7 @@ public class GetAllHandler(AppDbContext dbContext) : IGetAllHandler
 {
     private static readonly InvitationSortConfiguration SortConfig = new();
     private static readonly InvitationFilterConfiguration FilterConfig = new();
-    public async Task<Result<PaginatedResponse<GetAllInvitationsResponse>>> HandleAsync(
+    public async Task<Result<PaginatedResponse<InvitationListItem>>> HandleAsync(
         PaginationRequest pagination, string? filter, CancellationToken ct)
         => await dbContext.Invitations
             .AsNoTracking()
@@ -44,5 +34,5 @@ public class GetAllHandler(AppDbContext dbContext) : IGetAllHandler
                 pagination,
                     SortConfig,
                     FilterConfig,
-                filter, i => i.ToGetAllInvitationsResponse(), ct);
+                filter, i => i.ToListItem(), ct);
 }

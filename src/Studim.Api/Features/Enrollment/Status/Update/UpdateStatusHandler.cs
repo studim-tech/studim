@@ -1,22 +1,9 @@
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Result;
-using Studim.Api.Domain;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Enrollment.Status.Update;
-
-public record UpdateEnrollmentStatusRequest(
-    EnrollmentStatus Status);
-
-public record UpdateEnrollmentStatusResponse(
-    long Id,
-    long StudentId,
-    long UniversityId,
-    EnrollmentStatus Status,
-    DateTime CreatedAt,
-    DateTime? UpdatedAt,
-    DateTime? StatusChangedAt);
 
 public interface IUpdateStatusHandler
 {
@@ -27,18 +14,18 @@ public interface IUpdateStatusHandler
     /// <param name="request"></param>
     /// <param name="ct"></param>
     /// <returns></returns>
-    Task<Result<UpdateEnrollmentStatusResponse>> HandleAsync(
+    Task<Result<EnrollmentResponse>> HandleAsync(
         long id,
-        UpdateEnrollmentStatusRequest request,
+        EnrollmentStatusUpdateRequest request,
         CancellationToken ct);
 }
 
 public class UpdateStatusHandler(
-    IValidator<UpdateEnrollmentStatusRequest> validator,
+    IValidator<EnrollmentStatusUpdateRequest> validator,
     AppDbContext dbContext) : IUpdateStatusHandler
 {
-    public async Task<Result<UpdateEnrollmentStatusResponse>> HandleAsync(
-        long id, UpdateEnrollmentStatusRequest request, CancellationToken ct)
+    public async Task<Result<EnrollmentResponse>> HandleAsync(
+        long id, EnrollmentStatusUpdateRequest request, CancellationToken ct)
     {
         var validationResult = await validator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)
@@ -57,6 +44,6 @@ public class UpdateStatusHandler(
             return EnrollmentErrors.InvalidStatusTransition(id, fromStatus, toStatus);
         
         await dbContext.SaveChangesAsync(ct);
-        return enrollment.ToStatusResponse();
+        return enrollment.ToResponse();
     }
 }

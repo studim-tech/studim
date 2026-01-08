@@ -17,7 +17,7 @@ public static class GetByIdEndpoint
             return address.ToApiResult();
         })
         .WithTags("Addresses")
-        .Produces<GetByIdAddressResponse>()
+        .Produces<AddressResponse>()
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
         .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);
     }

@@ -31,11 +31,10 @@ public static class UniversityExtensions
         services.AddScoped<IGetByIdSpecializationHandler, GetByIdSpecializationHandler>();
         services.AddScoped<IUpdateSpecializationHandler, UpdateSpecializationHandler>();
         
-        services.AddScoped<IValidator<UniversityCreateRequest>, CreateValidator>();
-        services.AddScoped<IValidator<UniversityUpdateRequest>, UpdateValidator>();
-        services.AddScoped<IValidator<CreateUniversityAddressRequest>, CreateAddressValidator>();
-        services.AddScoped<IValidator<CreateUniversitySpecializationRequest>, CreateSpecializationValidator>();
-        services.AddScoped<IValidator<UpdateSpecializationRequest>, UpdateSpecializationValidator>();
+        services.AddScoped<IValidator<UniversityCreateRequest>, UniversityCreateValidator>();
+        services.AddScoped<IValidator<UniversityUpdateRequest>, UniversityUpdateValidator>();
+        services.AddScoped<IValidator<SpecializationCreateRequest>, CreateSpecializationValidator>();
+        services.AddScoped<IValidator<SpecializationUpdateRequest>, UpdateSpecializationValidator>();
 
     }
 

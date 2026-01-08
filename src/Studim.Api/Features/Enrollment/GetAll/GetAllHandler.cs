@@ -2,21 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Extensions;
 using Studim.Api.Common.Pagination;
 using Studim.Api.Common.Result;
-using Studim.Api.Domain;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Enrollment.GetAll;
-
-public record EnrollmentDto(
-    long Id,
-    long StudentId,
-    string StudentName,
-    long UniversityId,
-    string UniversityName,
-    EnrollmentStatus Status,
-    DateTime CreatedAt,
-    DateTime? UpdatedAt,
-    DateTime? StatusChangedAt);
 
 public interface IGetAllHandler
 {
@@ -27,7 +15,7 @@ public interface IGetAllHandler
     /// <param name="filter"></param>
     /// <param name="ct"></param>
     /// <returns></returns>
-    Task<Result<PaginatedResponse<EnrollmentDto>>> HandleAsync(
+    Task<Result<PaginatedResponse<EnrollmentListItem>>> HandleAsync(
         PaginationRequest pagination, 
         string? filter,
         CancellationToken ct);
@@ -38,7 +26,7 @@ public class GetAllHandler(AppDbContext dbContext) : IGetAllHandler
     private static readonly EnrollmentSortConfiguration SortConfig = new();
     private static readonly EnrollmentFilterConfiguration FilterConfig = new();
     
-    public async Task<Result<PaginatedResponse<EnrollmentDto>>> HandleAsync(
+    public async Task<Result<PaginatedResponse<EnrollmentListItem>>> HandleAsync(
         PaginationRequest pagination, string? filter, CancellationToken ct)
         => await dbContext.Enrollments
             .AsNoTracking()
@@ -49,5 +37,5 @@ public class GetAllHandler(AppDbContext dbContext) : IGetAllHandler
                     SortConfig,
                     FilterConfig,
                 filter, 
-                e => e.ToResponse(), ct);
+                e => e.ToListItem(), ct);
 }

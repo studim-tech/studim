@@ -17,7 +17,7 @@ public static class GetByIdTypeEndpoint
             return result.ToApiResult();
         })
         .WithTags("Document")
-        .Produces<GetByIdTypeResponse>()
+        .Produces<DocumentTypeResponse>()
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
         .RequireAuthorization(AuthExtensions.Policies.CuratorOrStudent);
     }

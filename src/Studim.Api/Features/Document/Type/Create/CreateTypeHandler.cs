@@ -6,18 +6,6 @@ using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Document.Type.Create;
 
-public record CreateTypeRequest(
-    string Name,
-    string Code,
-    string? Description);
-
-public record CreateTypeResponse(
-    long Id,
-    string Name,
-    string Code,
-    string? Description,
-    DateTime CreatedAt);
-
 public interface ICreateTypeHandler
 {
     /// <summary>
@@ -26,17 +14,17 @@ public interface ICreateTypeHandler
     /// <param name="request"></param>
     /// <param name="ct"></param>
     /// <returns></returns>
-    Task<Result<CreateTypeResponse>> HandleAsync(
-        CreateTypeRequest request,
+    Task<Result<DocumentTypeResponse>> HandleAsync(
+        DocumentTypeCreateRequest request,
         CancellationToken ct);
 }
 
 public class CreateTypeHandler(
-    IValidator<CreateTypeRequest> validator,
+    IValidator<DocumentTypeCreateRequest> validator,
     AppDbContext dbContext) : ICreateTypeHandler
 {
-    public async Task<Result<CreateTypeResponse>> HandleAsync(
-        CreateTypeRequest request,
+    public async Task<Result<DocumentTypeResponse>> HandleAsync(
+        DocumentTypeCreateRequest request,
         CancellationToken ct)
     {
         var validationResult = await validator.ValidateAsync(request, ct);

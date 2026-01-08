@@ -1,32 +1,24 @@
 using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Result;
 using Studim.Api.Domain;
+using Studim.Api.Features.Address;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.University.Address.GetAll;
-
-public record GetUniversityAddressResponse(
-    long Id,
-    AddressType Type,
-    string Street,
-    string City,
-    string State,
-    string ZipCode,
-    string Country);
 
 public interface IGetAllUniversityAddressesHandler
 {
     /// <summary>
     /// Gets all addresses for a specific university.
     /// </summary>
-    Task<Result<IEnumerable<GetUniversityAddressResponse>>> HandleAsync(
+    Task<Result<IEnumerable<AddressResponse>>> HandleAsync(
         long universityId,
         CancellationToken ct);
 }
 
 public class GetAllAddressesHandler(AppDbContext dbContext) : IGetAllUniversityAddressesHandler
 {
-    public async Task<Result<IEnumerable<GetUniversityAddressResponse>>> HandleAsync(
+    public async Task<Result<IEnumerable<AddressResponse>>> HandleAsync(
         long universityId,
         CancellationToken ct)
     {

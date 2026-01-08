@@ -4,11 +4,6 @@ using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Student.GetById;
 
-public record GetByIdResponse(
-    long Id, 
-    string FirstName, 
-    string LastName);
-
 public interface IGetByIdHandler
 {
     /// <summary>
@@ -17,13 +12,13 @@ public interface IGetByIdHandler
     /// <param name="id"></param>
     /// <param name="ct"></param>
     /// <returns></returns>
-    Task<Result<GetByIdResponse>> HandleAsync(
+    Task<Result<StudentResponse>> HandleAsync(
         long id, CancellationToken ct);
 }
 
 public class GetByIdHandler(AppDbContext dbContext) : IGetByIdHandler
 {
-    public async Task<Result<GetByIdResponse>> HandleAsync(long id, CancellationToken ct)
+    public async Task<Result<StudentResponse>> HandleAsync(long id, CancellationToken ct)
     {
         var student = await dbContext.Students.FindAsync([id], ct);
         if (student is null)

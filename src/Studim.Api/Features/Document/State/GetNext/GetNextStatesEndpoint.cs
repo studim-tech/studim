@@ -17,7 +17,7 @@ public static class GetNextStatesEndpoint
             return result.ToApiResult();
         })
         .WithTags("Document")
-        .Produces<GetNextStatesResponse>()
+        .Produces<DocumentStateNextResponse>()
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
         .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);
     }

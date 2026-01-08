@@ -10,7 +10,7 @@ public static class UpdateSpecializationEndpoint
     {
         app.MapPut("/specializations/{id:long}", async (
             [FromRoute] long id,
-            [FromBody] UpdateSpecializationRequest request,
+            [FromBody] SpecializationUpdateRequest request,
             [FromServices] IUpdateSpecializationHandler handler,
             CancellationToken ct) =>
         {
@@ -18,7 +18,7 @@ public static class UpdateSpecializationEndpoint
             return result.ToApiResult();
         })
         .WithTags("Universities")
-        .Produces<UpdateSpecializationResponse>()
+        .Produces<SpecializationResponse>()
         .Produces<ProblemResponse>(StatusCodes.Status400BadRequest)
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
         .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);

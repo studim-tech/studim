@@ -19,7 +19,7 @@ public static class GetAllEndpoint
             return response.ToApiResult();
         })
         .WithTags("Enrollments")
-        .Produces<PaginatedResponse<EnrollmentDto>>()
+        .Produces<PaginatedResponse<EnrollmentListItem>>()
         .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);
     }
 }

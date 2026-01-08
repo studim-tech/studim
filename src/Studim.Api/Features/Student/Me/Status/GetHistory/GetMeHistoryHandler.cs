@@ -13,14 +13,14 @@ public interface IGetMeHistoryHandler
     /// <summary>
     /// Gets the status change history for the current user's student profile.
     /// </summary>
-    Task<Result<GetHistoryStudentStatusesResponse>> HandleAsync(
+    Task<Result<StudentStatusHistoryResponse>> HandleAsync(
         ClaimsPrincipal claims,
         CancellationToken ct);
 }
 
 public class GetMeHistoryHandler(AppDbContext dbContext) : IGetMeHistoryHandler
 {
-    public async Task<Result<GetHistoryStudentStatusesResponse>> HandleAsync(
+    public async Task<Result<StudentStatusHistoryResponse>> HandleAsync(
         ClaimsPrincipal claims,
         CancellationToken ct)
     {
@@ -41,7 +41,7 @@ public class GetMeHistoryHandler(AppDbContext dbContext) : IGetMeHistoryHandler
             .OrderByDescending(h => h.CreatedAt)
             .ToListAsync(ct);
 
-        return new GetHistoryStudentStatusesResponse(
-            history.Select(h => h.ToResponse()).ToList());
+        return new StudentStatusHistoryResponse(
+            history.Select(h => h.ToHistoryItem()).ToList());
     }
 }

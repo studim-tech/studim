@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Studim.Api.Common.Result;
 using Studim.Api.Features.Auth;
-using Studim.Api.Features.Document.UpdateType;
 
 namespace Studim.Api.Features.Document.Type.Update;
 
@@ -11,7 +10,7 @@ public static class UpdateTypeEndpoint
     {
         app.MapPut("/types/{typeId:long}", async (
             [FromRoute] long typeId,
-            [FromBody] UpdateTypeRequest request,
+            [FromBody] DocumentTypeUpdateRequest request,
             [FromServices] IUpdateTypeHandler handler,
             CancellationToken ct) =>
         {
@@ -19,7 +18,7 @@ public static class UpdateTypeEndpoint
             return result.ToApiResult();
         })
         .WithTags("Document")
-        .Produces<UpdateTypeResponse>()
+        .Produces<DocumentTypeResponse>()
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
         .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);
     }

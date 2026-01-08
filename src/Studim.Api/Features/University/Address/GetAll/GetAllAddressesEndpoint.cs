@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Studim.Api.Common.Result;
+using Studim.Api.Features.Address;
 using Studim.Api.Features.Auth;
 
 namespace Studim.Api.Features.University.Address.GetAll;
@@ -17,7 +18,7 @@ public static class GetAllAddressesEndpoint
             return result.ToApiResult();
         })
         .WithTags("Universities")
-        .Produces<IEnumerable<GetUniversityAddressResponse>>()
+        .Produces<IEnumerable<AddressResponse>>()
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
         .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);
     }

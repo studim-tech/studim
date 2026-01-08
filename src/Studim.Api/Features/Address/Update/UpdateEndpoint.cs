@@ -10,7 +10,7 @@ public static class UpdateEndpoint
     {
         app.MapPut("/{id:long}", async (
             [FromRoute] long id,
-            [FromBody] UpdateAddressRequest request,
+            [FromBody] AddressUpdateRequest request,
             [FromServices] IUpdateAddressHandler handler,
             CancellationToken ct) =>
         {
@@ -18,7 +18,7 @@ public static class UpdateEndpoint
             return result.ToApiResult();
         })
         .WithTags("Addresses")
-        .Produces<UpdateAddressResponse>()
+        .Produces<AddressResponse>()
         .Produces<ProblemResponse>(StatusCodes.Status400BadRequest)
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
         .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);

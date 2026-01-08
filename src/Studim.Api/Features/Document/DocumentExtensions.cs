@@ -28,10 +28,11 @@ public static class DocumentExtensions
         services.AddScoped<IGetAllTypesHandler, GetAllTypesHandler>();
         services.AddScoped<ICreateTypeHandler, CreateTypeHandler>();
 
-        services.AddScoped<IValidator<CreateTypeRequest>, CreateTypeValidator>();
-        services.AddScoped<IValidator<UpdateTypeRequest>, UpdateTypeValidator>();
-        services.AddScoped<IValidator<UploadRequest>, UploadValidator>();
-        services.AddScoped<IValidator<UpdateStateRequest>, UpdateStateValidator>();
+        services.AddScoped<IValidator<DocumentTypeCreateRequest>, DocumentTypeCreateValidator>();
+        services.AddScoped<IValidator<DocumentTypeUpdateRequest>, DocumentTypeUpdateValidator>();
+        
+        services.AddScoped<IValidator<DocumentUploadRequest>, DocumentUploadValidator>();
+        services.AddScoped<IValidator<DocumentStateUpdateRequest>, DocumentUpdateStateValidator>();
     }
 
     public static void MapDocumentEndpoints(this IEndpointRouteBuilder app)

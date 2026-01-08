@@ -19,7 +19,7 @@ public static class GetAllEndpoint
             return response.ToApiResult();
         })
         .WithTags("Addresses")
-        .Produces<PaginatedResponse<AddressDto>>()
+        .Produces<PaginatedResponse<AddressListItem>>()
         .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);
     }
 }

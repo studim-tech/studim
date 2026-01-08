@@ -18,7 +18,7 @@ public static class GetMeHistoryEndpoint
             return result.ToApiResult();
         })
         .WithTags("Me")
-        .Produces<GetHistoryStudentStatusesResponse>()
+        .Produces<StudentStatusHistoryResponse>()
         .Produces<ProblemResponse>(StatusCodes.Status401Unauthorized)
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
         .RequireAuthorization(AuthExtensions.Policies.StudentOnly);

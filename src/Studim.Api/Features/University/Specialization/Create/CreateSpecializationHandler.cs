@@ -5,32 +5,23 @@ using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.University.Specialization.Create;
 
-public record CreateUniversitySpecializationRequest(
-    string Name);
-
-public record CreateUniversitySpecializationResponse(
-    long Id,
-    long UniversityId,
-    string Name,
-    DateTime CreatedAt);
-
 public interface ICreateSpecializationHandler
 {
     /// <summary>
     /// Handles the creation of a new specialization for a university.
     /// </summary>
-    Task<Result<CreateUniversitySpecializationResponse>> HandleAsync(
+    Task<Result<SpecializationResponse>> HandleAsync(
         long universityId,
-        CreateUniversitySpecializationRequest request,
+        SpecializationCreateRequest request,
         CancellationToken ct);
 }
 
 public class CreateSpecializationHandler(
-    IValidator<CreateUniversitySpecializationRequest> validator,
+    IValidator<SpecializationCreateRequest> validator,
     AppDbContext dbContext) : ICreateSpecializationHandler
 {
-    public async Task<Result<CreateUniversitySpecializationResponse>> HandleAsync(
-        long universityId, CreateUniversitySpecializationRequest request, CancellationToken ct)
+    public async Task<Result<SpecializationResponse>> HandleAsync(
+        long universityId, SpecializationCreateRequest request, CancellationToken ct)
     {
         var validationResult = await validator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)

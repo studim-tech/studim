@@ -7,41 +7,26 @@ using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Address.Me.Update;
 
-public record UpdateMeAddressRequest(
-    string? Street,
-    string? City,
-    string? State,
-    string? ZipCode,
-    string? Country);
-
-public record UpdateMeAddressResponse(
-    long Id,
-    string Street,
-    string City,
-    string State,
-    string ZipCode,
-    string Country);
-
 public interface IUpdateMeAddressHandler
 {
     /// <summary>
     /// Updates an address owned by the currently authenticated student.
     /// </summary>
-    Task<Result<UpdateMeAddressResponse>> HandleAsync(
+    Task<Result<AddressResponse>> HandleAsync(
         ClaimsPrincipal claims,
         long addressId,
-        UpdateMeAddressRequest request,
+        AddressUpdateRequest request,
         CancellationToken ct);
 }
 
 public class UpdateMeAddressHandler(
-    IValidator<UpdateMeAddressRequest> validator,
+    IValidator<AddressUpdateRequest> validator,
     AppDbContext dbContext) : IUpdateMeAddressHandler
 {
-    public async Task<Result<UpdateMeAddressResponse>> HandleAsync(
+    public async Task<Result<AddressResponse>> HandleAsync(
         ClaimsPrincipal claims,
         long addressId,
-        UpdateMeAddressRequest request,
+        AddressUpdateRequest request,
         CancellationToken ct)
     {
         var userId = claims.TryGetUserId();

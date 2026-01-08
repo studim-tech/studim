@@ -5,33 +5,23 @@ using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.University.Specialization.Update;
 
-public record UpdateSpecializationRequest(
-    string? Name);
-
-public record UpdateSpecializationResponse(
-    long Id,
-    long UniversityId,
-    string Name,
-    DateTime CreatedAt,
-    DateTime? UpdatedAt);
-
 public interface IUpdateSpecializationHandler
 {
     /// <summary>
     /// Handles the update of a specialization.
     /// </summary>
-    Task<Result<UpdateSpecializationResponse>> HandleAsync(
+    Task<Result<SpecializationResponse>> HandleAsync(
         long id,
-        UpdateSpecializationRequest request,
+        SpecializationUpdateRequest request,
         CancellationToken ct);
 }
 
 public class UpdateSpecializationHandler(
-    IValidator<UpdateSpecializationRequest> validator,
+    IValidator<SpecializationUpdateRequest> validator,
     AppDbContext dbContext) : IUpdateSpecializationHandler
 {
-    public async Task<Result<UpdateSpecializationResponse>> HandleAsync(
-        long id, UpdateSpecializationRequest request, CancellationToken ct)
+    public async Task<Result<SpecializationResponse>> HandleAsync(
+        long id, SpecializationUpdateRequest request, CancellationToken ct)
     {
         var validationResult = await validator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)
@@ -45,6 +35,6 @@ public class UpdateSpecializationHandler(
         specialization.Update(name: request.Name);
         
         await dbContext.SaveChangesAsync(ct);
-        return specialization.ToUpdateResponse();
+        return specialization.ToResponse();
     }
 }

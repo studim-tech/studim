@@ -6,32 +6,22 @@ using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Student.Status.Update;
 
-public record UpdateRequest(
-    StudentStatus Status, 
-    string? Comment = null);
-
-public record UpdateResponse(
-    long StudentId,
-    StudentStatus PreviousStatus,
-    StudentStatus CurrentStatus,
-    IReadOnlyList<StudentStatus> AllowedNextStatuses);
-
 public interface IUpdateStatusHandler
 {
     /// <summary>
     /// Updates the status of a student.
     /// </summary>
-    Task<Result<UpdateResponse>> HandleAsync(
+    Task<Result<StudentStatusUpdateResponse>> HandleAsync(
         long studentId, 
-        UpdateRequest request, 
+        StudentStatusUpdateRequest request, 
         CancellationToken ct);
 }
 
 public sealed class UpdateStatusHandler(
-    IValidator<UpdateRequest> validator, AppDbContext dbContext) : IUpdateStatusHandler
+    IValidator<StudentStatusUpdateRequest> validator, AppDbContext dbContext) : IUpdateStatusHandler
 {
-    public async Task<Result<UpdateResponse>> HandleAsync(
-        long studentId, UpdateRequest request, CancellationToken ct)
+    public async Task<Result<StudentStatusUpdateResponse>> HandleAsync(
+        long studentId, StudentStatusUpdateRequest request, CancellationToken ct)
     {
         var validationResult = await validator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)
@@ -49,6 +39,6 @@ public sealed class UpdateStatusHandler(
         await dbContext.SaveChangesAsync(ct);
 
         var allowedNextStatuses = student.GetAllowedNextStatuses();
-        return student.ToResponse(previousStatus, allowedNextStatuses);
+        return student.ToStatusUpdateResponse(previousStatus, allowedNextStatuses);
     }
 }

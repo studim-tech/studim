@@ -30,6 +30,7 @@ builder.Services.AddUniversityServices();
 
 var app = builder.Build();
 await app.ApplyMigrationsAsync();
+await app.ApplySeedDataAsync();
 
 app.UseSwaggerInDevelopment();
 app.UseCorsPolicy();

@@ -18,7 +18,7 @@ public static class GetMeNextStatesEndpoint
             return result.ToApiResult();
         })
         .WithTags("Me")
-        .Produces<GetNextStudentStatusesResponse>()
+        .Produces<StudentStatusNextResponse>()
         .Produces<ProblemResponse>(StatusCodes.Status401Unauthorized)
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
         .RequireAuthorization(AuthExtensions.Policies.StudentOnly);

@@ -1,43 +1,28 @@
 using FluentValidation;
 using Studim.Api.Common.Result;
 using Studim.Api.Domain;
+using Studim.Api.Features.Address;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.University.Address.Create;
-
-public record CreateUniversityAddressRequest(
-    string Street,
-    string City,
-    string State,
-    string ZipCode,
-    string Country);
-
-public record CreateUniversityAddressResponse(
-    long Id,
-    AddressType Type,
-    string Street,
-    string City,
-    string State,
-    string ZipCode,
-    string Country);
 
 public interface ICreateUniversityAddressHandler
 {
     /// <summary>
     /// Handles the creation of a new address for a university.
     /// </summary>
-    Task<Result<CreateUniversityAddressResponse>> HandleAsync(
+    Task<Result<AddressResponse>> HandleAsync(
         long universityId,
-        CreateUniversityAddressRequest request,
+        AddressCreateRequest request,
         CancellationToken ct);
 }
 
 public class CreateAddressHandler(
-    IValidator<CreateUniversityAddressRequest> validator,
+    IValidator<AddressCreateRequest> validator,
     AppDbContext dbContext) : ICreateUniversityAddressHandler
 {
-    public async Task<Result<CreateUniversityAddressResponse>> HandleAsync(
-        long universityId, CreateUniversityAddressRequest request, CancellationToken ct)
+    public async Task<Result<AddressResponse>> HandleAsync(
+        long universityId, AddressCreateRequest request, CancellationToken ct)
     {
         var validationResult = await validator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)
@@ -48,7 +33,8 @@ public class CreateAddressHandler(
         if (university is null)
             return UniversityErrors.NotFound();
 
-        var address = request.ToDomain(universityId);
+        var address = request.ToDomain(
+            universityId: universityId);
 
         dbContext.Addresses.Add(address);
         await dbContext.SaveChangesAsync(ct);
