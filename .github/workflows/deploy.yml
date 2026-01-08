@@ -1,7 +1,10 @@
 name: Deploy to Production
 
 on:
-  push:
+  workflow_run:
+    workflows: ["Build and Push Docker Images"]
+    types:
+      - completed
     branches:
       - main
   workflow_dispatch:
@@ -9,11 +12,23 @@ on:
 jobs:
   deploy:
     runs-on: self-hosted
+    # Only deploy if build workflow succeeded
+    if: ${{ github.event.workflow_run.conclusion == 'success' || github.event_name == 'workflow_dispatch' }}
     environment:
       name: production
       url: https://app.vsakhnenko.uk
     
     steps:
+      - name: Check Build Status
+        if: github.event_name == 'workflow_run'
+        run: |
+          echo "🔍 Build workflow completed with status: ${{ github.event.workflow_run.conclusion }}"
+          if [ "${{ github.event.workflow_run.conclusion }}" != "success" ]; then
+            echo "❌ Build workflow did not succeed. Skipping deployment."
+            exit 1
+          fi
+          echo "✅ Build workflow succeeded. Proceeding with deployment."
+      
       - name: Get Latest Image Tag from Docker Hub
         id: tag
         run: |
