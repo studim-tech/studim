@@ -94,7 +94,7 @@ jobs:
           export FRONTEND_IMAGE="${{ env.FRONTEND_IMAGE }}"
           
           # Stop and remove only app containers (not infrastructure)
-          docker-compose -f docker-compose.prod.yaml stop backend frontend
+          docker rm -f studim_frontend studim_backend 2>/dev/null || true
           docker-compose -f docker-compose.prod.yaml rm -f backend frontend
           
           # Start app containers (infrastructure keeps running)
