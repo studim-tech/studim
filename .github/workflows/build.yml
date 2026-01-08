@@ -114,7 +114,7 @@ jobs:
       - name: Deploy to Production
         run: |
           set -e
-          cd /home/vlad/studim/study-crm
+          cd /deployment
           
           TAG="${{ needs.build-images.outputs.image-tag }}"
           echo "🏷️ Deploying tag: $TAG"
@@ -129,11 +129,16 @@ jobs:
           echo "🐳 Pulling new images..."
           docker-compose -f docker-compose.prod.yaml pull frontend backend
           
-          echo "🛑 Stopping all containers..."
-          docker-compose -f docker-compose.prod.yaml down --remove-orphans
+          echo "🔄 Recreating containers..."
+          # Stop and remove containers
+          docker rm -f studim_frontend studim_backend 2>/dev/null || true
+          docker-compose -f docker-compose.prod.yaml rm -f backend frontend
           
-          echo "🚀 Starting services..."
-          docker-compose -f docker-compose.prod.yaml up -d
+          # Ensure network exists
+          docker network create studim_network 2>/dev/null || true
+          
+          # Start services
+          docker-compose -f docker-compose.prod.yaml up -d backend frontend
           
           echo "🧹 Cleaning up..."
           docker image prune -f
