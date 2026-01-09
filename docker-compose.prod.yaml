@@ -26,6 +26,12 @@
       # CORS
       - Cors__AllowedOrigins__0=${FRONTEND_URL}
       
+      # RabbitMQ
+      - RabbitMQ__Host=${RABBITMQ_HOST:-rabbitmq}
+      - RabbitMQ__Port=${RABBITMQ_PORT:-5672}
+      - RabbitMQ__Username=${RABBITMQ_DEFAULT_USER}
+      - RabbitMQ__Password=${RABBITMQ_DEFAULT_PASS}
+      
       # ASP.NET Environment
       - ASPNETCORE_ENVIRONMENT=Production
       - ASPNETCORE_URLS=http://+:8080
@@ -39,24 +45,6 @@
       timeout: 10s
       retries: 3
       start_period: 40s
-
-  rabbitmq:
-    image: rabbitmq:3.12-management
-    container_name: studim_rabbitmq_dev
-    restart: unless-stopped
-    ports:
-      - "5672:5672"
-      - "15672:15672"
-    environment:
-      RABBITMQ_DEFAULT_USER: "guest" # todo: configure for production overiding
-      RABBITMQ_DEFAULT_PASS: "guest" # todo: configure for production overiding
-    volumes:
-      - rabbitmq-data:/var/lib/rabbitmq
-    healthcheck:
-      test: rabbitmq-diagnostics -q ping
-      interval: 10s
-      timeout: 5s
-      retries: 5
 
   frontend:
     container_name: studim_frontend
