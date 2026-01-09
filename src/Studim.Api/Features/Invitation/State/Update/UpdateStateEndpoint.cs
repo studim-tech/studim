@@ -7,8 +7,8 @@ public static class UpdateStateEndpoint
 {
     public static void MapUpdateStateEndpoint(this IEndpointRouteBuilder app)
     {
-        app.MapPatch("/{id:long}/states", async (
-            [FromRoute] long id,
+        app.MapPatch("/{id:guid}/states", async (
+            [FromRoute] Guid id,
             [FromBody] InvitationStateUpdateRequest request,
             [FromServices] IUpdateStateHandler handler,
             CancellationToken ct) =>

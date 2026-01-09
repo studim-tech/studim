@@ -1,5 +1,6 @@
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using Studim.Api.Common.Messaging.Events;
 using Studim.Api.Common.Result;
 using Studim.Api.Domain;
 using Studim.Api.Infrastructure;
@@ -38,10 +39,24 @@ internal sealed class CreateHandler(
             return InvitationErrors.EmailAlreadyInvited(email);
 
         var invitation = request.ToDomain();
-
+        
         dbContext.Invitations.Add(invitation);
+        dbContext.OutboxMessages.Add(
+            OutboxMessage.Create(
+                content: new EmailNotificationEvent(
+                    Email: invitation.Email,
+                    OccurredAt: DateTime.UtcNow,
+                    Data: new Dictionary<string, string>
+                    {
+                        { "InvitationId", invitation.Id.ToString() },
+                        
+                        // Link we don't need because we handle it during login, we validate invitation by email there
+                        // { "Link", $"https://studim.example.com/invitations/accept?token={invitation.Token}" }
+                    },
+                    Type: nameof(Domain.Invitation)),
+                type: nameof(EmailNotificationEvent)));
+        
         await dbContext.SaveChangesAsync(ct);
-
         return invitation.ToResponse();
     }
 }

@@ -11,6 +11,10 @@ using Studim.Api.Features.User;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.BindRabbitMqSettings(builder.Configuration);
+
+builder.Services.AddRabbitMqPublisher(builder.Configuration);
+builder.Services.AddWorkers(builder.Configuration);
 builder.Services.AddSwagger(builder.Configuration);
 builder.Services.AddCorsPolicy(builder.Configuration);
 builder.Services.AddDatabase(builder.Configuration);

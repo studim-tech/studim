@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Extensions;
 using Studim.Api.Common.Interfaces;
 using Studim.Api.Common.Result;
+using Studim.Api.Features.Auth;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Document.Me.Upload;

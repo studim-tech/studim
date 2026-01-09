@@ -7,14 +7,14 @@ public sealed record InvitationCreateRequest(
     UserRole Role);
 
 public sealed record InvitationResponse(
-    long Id,
+    Guid Id,
     string Email,
     InvitationState State,
     UserRole Role,
     DateTime ExpiresAt);
 
 public record InvitationListItem(
-    long Id,
+    Guid Id,
     string Email,
     InvitationState State,
     UserRole Role,
@@ -26,6 +26,6 @@ public record InvitationStateUpdateRequest(
     InvitationState State);
 
 public record InvitationStateUpdateResponse(
-    long Id,
+    Guid Id,
     InvitationState State,
     DateTime? UpdatedAt);

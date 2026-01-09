@@ -15,7 +15,7 @@ public interface IUpdateStateHandler
     /// <param name="ct"></param>
     /// <returns></returns>
     Task<Result<InvitationStateUpdateResponse>> HandleAsync(
-        long id, 
+        Guid id, 
         InvitationStateUpdateRequest request,
         CancellationToken ct);
 }
@@ -25,7 +25,7 @@ public class UpdateStateHandler(
     AppDbContext dbContext) : IUpdateStateHandler
 {
     public async Task<Result<InvitationStateUpdateResponse>> HandleAsync(
-        long id, InvitationStateUpdateRequest request,
+        Guid id, InvitationStateUpdateRequest request,
         CancellationToken ct)
     {
         var validationResult = await validator.ValidateAsync(request, ct);

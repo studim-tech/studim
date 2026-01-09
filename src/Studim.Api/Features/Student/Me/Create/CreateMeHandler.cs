@@ -2,6 +2,7 @@ using System.Security.Claims;
 using FluentValidation;
 using Studim.Api.Common.Extensions;
 using Studim.Api.Common.Result;
+using Studim.Api.Features.Auth;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Student.Me.Create;

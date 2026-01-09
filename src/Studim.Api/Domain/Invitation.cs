@@ -32,7 +32,7 @@ public class Invitation
         [InvitationState.Cancelled] = []
     };
     
-    public long Id { get; init; }
+    public Guid Id { get; init; }
     
     [Required]
     [MaxLength(255)]
