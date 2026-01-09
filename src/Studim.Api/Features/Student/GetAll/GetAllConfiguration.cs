@@ -21,15 +21,30 @@ public class StudentFilterConfiguration : FilterConfiguration<Domain.Student>
     protected override void Configure()
     {
         MapFilter("firstName", s => s.FirstName)
-            .AllowOperators(FilterOperator.Equal)
+            .AllowOperators(
+                FilterOperator.Contains,
+                FilterOperator.Equal,
+                FilterOperator.Contains,
+                FilterOperator.StartsWith,
+                FilterOperator.EndsWith)
             .AllowStringOperators();
         
         MapFilter("lastName", s => s.LastName)
-            .AllowOperators(FilterOperator.Equal)
+            .AllowOperators(
+                FilterOperator.Contains,
+                FilterOperator.Equal,
+                FilterOperator.Contains,
+                FilterOperator.StartsWith,
+                FilterOperator.EndsWith)
             .AllowStringOperators();
         
         MapFilter("email", s => s.User!.Email)
-            .AllowOperators(FilterOperator.Equal, FilterOperator.In)
+            .AllowOperators(
+                FilterOperator.Contains,
+                FilterOperator.Equal,
+                FilterOperator.Contains,
+                FilterOperator.StartsWith,
+                FilterOperator.EndsWith)
             .AllowStringOperators();
     }
 }

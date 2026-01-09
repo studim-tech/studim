@@ -109,6 +109,7 @@ public static class DatabaseExtensions
         dbContext.DocumentTypes.AddRange(documentTypes);
         await dbContext.SaveChangesAsync();
     }
+
     
     #region Seed DTOs
     

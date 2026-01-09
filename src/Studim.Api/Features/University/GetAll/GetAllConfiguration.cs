@@ -19,6 +19,13 @@ public class UniversityFilterConfiguration : FilterConfiguration<Domain.Universi
 {
     protected override void Configure()
     {
-        MapFilter("name", u => u.Name);
+        MapFilter("name", u => u.Name)
+            .AllowOperators(
+                FilterOperator.Contains,
+                FilterOperator.Equal,
+                FilterOperator.Contains,
+                FilterOperator.StartsWith,
+                FilterOperator.EndsWith)
+            .AllowStringOperators();
     }
 }

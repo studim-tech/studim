@@ -22,18 +22,41 @@ public class EnrollmentFilterConfiguration : FilterConfiguration<Domain.Enrollme
 {
     protected override void Configure()
     {
-        MapFilter("studentId", e => e.StudentId);
-        MapFilter("universityId", e => e.UniversityId);
-        MapFilter("universityName", e => e.University!.Name);
+        MapFilter("studentId", e => e.StudentId)
+            .AllowOperators(FilterOperator.Equal, FilterOperator.In);
+        
+        MapFilter("universityId", e => e.UniversityId)
+            .AllowOperators(FilterOperator.Equal, FilterOperator.In);
+        
+        MapFilter("status", e => e.Status)
+            .AllowOperators(FilterOperator.Equal, FilterOperator.In);
+        
+        MapFilter("universityName", e => e.University!.Name)
+            .AllowOperators(
+                FilterOperator.Contains,
+                FilterOperator.Equal,
+                FilterOperator.Contains,
+                FilterOperator.StartsWith,
+                FilterOperator.EndsWith)
+            .AllowStringOperators();
         
         MapFilter("studentFirstName", d => d.Student!.FirstName)
-            .AllowOperators(FilterOperator.Equal)
+            .AllowOperators(
+                FilterOperator.Contains,
+                FilterOperator.Equal,
+                FilterOperator.Contains,
+                FilterOperator.StartsWith,
+                FilterOperator.EndsWith)
             .AllowStringOperators();
         
         MapFilter("studentLastName", d => d.Student!.LastName)
-            .AllowOperators(FilterOperator.Equal)
+            .AllowOperators(
+                FilterOperator.Contains,
+                FilterOperator.Equal,
+                FilterOperator.Contains,
+                FilterOperator.StartsWith,
+                FilterOperator.EndsWith)
             .AllowStringOperators();
-        
-        MapFilter("status", e => e.Status);
+
     }
 }
