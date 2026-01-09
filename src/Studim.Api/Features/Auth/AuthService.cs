@@ -75,15 +75,5 @@ public class AuthService(AppDbContext dbContext) : IExternalAuthService
         
         identity.AddClaim(new Claim(AuthExtensions.CustomClaimTypes.UserId, user.Id.ToString()));
         identity.AddClaim(new Claim(ClaimTypes.Role, user.Role.ToString()));
-
-        switch (user.Role)
-        {
-            case UserRole.Student when user.Student is not null:
-                identity.AddClaim(new Claim(AuthExtensions.CustomClaimTypes.StudentId, user.Student.Id.ToString()));
-                break;
-            case UserRole.Curator when user.Curator is not null:
-                identity.AddClaim(new Claim(AuthExtensions.CustomClaimTypes.CuratorId, user.Curator.Id.ToString()));
-                break;
-        }
     }
 }
