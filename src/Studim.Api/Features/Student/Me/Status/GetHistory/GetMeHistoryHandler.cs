@@ -13,20 +13,20 @@ public interface IGetMeHistoryHandler
     /// <summary>
     /// Gets the status change history for the current user's student profile.
     /// </summary>
-    Task<Result<GetHistoryResponse>> HandleAsync(
+    Task<Result<StudentStatusHistoryResponse>> HandleAsync(
         ClaimsPrincipal claims,
         CancellationToken ct);
 }
 
 public class GetMeHistoryHandler(AppDbContext dbContext) : IGetMeHistoryHandler
 {
-    public async Task<Result<GetHistoryResponse>> HandleAsync(
+    public async Task<Result<StudentStatusHistoryResponse>> HandleAsync(
         ClaimsPrincipal claims,
         CancellationToken ct)
     {
         var userId = claims.TryGetUserId();
         if (userId is null)
-            return AuthErrors.UserNotFound();
+            return AuthErrors.UserNotAuthorized();
 
         var student = await dbContext.Students
             .AsNoTracking()
@@ -41,7 +41,7 @@ public class GetMeHistoryHandler(AppDbContext dbContext) : IGetMeHistoryHandler
             .OrderByDescending(h => h.CreatedAt)
             .ToListAsync(ct);
 
-        return new GetHistoryResponse(
-            history.Select(h => h.ToResponse()).ToList());
+        return new StudentStatusHistoryResponse(
+            history.Select(h => h.ToHistoryItem()).ToList());
     }
 }

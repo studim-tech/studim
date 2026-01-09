@@ -1,0 +1,62 @@
+﻿[
+  {
+    "id": 1,
+    "name": "Паспорт",
+    "code": "PASSPORT",
+    "description": "Копія закордонного паспорта"
+  },
+  {
+    "id": 2,
+    "name": "Атестат",
+    "code": "CERTIFICATE",
+    "description": "Атестат про повну загальну середню освіту"
+  },
+  {
+    "id": 3,
+    "name": "Диплом бакалавра",
+    "code": "BACHELOR_DIPLOMA",
+    "description": "Диплом бакалавра з додатком"
+  },
+  {
+    "id": 4,
+    "name": "Диплом магістра",
+    "code": "MASTER_DIPLOMA",
+    "description": "Диплом магістра з додатком"
+  },
+  {
+    "id": 5,
+    "name": "Фотографія",
+    "code": "PHOTO",
+    "description": "Фотографія 3x4 см"
+  },
+  {
+    "id": 6,
+    "name": "Медична довідка",
+    "code": "MEDICAL_CERT",
+    "description": "Медична довідка про стан здоров'я"
+  },
+  {
+    "id": 7,
+    "name": "Мотиваційний лист",
+    "code": "MOTIVATION_LETTER",
+    "description": "Мотиваційний лист для вступу"
+  },
+  {
+    "id": 8,
+    "name": "Сертифікат мови",
+    "code": "LANGUAGE_CERT",
+    "description": "Сертифікат володіння іноземною мовою"
+  },
+  {
+    "id": 9,
+    "name": "Рекомендаційний лист",
+    "code": "RECOMMENDATION",
+    "description": "Рекомендаційний лист від викладача або роботодавця"
+  },
+  {
+    "id": 10,
+    "name": "Свідоцтво про народження",
+    "code": "BIRTH_CERT",
+    "description": "Копія свідоцтва про народження"
+  }
+]

@@ -1,12 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Result;
-using Studim.Api.Domain;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Document.State.GetNext;
-
-public record GetNextStatesResponse(
-    IReadOnlyList<DocumentState> States);
 
 public interface IGetNextStateHandler
 {
@@ -16,22 +12,22 @@ public interface IGetNextStateHandler
     /// <param name="documentId"></param>
     /// <param name="ct"></param>
     /// <returns></returns>
-    Task<Result<GetNextStatesResponse>> HandleAsync(
+    Task<Result<DocumentStateNextResponse>> HandleAsync(
         long documentId, CancellationToken ct);
 }
 
 public class GetNextStatesHandler(AppDbContext dbContext)  : IGetNextStateHandler
 {
-    public async Task<Result<GetNextStatesResponse>> HandleAsync(long documentId, CancellationToken ct)
+    public async Task<Result<DocumentStateNextResponse>> HandleAsync(long documentId, CancellationToken ct)
     {
         var document = await dbContext.Documents
             .AsNoTracking()
             .FirstOrDefaultAsync(d => d.Id == documentId, ct);
 
         if (document is null)
-            return DocumentErrors.DocumentNotFound(documentId);
+            return DocumentErrors.NotFound(documentId);
 
-        return new GetNextStatesResponse(
+        return new DocumentStateNextResponse(
             document.GetAllowedNextStates());
     }
 }

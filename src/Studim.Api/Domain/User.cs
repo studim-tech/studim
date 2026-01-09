@@ -50,7 +50,7 @@ public class User
     public string ExternalProviderId { get; private init; } = null!;
     
     [Required]
-    public long InvitationId { get; private init; }
+    public Guid InvitationId { get; private init; }
     
     public DateTime CreatedAt { get; private init; }
     public DateTime? UpdatedAt { get; private set; }
@@ -82,7 +82,7 @@ public class User
         UserRole role,
         ExternalProvider provider,
         string externalProviderId,
-        long invitationId)
+        Guid invitationId)
     {
         var now = DateTime.UtcNow;
         return new User

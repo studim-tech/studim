@@ -297,11 +297,9 @@ namespace Studim.Api.Migrations
 
             modelBuilder.Entity("Studim.Api.Domain.Invitation", b =>
                 {
-                    b.Property<long>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+                        .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -329,6 +327,43 @@ namespace Studim.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("Invitations");
+                });
+
+            modelBuilder.Entity("Studim.Api.Domain.OutboxMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("Error")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<DateTime>("OccurredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("RetryCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("State")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("OutboxMessages");
                 });
 
             modelBuilder.Entity("Studim.Api.Domain.Specialization", b =>
@@ -475,8 +510,8 @@ namespace Studim.Api.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
-                    b.Property<long>("InvitationId")
-                        .HasColumnType("bigint");
+                    b.Property<Guid>("InvitationId")
+                        .HasColumnType("uuid");
 
                     b.Property<DateTime?>("LastLoginAt")
                         .HasColumnType("timestamp with time zone");
@@ -581,7 +616,7 @@ namespace Studim.Api.Migrations
             modelBuilder.Entity("Studim.Api.Domain.EnrollmentStatusHistory", b =>
                 {
                     b.HasOne("Studim.Api.Domain.Enrollment", "Enrollment")
-                        .WithMany("StatusHistories")
+                        .WithMany("StatusHistory")
                         .HasForeignKey("EnrollmentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -640,7 +675,7 @@ namespace Studim.Api.Migrations
 
             modelBuilder.Entity("Studim.Api.Domain.Enrollment", b =>
                 {
-                    b.Navigation("StatusHistories");
+                    b.Navigation("StatusHistory");
                 });
 
             modelBuilder.Entity("Studim.Api.Domain.Student", b =>

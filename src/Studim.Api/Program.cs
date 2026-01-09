@@ -3,12 +3,18 @@ using Studim.Api.Features.Address;
 using Studim.Api.Features.Auth;
 using Studim.Api.Features.Curator;
 using Studim.Api.Features.Document;
+using Studim.Api.Features.Enrollment;
 using Studim.Api.Features.Invitation;
 using Studim.Api.Features.Student;
+using Studim.Api.Features.University;
 using Studim.Api.Features.User;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.BindRabbitMqSettings(builder.Configuration);
+
+builder.Services.AddRabbitMqPublisher(builder.Configuration);
+builder.Services.AddWorkers(builder.Configuration);
 builder.Services.AddSwagger(builder.Configuration);
 builder.Services.AddCorsPolicy(builder.Configuration);
 builder.Services.AddDatabase(builder.Configuration);
@@ -23,9 +29,12 @@ builder.Services.AddCuratorServices();
 builder.Services.AddInvitationServices();
 builder.Services.AddDocumentServices();
 builder.Services.AddAddressServices();
+builder.Services.AddEnrollmentServices();
+builder.Services.AddUniversityServices();
 
 var app = builder.Build();
 await app.ApplyMigrationsAsync();
+await app.ApplySeedDataAsync();
 
 app.UseSwaggerInDevelopment();
 app.UseCorsPolicy();
@@ -42,6 +51,8 @@ app.MapCuratorEndpoints();
 app.MapInvitationEndpoints();
 app.MapDocumentEndpoints();
 app.MapAddressEndpoints();
+app.MapEnrollmentEndpoints();
+app.MapUniversityEndpoints();
 
 app.Run();
 

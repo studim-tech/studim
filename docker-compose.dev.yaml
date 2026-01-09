@@ -28,13 +28,11 @@
     volumes:
       - ./src/Studim.Client.Ui:/app
       - /app/node_modules
-    environment:
-      - VITE_API_URL=http://localhost:5049
-      - VITE_ENV=docker
+    env_file:
+      - ./src/Studim.Client.Ui/.env.docker
     depends_on:
       - backend
     restart: unless-stopped
-
 
   backend:
     container_name: studim_backend_dev
@@ -52,7 +50,25 @@
       postgres:
         condition: service_healthy
     restart: unless-stopped
-  
+    
+  rabbitmq:
+    image: rabbitmq:3.12-management
+    container_name: studim_rabbitmq_dev
+    restart: unless-stopped
+    ports:
+      - "5672:5672"   
+      - "15672:15672" 
+    environment:
+      RABBITMQ_DEFAULT_USER: "guest"
+      RABBITMQ_DEFAULT_PASS: "guest"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: rabbitmq-diagnostics -q ping
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      
   minio:
     image: minio/minio
     command: server /data --console-address ":9001"
@@ -62,9 +78,25 @@
     environment:
       MINIO_ROOT_USER: admin
       MINIO_ROOT_PASSWORD: password123
+      # is it possible to create bucket on startup?
     volumes:
-      - minio_data:/data 
+      - minio_data:/data
+
+#  minio-init:
+#    image: minio/mc
+#    depends_on:
+#      - minio
+#    entrypoint: >
+#      /bin/sh -c "
+#      until mc alias set myminio http://minio:9000 admin password123; do
+#        echo 'Waiting for MinIO...';
+#        sleep 2;
+#      done;
+#      mc mb --ignore-existing myminio/my-bucket;
+#      mc policy set public myminio/my-bucket;
+#      exit 0;"
   
 volumes:
   db_data_dev:
   minio_data:
+  rabbitmq-data:

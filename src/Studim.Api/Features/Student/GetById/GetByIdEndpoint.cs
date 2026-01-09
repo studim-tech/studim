@@ -17,7 +17,7 @@ public static class GetByIdEndpoint
             return response.ToApiResult();
         })
         .WithTags("Students")
-        .Produces<GetByIdResponse>()
+        .Produces<StudentResponse>()
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
         .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);
     }

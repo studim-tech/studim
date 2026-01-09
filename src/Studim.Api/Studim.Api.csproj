@@ -12,6 +12,7 @@
     </ItemGroup>
 
     <ItemGroup>
+        <PackageReference Include="RabbitMQ.Client" Version="6.8.1" />
         <PackageReference Include="FluentValidation" Version="12.1.1" />
         <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.1.1" />
         <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.1" />
@@ -30,8 +31,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="Features\Address\Me\" />
       <Folder Include="Features\Auth\Login\Facebook\" />
-      <Folder Include="Features\University\Address\" />
+      <Folder Include="Migrations\" />
     </ItemGroup>
 </Project>

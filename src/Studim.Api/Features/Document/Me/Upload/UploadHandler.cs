@@ -1,27 +1,14 @@
 using System.Security.Claims;
 using FluentValidation;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Extensions;
 using Studim.Api.Common.Interfaces;
 using Studim.Api.Common.Result;
+using Studim.Api.Features.Auth;
+using Studim.Api.Features.Student;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Document.Me.Upload;
-
-public record UploadRequest(
-    long TypeId,
-    IFormFile File);
-
-public record UploadResponse(
-    long Id,
-    long StudentId,
-    long TypeId,
-    string FileName,
-    string ContentType,
-    long SizeInBytes,
-    Domain.DocumentState State,
-    DateTime CreatedAt);
 
 public interface IUploadHandler
 {
@@ -32,25 +19,25 @@ public interface IUploadHandler
     /// <param name="request"></param>
     /// <param name="ct"></param>
     /// <returns></returns>
-    Task<Result<UploadResponse>> HandleAsync(
+    Task<Result<DocumentResponse>> HandleAsync(
         ClaimsPrincipal claims,
-        UploadRequest request,
+        DocumentUploadRequest request,
         CancellationToken ct);
 }
 
 public class UploadHandler(
-    IValidator<UploadRequest> validator,
+    IValidator<DocumentUploadRequest> validator,
     AppDbContext dbContext,
     IFileStorage fileStorage) : IUploadHandler
 {
-    public async Task<Result<UploadResponse>> HandleAsync(
+    public async Task<Result<DocumentResponse>> HandleAsync(
         ClaimsPrincipal claims,
-        UploadRequest request,
+        DocumentUploadRequest request,
         CancellationToken ct)
     {
         var userId = claims.TryGetUserId();
         if (userId is null)
-            return AuthErrors.UserNotFound();
+            return AuthErrors.UserNotAuthorized();
         
         var validationResult = await validator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)
@@ -60,7 +47,7 @@ public class UploadHandler(
             .AsNoTracking()
             .FirstOrDefaultAsync(s => s.UserId == userId.Value, ct);
         if (student is null)
-            return DocumentErrors.StudentNotFound();
+            return StudentErrors.NotFound();
         
         await using var stream = request.File.OpenReadStream();
         var uploadResult = await fileStorage.UploadAsync(

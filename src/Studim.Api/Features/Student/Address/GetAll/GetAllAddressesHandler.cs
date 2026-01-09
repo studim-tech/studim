@@ -1,32 +1,23 @@
 using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Result;
-using Studim.Api.Domain;
+using Studim.Api.Features.Address;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Student.Address.GetAll;
-
-public record GetStudentAddressResponse(
-    long Id,
-    AddressType Type,
-    string Street,
-    string City,
-    string State,
-    string ZipCode,
-    string Country);
 
 public interface IGetAllAddressesHandler
 {
     /// <summary>
     /// Gets all addresses for a specific student.
     /// </summary>
-    Task<Result<IEnumerable<GetStudentAddressResponse>>> HandleAsync(
+    Task<Result<IEnumerable<AddressListItem>>> HandleAsync(
         long studentId,
         CancellationToken ct);
 }
 
 public class GetAllAddressesHandler(AppDbContext dbContext) : IGetAllAddressesHandler
 {
-    public async Task<Result<IEnumerable<GetStudentAddressResponse>>> HandleAsync(
+    public async Task<Result<IEnumerable<AddressListItem>>> HandleAsync(
         long studentId,
         CancellationToken ct)
     {
@@ -37,7 +28,7 @@ public class GetAllAddressesHandler(AppDbContext dbContext) : IGetAllAddressesHa
 
         var addresses = await dbContext.Addresses
             .Where(a => a.StudentId == studentId)
-            .Select(a => a.ToResponse())
+            .Select(a => a.ToListItem())
             .ToListAsync(ct);
 
         return addresses;

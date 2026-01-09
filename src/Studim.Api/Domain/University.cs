@@ -26,4 +26,24 @@ public class University
     public virtual ICollection<Specialization> Specializations { get; init; } = [];
 
     #endregion
+
+    #region Factory Methods
+
+    public static University Create(string name) => new()
+    {
+        Name = name,
+        CreatedAt = DateTime.UtcNow
+    };
+
+    #endregion
+
+    #region Domain Methods
+
+    public void Update(string? name)
+    {
+        Name = name?.Trim() ?? Name;
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    #endregion
 }

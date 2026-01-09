@@ -1,21 +1,11 @@
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using Studim.Api.Common.Messaging.Events;
 using Studim.Api.Common.Result;
 using Studim.Api.Domain;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Invitation.Create;
-
-public sealed record CreateInvitationRequest(
-    string Email, 
-    UserRole Role);
-
-public sealed record CreateInvitationResponse(
-    long Id, 
-    string Email, 
-    InvitationState State, 
-    UserRole Role,
-    DateTime ExpiresAt);
 
 public interface ICreateHandler
 {
@@ -25,17 +15,17 @@ public interface ICreateHandler
     /// <param name="request"></param>
     /// <param name="сt"></param>
     /// <returns></returns>
-    Task<Result<CreateInvitationResponse>> HandleAsync(
-        CreateInvitationRequest request, 
+    Task<Result<InvitationResponse>> HandleAsync(
+        InvitationCreateRequest request, 
         CancellationToken сt);
 }
 
 internal sealed class CreateHandler(
-    IValidator<CreateInvitationRequest> validator,
+    IValidator<InvitationCreateRequest> validator,
     AppDbContext dbContext) : ICreateHandler
 {
-    public async Task<Result<CreateInvitationResponse>> HandleAsync(
-        CreateInvitationRequest request, CancellationToken ct)
+    public async Task<Result<InvitationResponse>> HandleAsync(
+        InvitationCreateRequest request, CancellationToken ct)
     {
         var validationResult = await validator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)
@@ -49,10 +39,24 @@ internal sealed class CreateHandler(
             return InvitationErrors.EmailAlreadyInvited(email);
 
         var invitation = request.ToDomain();
-
+        
         dbContext.Invitations.Add(invitation);
+        dbContext.OutboxMessages.Add(
+            OutboxMessage.Create(
+                content: new EmailNotificationEvent(
+                    Email: invitation.Email,
+                    OccurredAt: DateTime.UtcNow,
+                    Data: new Dictionary<string, string>
+                    {
+                        { "InvitationId", invitation.Id.ToString() },
+                        
+                        // Link we don't need because we handle it during login, we validate invitation by email there
+                        // { "Link", $"https://studim.example.com/invitations/accept?token={invitation.Token}" }
+                    },
+                    Type: nameof(Domain.Invitation)),
+                type: nameof(EmailNotificationEvent)));
+        
         await dbContext.SaveChangesAsync(ct);
-
         return invitation.ToResponse();
     }
 }

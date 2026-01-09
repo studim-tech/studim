@@ -1,19 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Result;
-using Studim.Api.Domain;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Document.State.GetHistory;
-
-// can be common dto
-public record StateHistoryResponse(
-    long Id,
-    DocumentState FromStatus,
-    DocumentState ToStatus,
-    DateTime CreatedAt);
-
-public record GetHistoryStatesResponse(
-    IReadOnlyList<StateHistoryResponse> History);
 
 public interface IGetHistoryStateMapper
 { 
@@ -23,20 +12,20 @@ public interface IGetHistoryStateMapper
     /// <param name="documentId"></param>
     /// <param name="ct"></param>
     /// <returns></returns>
-    Task<Result<GetHistoryStatesResponse>> HandleAsync(
+    Task<Result<DocumentStateHistoryResponse>> HandleAsync(
         long documentId, CancellationToken ct);
 }
 
 public class GetHistoryStatesHandler(AppDbContext dbContext) : IGetHistoryStateMapper
 {
-    public async Task<Result<GetHistoryStatesResponse>> HandleAsync(
+    public async Task<Result<DocumentStateHistoryResponse>> HandleAsync(
         long documentId, CancellationToken ct)
     {
         var documentExists = await dbContext.Documents
             .AsNoTracking()
             .AnyAsync(d => d.Id == documentId, ct);
         if (!documentExists)
-            return DocumentErrors.DocumentNotFound(documentId);
+            return DocumentErrors.NotFound(documentId);
 
         var history = await dbContext.DocumentStateHistory
             .AsNoTracking()
@@ -44,7 +33,7 @@ public class GetHistoryStatesHandler(AppDbContext dbContext) : IGetHistoryStateM
             .OrderByDescending(h => h.CreatedAt)
             .ToListAsync(ct);
 
-        return new GetHistoryStatesResponse(
-            history.Select(h => h.ToResponse()).ToList());
+        return new DocumentStateHistoryResponse(
+            history.Select(h => h.ToHistoryItem()).ToList());
     }
 }

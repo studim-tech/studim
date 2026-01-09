@@ -1,5 +1,11 @@
 # Studim API
 
+
+Run without cache \
+``
+docker compose -f docker-compose.dev.yaml up --build --force-recreate --renew-anon-volumes
+``
+
 ## API Endpoints
 
 | Endpoint | Policy           |

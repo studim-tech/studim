@@ -30,7 +30,7 @@ public class GetMeHandlerTests : IDisposable
             externalProviderId: "google-123",
             provider: ExternalProvider.Google,
             role: UserRole.Student,
-            invitationId: 1);
+            invitationId: Guid.NewGuid());
         
         _dbContext.Users.Add(user);
         await _dbContext.SaveChangesAsync();
@@ -93,7 +93,7 @@ public class GetMeHandlerTests : IDisposable
             externalProviderId: "google-456",
             provider: ExternalProvider.Google,
             role: UserRole.Student,
-            invitationId: 1);
+            invitationId: Guid.NewGuid());
         
         _dbContext.Users.Add(user);
         await _dbContext.SaveChangesAsync();

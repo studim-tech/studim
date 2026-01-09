@@ -19,7 +19,22 @@ public class CuratorFilterConfiguration : FilterConfiguration<Domain.Curator>
 {
     protected override void Configure()
     {
-        MapFilter("firstName", c => c.FirstName);
-        MapFilter("lastName", c => c.LastName);
+        MapFilter("firstName", c => c.FirstName)
+            .AllowOperators(
+                FilterOperator.Contains,
+                FilterOperator.Equal,
+                FilterOperator.Contains,
+                FilterOperator.StartsWith,
+                FilterOperator.EndsWith)
+            .AllowStringOperators();
+        
+        MapFilter("lastName", c => c.LastName)
+            .AllowOperators(
+                FilterOperator.Contains,
+                FilterOperator.Equal,
+                FilterOperator.Contains,
+                FilterOperator.StartsWith,
+                FilterOperator.EndsWith)
+            .AllowStringOperators();
     }
 }

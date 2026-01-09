@@ -3,20 +3,10 @@ using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Extensions;
 using Studim.Api.Common.Result;
+using Studim.Api.Features.Auth;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Curator.Me.Update;
-
-public record UpdateMeRequest(
-    string? FirstName,
-    string? LastName
-);
-
-public record UpdateMeResponse(
-    long CuratorId,
-    string FirstName,
-    string LastName
-);
 
 public interface IUpdateMeHandler
 {
@@ -27,21 +17,21 @@ public interface IUpdateMeHandler
     /// <param name="request"></param>
     /// <param name="ct"></param>
     /// <returns></returns>
-    Task<Result<UpdateMeResponse>> HandleAsync(
+    Task<Result<CuratorResponse>> HandleAsync(
         ClaimsPrincipal claims,
-        UpdateMeRequest request, 
+        CuratorUpdateRequest request, 
         CancellationToken ct);
 }
 public class UpdateMeHandler(
-    IValidator<UpdateMeRequest> validator,
+    IValidator<CuratorUpdateRequest> validator,
     AppDbContext dbContext) : IUpdateMeHandler
 {
-    public async Task<Result<UpdateMeResponse>> HandleAsync(
-        ClaimsPrincipal claims, UpdateMeRequest request, CancellationToken ct)
+    public async Task<Result<CuratorResponse>> HandleAsync(
+        ClaimsPrincipal claims, CuratorUpdateRequest request, CancellationToken ct)
     {
         var userId = claims.TryGetUserId();
         if (userId is null)
-            return AuthErrors.UserNotFound();
+            return AuthErrors.UserNotAuthorized();
         
         var validationResult = await validator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)

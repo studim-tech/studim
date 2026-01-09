@@ -9,7 +9,7 @@ public static class CreateMeEndpoint
     public static void MapCreateMeEndpoint(this IEndpointRouteBuilder app)
     {
         app.MapPost("/me", async (
-            [FromBody] CreateRequest request, 
+            [FromBody] StudentCreateRequest request, 
             [FromServices] ICreateMeHandler handler,
             HttpContext httpContext,
             CancellationToken ct) =>
@@ -19,7 +19,7 @@ public static class CreateMeEndpoint
                 createdUri: result.IsSuccess ? $"/students/{result.Value.Id}" : null);
         })
         .WithTags("Me")
-        .Produces<CreateResponse>(StatusCodes.Status201Created)
+        .Produces<StudentResponse>(StatusCodes.Status201Created)
         .Produces<ProblemResponse>(StatusCodes.Status400BadRequest)
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
         .RequireAuthorization(AuthExtensions.Policies.StudentOnly);

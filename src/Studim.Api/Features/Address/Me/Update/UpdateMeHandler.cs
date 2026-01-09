@@ -3,50 +3,37 @@ using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Extensions;
 using Studim.Api.Common.Result;
+using Studim.Api.Features.Auth;
+using Studim.Api.Features.Student;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Address.Me.Update;
-
-public record UpdateMeAddressRequest(
-    string? Street,
-    string? City,
-    string? State,
-    string? ZipCode,
-    string? Country);
-
-public record UpdateMeAddressResponse(
-    long Id,
-    string Street,
-    string City,
-    string State,
-    string ZipCode,
-    string Country);
 
 public interface IUpdateMeAddressHandler
 {
     /// <summary>
     /// Updates an address owned by the currently authenticated student.
     /// </summary>
-    Task<Result<UpdateMeAddressResponse>> HandleAsync(
+    Task<Result<AddressResponse>> HandleAsync(
         ClaimsPrincipal claims,
         long addressId,
-        UpdateMeAddressRequest request,
+        AddressUpdateRequest request,
         CancellationToken ct);
 }
 
 public class UpdateMeAddressHandler(
-    IValidator<UpdateMeAddressRequest> validator,
+    IValidator<AddressUpdateRequest> validator,
     AppDbContext dbContext) : IUpdateMeAddressHandler
 {
-    public async Task<Result<UpdateMeAddressResponse>> HandleAsync(
+    public async Task<Result<AddressResponse>> HandleAsync(
         ClaimsPrincipal claims,
         long addressId,
-        UpdateMeAddressRequest request,
+        AddressUpdateRequest request,
         CancellationToken ct)
     {
         var userId = claims.TryGetUserId();
         if (userId is null)
-            return AuthErrors.UserNotFound();
+            return AuthErrors.UserNotAuthorized();
 
         var validationResult = await validator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)
@@ -61,7 +48,7 @@ public class UpdateMeAddressHandler(
         var address = await dbContext.Addresses
             .FirstOrDefaultAsync(a => a.Id == addressId && a.StudentId == student.Id, ct);
         if (address is null)
-            return AddressErrors.NotFound();
+            return AddressErrors.NotFound(addressId);
 
         address.Update(
             type: address.Type,

@@ -22,11 +22,52 @@ public class AddressFilterConfiguration : FilterConfiguration<Domain.Address>
 {
     protected override void Configure()
     {
-        MapFilter("street", a => a.Street);
-        MapFilter("city", a => a.City);
-        MapFilter("state", a => a.State);
-        MapFilter("zipCode", a => a.ZipCode);
-        MapFilter("country", a => a.Country);
-        MapFilter("type", a => a.Type);
+        MapFilter("street", a => a.Street)
+            .AllowOperators(
+                FilterOperator.Contains,
+                FilterOperator.Equal,
+                FilterOperator.Contains,
+                FilterOperator.StartsWith,
+                FilterOperator.EndsWith)
+            .AllowStringOperators();
+        
+        MapFilter("city", a => a.City)
+            .AllowOperators(
+                FilterOperator.Contains,
+                FilterOperator.Equal,
+                FilterOperator.Contains,
+                FilterOperator.StartsWith,
+                FilterOperator.EndsWith)
+            .AllowStringOperators();
+        
+        MapFilter("state", a => a.State)
+            .AllowOperators(
+                FilterOperator.Contains,
+                FilterOperator.Equal,
+                FilterOperator.Contains,
+                FilterOperator.StartsWith,
+                FilterOperator.EndsWith)
+            .AllowStringOperators();
+        
+        MapFilter("zipCode", a => a.ZipCode)
+            .AllowOperators(
+                FilterOperator.Contains,
+                FilterOperator.Equal,
+                FilterOperator.Contains,
+                FilterOperator.StartsWith,
+                FilterOperator.EndsWith)
+            .AllowStringOperators();
+        
+        MapFilter("country", a => a.Country)
+            .AllowOperators(
+                FilterOperator.Contains,
+                FilterOperator.Equal,
+                FilterOperator.Contains,
+                FilterOperator.StartsWith,
+                FilterOperator.EndsWith)
+            .AllowStringOperators();
+
+        MapFilter("type", a => a.Type)
+            .AllowOperators(FilterOperator.Equal, FilterOperator.In);
     }
 }

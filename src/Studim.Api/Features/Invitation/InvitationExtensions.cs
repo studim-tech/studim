@@ -15,8 +15,8 @@ public static class InvitationExtensions
         
         services.AddScoped<IUpdateStateHandler, UpdateStateHandler>();
         
-        services.AddScoped<IValidator<CreateInvitationRequest>, CreateValidator>();
-        services.AddScoped<IValidator<UpdateInvitationStateRequest>, UpdateStateValidator>();
+        services.AddScoped<IValidator<InvitationCreateRequest>, InvitationCreateValidator>();
+        services.AddScoped<IValidator<InvitationStateUpdateRequest>, InvitationStateUpdateValidator>();
     }
 
     public static void MapInvitationEndpoints(this IEndpointRouteBuilder app)

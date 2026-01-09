@@ -2,16 +2,10 @@
 using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Extensions;
 using Studim.Api.Common.Result;
+using Studim.Api.Features.Auth;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Curator.Me.Get;
-
-public record GetMeCuratorResponse(
-    long Id,
-    string FirstName,
-    string LastName,
-    DateTime CreatedAt,
-    DateTime? UpdatedAt);
 
 public interface IGetMeHandler
 {
@@ -21,16 +15,16 @@ public interface IGetMeHandler
     /// <param name="claims"></param>
     /// <param name="ct"></param>
     /// <returns></returns>
-    Task<Result<GetMeCuratorResponse>> HandleAsync(ClaimsPrincipal claims, CancellationToken ct);
+    Task<Result<CuratorDetailResponse>> HandleAsync(ClaimsPrincipal claims, CancellationToken ct);
 }
 
 public class GetMeHandler(AppDbContext dbContext) : IGetMeHandler
 {
-    public async Task<Result<GetMeCuratorResponse>> HandleAsync(ClaimsPrincipal claims, CancellationToken ct)
+    public async Task<Result<CuratorDetailResponse>> HandleAsync(ClaimsPrincipal claims, CancellationToken ct)
     {
         var curatorId = claims.TryGetUserId();
         if (curatorId is null)
-            return AuthErrors.UserNotFound();
+            return AuthErrors.UserNotAuthorized();
 
         var curator = await dbContext.Curators
             .AsNoTracking()
@@ -39,6 +33,6 @@ public class GetMeHandler(AppDbContext dbContext) : IGetMeHandler
         if (curator is null)
             return CuratorErrors.NotFound();
 
-        return curator.ToResponse();        
+        return curator.ToDetailResponse();        
     }
 }

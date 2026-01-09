@@ -18,7 +18,7 @@ public static class GetAllTypesEndpoint
             return Results.Ok(result.Value);
         })
         .WithTags("Document")
-        .Produces<PaginatedResponse<GetTypeResponse>>()
+        .Produces<PaginatedResponse<DocumentTypeListItem>>()
         .RequireAuthorization(AuthExtensions.Policies.CuratorOrStudent);
     }
 }

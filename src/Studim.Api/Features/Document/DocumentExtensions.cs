@@ -1,6 +1,8 @@
 using FluentValidation;
 
+using Studim.Api.Features.Document.Download;
 using Studim.Api.Features.Document.GetAll;
+using Studim.Api.Features.Document.Me.GetAll;
 using Studim.Api.Features.Document.Me.Upload;
 using Studim.Api.Features.Document.State.GetHistory;
 using Studim.Api.Features.Document.State.GetNext;
@@ -18,6 +20,8 @@ public static class DocumentExtensions
     {
         services.AddScoped<IGetAllHandler, GetAllHandler>();
         services.AddScoped<IUploadHandler, UploadHandler>();
+        services.AddScoped<IGetAllMeHandler, GetAllMeHandler>();
+        services.AddScoped<IDownloadHandler, DownloadHandler>();
         
         services.AddScoped<IUpdateStateHandler, UpdateStateHandler>();
         services.AddScoped<IGetNextStateHandler, GetNextStatesHandler>();
@@ -28,10 +32,11 @@ public static class DocumentExtensions
         services.AddScoped<IGetAllTypesHandler, GetAllTypesHandler>();
         services.AddScoped<ICreateTypeHandler, CreateTypeHandler>();
 
-        services.AddScoped<IValidator<CreateTypeRequest>, CreateTypeValidator>();
-        services.AddScoped<IValidator<UpdateTypeRequest>, UpdateTypeValidator>();
-        services.AddScoped<IValidator<UploadRequest>, UploadValidator>();
-        services.AddScoped<IValidator<UpdateStateRequest>, UpdateStateValidator>();
+        services.AddScoped<IValidator<DocumentTypeCreateRequest>, DocumentTypeCreateValidator>();
+        services.AddScoped<IValidator<DocumentTypeUpdateRequest>, DocumentTypeUpdateValidator>();
+        
+        services.AddScoped<IValidator<DocumentUploadRequest>, DocumentUploadValidator>();
+        services.AddScoped<IValidator<DocumentStateUpdateRequest>, DocumentUpdateStateValidator>();
     }
 
     public static void MapDocumentEndpoints(this IEndpointRouteBuilder app)
@@ -39,8 +44,10 @@ public static class DocumentExtensions
         var group = app.MapGroup("/documents");
     
         group.MapUploadMeEndpoint();
+        group.MapGetAllMeEndpoint();
         
         group.MapGetAllEndpoint();
+        group.MapDownloadEndpoint();
         
         group.MapGetByIdTypeEndpoint();
         group.MapCreateTypeEndpoint();

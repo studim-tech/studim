@@ -13,7 +13,43 @@ public class DocumentFilterConfiguration : FilterConfiguration<Domain.Document>
 
         MapFilter("typeId", d => d.TypeId)
             .AllowOperators(FilterOperator.Equal, FilterOperator.In);
-
+        
+        MapFilter("typeName", d => d.Type!.Name)
+            .AllowOperators(
+                FilterOperator.Contains,
+                FilterOperator.Equal,
+                FilterOperator.Contains,
+                FilterOperator.StartsWith,
+                FilterOperator.EndsWith)
+            .AllowStringOperators();
+        
+        MapFilter("typeCode", d => d.Type!.Code)
+            .AllowOperators(
+                FilterOperator.Contains,
+                FilterOperator.Equal,
+                FilterOperator.Contains,
+                FilterOperator.StartsWith,
+                FilterOperator.EndsWith)
+            .AllowStringOperators();
+        
+        MapFilter("studentFirstName", d => d.Student!.FirstName)
+            .AllowOperators(
+                FilterOperator.Contains,
+                FilterOperator.Equal,
+                FilterOperator.Contains,
+                FilterOperator.StartsWith,
+                FilterOperator.EndsWith)
+            .AllowStringOperators();
+        
+        MapFilter("studentLastName", d => d.Student!.LastName)
+            .AllowOperators(
+                FilterOperator.Contains,
+                FilterOperator.Equal,
+                FilterOperator.Contains,
+                FilterOperator.StartsWith,
+                FilterOperator.EndsWith)
+            .AllowStringOperators();
+        
         MapFilter("state", d => d.State)
             .AllowOperators(
                 FilterOperator.Equal,

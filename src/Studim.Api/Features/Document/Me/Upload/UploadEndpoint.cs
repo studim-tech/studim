@@ -15,14 +15,14 @@ public static class UploadEndpoint
             HttpContext httpContext,
             CancellationToken ct) =>
         {
-            var request = new UploadRequest(typeId, file);
+            var request = new DocumentUploadRequest(typeId, file);
             var result = await handler.HandleAsync(httpContext.User, request, ct);
             return result.ToApiResult(
                 createdUri: result.IsSuccess ? $"/documents/{result.Value.Id}" : null);
         })
         .DisableAntiforgery()
         .WithTags("Me")
-        .Produces<UploadResponse>(StatusCodes.Status201Created)
+        .Produces<DocumentResponse>(StatusCodes.Status201Created)
         .Produces<ProblemResponse>(StatusCodes.Status400BadRequest)
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
         .RequireAuthorization(AuthExtensions.Policies.StudentOnly);

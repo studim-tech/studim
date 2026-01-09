@@ -3,51 +3,35 @@ using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Extensions;
 using Studim.Api.Common.Result;
-using Studim.Api.Domain;
+using Studim.Api.Features.Auth;
+using Studim.Api.Features.Student;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Address.Me.Create;
-
-public record CreateMeAddressRequest(
-    AddressType Type,
-    string Street,
-    string City,
-    string State,
-    string ZipCode,
-    string Country);
-
-public record CreateMeAddressResponse(
-    long Id,
-    AddressType Type,
-    string Street,
-    string City,
-    string State,
-    string ZipCode,
-    string Country);
 
 public interface ICreateMeAddressHandler
 {
     /// <summary>
     /// Creates a new address for the currently authenticated student.
     /// </summary>
-    Task<Result<CreateMeAddressResponse>> HandleAsync(
+    Task<Result<AddressResponse>> HandleAsync(
         ClaimsPrincipal claims,
-        CreateMeAddressRequest request,
+        AddressCreateRequest request,
         CancellationToken ct);
 }
 
 public class CreateMeAddressHandler(
-    IValidator<CreateMeAddressRequest> validator,
+    IValidator<AddressCreateRequest> validator,
     AppDbContext dbContext) : ICreateMeAddressHandler
 {
-    public async Task<Result<CreateMeAddressResponse>> HandleAsync(
+    public async Task<Result<AddressResponse>> HandleAsync(
         ClaimsPrincipal claims,
-        CreateMeAddressRequest request,
+        AddressCreateRequest request,
         CancellationToken ct)
     {
         var userId = claims.TryGetUserId();
         if (userId is null)
-            return AuthErrors.UserNotFound();
+            return AuthErrors.UserNotAuthorized();
 
         var validationResult = await validator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)
@@ -58,7 +42,8 @@ public class CreateMeAddressHandler(
         if (student is null)
             return StudentErrors.NotFound();
 
-        var address = request.ToDomain(student.Id);
+        var address = request.ToDomain(
+            studentId: student.Id);
 
         dbContext.Addresses.Add(address);
         await dbContext.SaveChangesAsync(ct);
