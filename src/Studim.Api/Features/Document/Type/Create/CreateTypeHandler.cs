@@ -35,7 +35,7 @@ public class CreateTypeHandler(
         var codeExists = await dbContext.DocumentTypes
             .AnyAsync(t => t.Code == normalizedCode, ct);
         if (codeExists)
-            return DocumentErrors.DocumentTypeCodeExists(normalizedCode);
+            return DocumentErrors.TypeCodeExists(normalizedCode);
 
         var documentType = DocumentType.Create(
             name: request.Name,

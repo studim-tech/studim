@@ -27,7 +27,7 @@ public class GetAllMeHandler(AppDbContext dbContext) : IGetAllMeHandler
     {
         var userId = claims.TryGetUserId();
         if (userId is null)
-            return AuthErrors.UserNotFound();
+            return AuthErrors.UserNotAuthorized();
         
         var studentExists = await dbContext.Students
             .AnyAsync(s => s.UserId == userId, ct);

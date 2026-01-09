@@ -25,7 +25,7 @@ public class GetMeMeHandler(AppDbContext dbContext) : IGetMeHandler
     {
         var userId = claims.TryGetUserId();
         if (userId is null)
-            return AuthErrors.UserNotFound();
+            return AuthErrors.UserNotAuthorized();
 
         var student = await dbContext.Students
             .FirstOrDefaultAsync(s => s.UserId == userId, ct);

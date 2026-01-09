@@ -31,7 +31,7 @@ public class CreateMeAddressHandler(
     {
         var userId = claims.TryGetUserId();
         if (userId is null)
-            return AuthErrors.UserNotFound();
+            return AuthErrors.UserNotAuthorized();
 
         var validationResult = await validator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)

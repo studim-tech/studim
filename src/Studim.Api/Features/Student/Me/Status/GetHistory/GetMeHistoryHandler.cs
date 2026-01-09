@@ -26,7 +26,7 @@ public class GetMeHistoryHandler(AppDbContext dbContext) : IGetMeHistoryHandler
     {
         var userId = claims.TryGetUserId();
         if (userId is null)
-            return AuthErrors.UserNotFound();
+            return AuthErrors.UserNotAuthorized();
 
         var student = await dbContext.Students
             .AsNoTracking()

@@ -20,7 +20,7 @@ public class GetByIdHandler(AppDbContext dbContext) : IGetByIdHandler
     {
         var enrollment = await dbContext.Enrollments.FindAsync([id], ct);
         if (enrollment is null)
-            return EnrollmentErrors.NotFound();
+            return EnrollmentErrors.NotFound(id);
 
         return enrollment.ToResponse();
     }

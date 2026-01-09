@@ -29,7 +29,7 @@ public class CreateMeHandler(
     {
         var userId = claims.TryGetUserId();
         if (userId is null)
-            return AuthErrors.UserNotFound();
+            return AuthErrors.UserNotAuthorized();
         
         var validationResult = await validator.ValidateAsync(meRequest, ct);
         if (!validationResult.IsValid)

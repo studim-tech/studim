@@ -33,7 +33,7 @@ public class UpdateMeAddressHandler(
     {
         var userId = claims.TryGetUserId();
         if (userId is null)
-            return AuthErrors.UserNotFound();
+            return AuthErrors.UserNotAuthorized();
 
         var validationResult = await validator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)
@@ -48,7 +48,7 @@ public class UpdateMeAddressHandler(
         var address = await dbContext.Addresses
             .FirstOrDefaultAsync(a => a.Id == addressId && a.StudentId == student.Id, ct);
         if (address is null)
-            return AddressErrors.NotFound();
+            return AddressErrors.NotFound(addressId);
 
         address.Update(
             type: address.Type,

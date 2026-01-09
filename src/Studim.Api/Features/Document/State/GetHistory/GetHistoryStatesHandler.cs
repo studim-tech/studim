@@ -25,7 +25,7 @@ public class GetHistoryStatesHandler(AppDbContext dbContext) : IGetHistoryStateM
             .AsNoTracking()
             .AnyAsync(d => d.Id == documentId, ct);
         if (!documentExists)
-            return DocumentErrors.DocumentNotFound(documentId);
+            return DocumentErrors.NotFound(documentId);
 
         var history = await dbContext.DocumentStateHistory
             .AsNoTracking()

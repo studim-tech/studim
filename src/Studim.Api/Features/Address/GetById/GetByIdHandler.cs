@@ -20,7 +20,7 @@ public class GetByIdHandler(AppDbContext dbContext) : IGetByIdHandler
     {
         var address = await dbContext.Addresses.FindAsync([id], ct);
         if (address is null)
-            return AddressErrors.NotFound();
+            return AddressErrors.NotFound(id);
 
         return address.ToResponse();
     }

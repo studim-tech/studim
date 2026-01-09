@@ -21,7 +21,7 @@ public class GetByIdSpecializationHandler(AppDbContext dbContext) : IGetByIdSpec
             .FirstOrDefaultAsync(s => s.Id == id, ct);
         
         if (specialization is null)
-            return SpecializationErrors.NotFound();
+            return SpecializationErrors.NotFound(id);
 
         return specialization.ToResponse();
     }

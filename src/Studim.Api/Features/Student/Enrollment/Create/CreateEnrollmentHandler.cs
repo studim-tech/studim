@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Result;
 using Studim.Api.Domain;
 using Studim.Api.Features.Enrollment;
+using Studim.Api.Features.University;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Student.Enrollment.Create;
@@ -41,7 +42,7 @@ public class CreateEnrollmentHandler(
         var universityExists = await dbContext.Universities
             .AnyAsync(u => u.Id == request.UniversityId, ct);
         if (!universityExists)
-            return EnrollmentErrors.UniversityNotFound(request.UniversityId);
+            return UniversityErrors.NotFound(request.UniversityId);
 
         var existingEnrollment = await dbContext.Enrollments
             .AnyAsync(e => e.StudentId == studentId 

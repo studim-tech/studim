@@ -23,7 +23,7 @@ public class GetAllSpecializationsHandler(AppDbContext dbContext) : IGetAllSpeci
         var universityExists = await dbContext.Universities
             .AnyAsync(u => u.Id == universityId, ct);
         if (!universityExists)
-            return UniversityErrors.NotFound();
+            return UniversityErrors.NotFound(universityId);
 
         var specializations = await dbContext.Specializations
             .Where(s => s.UniversityId == universityId)

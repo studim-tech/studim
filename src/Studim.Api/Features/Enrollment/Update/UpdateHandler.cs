@@ -1,6 +1,7 @@
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Result;
+using Studim.Api.Features.University;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Enrollment.Update;
@@ -30,7 +31,7 @@ public class UpdateHandler(
         var enrollment = await dbContext.Enrollments
             .FirstOrDefaultAsync(e => e.Id == id, ct);
         if (enrollment is null)
-            return EnrollmentErrors.NotFound();
+            return EnrollmentErrors.NotFound(id);
 
         if (request.UniversityId.HasValue)
         {
@@ -39,7 +40,7 @@ public class UpdateHandler(
                 .FirstOrDefaultAsync(u => u.Id == request.UniversityId, ct);
             
             if (university is null)
-                return EnrollmentErrors.UniversityNotFound(request.UniversityId.Value);
+                return UniversityErrors.NotFound(request.UniversityId.Value);
         }
 
         enrollment.Update(

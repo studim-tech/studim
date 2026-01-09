@@ -36,7 +36,7 @@ public class UpdateTypeHandler(
         var documentType = await dbContext.DocumentTypes
             .FirstOrDefaultAsync(t => t.Id == id, ct);
         if (documentType is null)
-            return DocumentErrors.DocumentTypeNotFound(id);
+            return DocumentErrors.TypeNotFound(id);
 
         documentType.Update(
             name: request.Name,

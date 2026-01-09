@@ -25,7 +25,7 @@ public class GetAllAddressesHandler(AppDbContext dbContext) : IGetAllUniversityA
         var universityExists = await dbContext.Universities
             .AnyAsync(u => u.Id == universityId, ct);
         if (!universityExists)
-            return UniversityErrors.NotFound();
+            return UniversityErrors.NotFound(universityId);
 
         var addresses = await dbContext.Addresses
             .Where(a => a.UniversityId == universityId)

@@ -23,7 +23,7 @@ public class GetHistoryHandler(AppDbContext dbContext) : IGetHistoryHandler
             .AnyAsync(e => e.Id == enrollmentId, ct);
 
         if (!enrollmentExists)
-            return EnrollmentErrors.NotFound();
+            return EnrollmentErrors.NotFound(enrollmentId);
 
         var history = await dbContext.EnrollmentStatusHistory
             .AsNoTracking()

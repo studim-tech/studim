@@ -26,7 +26,7 @@ public class GetAllMeAddressesHandler(AppDbContext dbContext) : IGetAllMeAddress
     {
         var userId = claims.TryGetUserId();
         if (userId is null)
-            return AuthErrors.UserNotFound();
+            return AuthErrors.UserNotAuthorized();
 
         var student = await dbContext.Students
             .FirstOrDefaultAsync(s => s.UserId == userId, ct);

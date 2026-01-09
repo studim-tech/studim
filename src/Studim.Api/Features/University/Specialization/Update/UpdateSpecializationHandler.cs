@@ -30,7 +30,7 @@ public class UpdateSpecializationHandler(
         var specialization = await dbContext.Specializations
             .FirstOrDefaultAsync(s => s.Id == id, ct);
         if (specialization is null)
-            return SpecializationErrors.NotFound();
+            return SpecializationErrors.NotFound(id);
 
         specialization.Update(name: request.Name);
         

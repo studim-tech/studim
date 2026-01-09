@@ -24,7 +24,7 @@ public class GetMeHandler(AppDbContext dbContext) : IGetMeHandler
     {
         var curatorId = claims.TryGetUserId();
         if (curatorId is null)
-            return AuthErrors.UserNotFound();
+            return AuthErrors.UserNotAuthorized();
 
         var curator = await dbContext.Curators
             .AsNoTracking()

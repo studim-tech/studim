@@ -30,7 +30,7 @@ public class UpdateAddressHandler(
         var address = await dbContext.Addresses
             .FirstOrDefaultAsync(a => a.Id == id, ct);
         if (address is null)
-            return AddressErrors.NotFound();
+            return AddressErrors.NotFound(id);
 
         address.Update(
             type: address.Type,

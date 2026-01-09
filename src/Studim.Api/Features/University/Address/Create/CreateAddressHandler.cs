@@ -31,7 +31,7 @@ public class CreateAddressHandler(
         var university = await dbContext.Universities
             .FindAsync([universityId], ct);
         if (university is null)
-            return UniversityErrors.NotFound();
+            return UniversityErrors.NotFound(universityId);
 
         var address = request.ToDomain(
             universityId: universityId);

@@ -24,7 +24,7 @@ public class DownloadHandler(
             .FirstOrDefaultAsync(d => d.Id == documentId, ct);
 
         if (document is null)
-            return DocumentErrors.DocumentNotFound(documentId);
+            return DocumentErrors.NotFound(documentId);
 
         var downloadUrl = await fileStorage.GetPresignedUrlAsync(
             document.BlobUri,

@@ -26,14 +26,14 @@ public class GetMeHandler(AppDbContext dbContext) : IGetMeHandler
     {
         var userId = user.TryGetUserId();
         if (userId is null)
-            return AuthErrors.UserNotFound();
+            return AuthErrors.UserNotAuthorized();
         
         var dbUser = await dbContext.Users
                 .Include(u => u.Student)
                 .Include(u => u.Curator)
             .FirstOrDefaultAsync(u => u.Id == userId, ct);
         if (dbUser is null)
-            return AuthErrors.UserNotFound();
+            return AuthErrors.UserNotAuthorized();
         
         return dbUser.ToResponse();
     }

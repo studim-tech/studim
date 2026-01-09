@@ -30,7 +30,7 @@ public class CreateSpecializationHandler(
         var university = await dbContext.Universities
             .FindAsync([universityId], ct);
         if (university is null)
-            return UniversityErrors.NotFound();
+            return UniversityErrors.NotFound(universityId);
 
         var specialization = request.ToDomain(universityId);
 

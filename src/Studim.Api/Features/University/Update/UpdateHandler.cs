@@ -30,7 +30,7 @@ public class UpdateHandler(
         var university = await dbContext.Universities
             .FirstOrDefaultAsync(u => u.Id == id, ct);
         if (university is null)
-            return UniversityErrors.NotFound();
+            return UniversityErrors.NotFound(id);
 
         university.Update(
             name: request.Name);

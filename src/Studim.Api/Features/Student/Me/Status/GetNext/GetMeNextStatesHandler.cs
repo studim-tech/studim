@@ -25,7 +25,7 @@ public class GetMeNextStatesHandler(AppDbContext dbContext) : IGetMeNextStatesHa
     {
         var userId = claims.TryGetUserId();
         if (userId is null)
-            return AuthErrors.UserNotFound();
+            return AuthErrors.UserNotAuthorized();
 
         var student = await dbContext.Students
             .AsNoTracking()

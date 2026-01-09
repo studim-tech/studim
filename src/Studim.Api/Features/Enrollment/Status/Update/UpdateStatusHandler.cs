@@ -35,7 +35,7 @@ public class UpdateStatusHandler(
             .Include(e => e.StatusHistory)
             .FirstOrDefaultAsync(e => e.Id == id, ct);
         if (enrollment is null)
-            return EnrollmentErrors.NotFound();
+            return EnrollmentErrors.NotFound(id);
 
         var fromStatus = enrollment.Status;
         var toStatus = request.Status;

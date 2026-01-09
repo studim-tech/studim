@@ -22,7 +22,7 @@ public class GetByIdTypeHandler(AppDbContext dbContext) : IGetByIdTypeHandler
             .FirstOrDefaultAsync(t => t.Id == id, ct);
 
         if (documentType is null)
-            return DocumentErrors.DocumentTypeNotFound(id);
+            return DocumentErrors.TypeNotFound(id);
 
         return documentType.ToResponse();
     }

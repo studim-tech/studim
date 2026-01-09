@@ -5,6 +5,7 @@ using Studim.Api.Common.Extensions;
 using Studim.Api.Common.Interfaces;
 using Studim.Api.Common.Result;
 using Studim.Api.Features.Auth;
+using Studim.Api.Features.Student;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Document.Me.Upload;
@@ -36,7 +37,7 @@ public class UploadHandler(
     {
         var userId = claims.TryGetUserId();
         if (userId is null)
-            return AuthErrors.UserNotFound();
+            return AuthErrors.UserNotAuthorized();
         
         var validationResult = await validator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)
@@ -46,7 +47,7 @@ public class UploadHandler(
             .AsNoTracking()
             .FirstOrDefaultAsync(s => s.UserId == userId.Value, ct);
         if (student is null)
-            return DocumentErrors.StudentNotFound();
+            return StudentErrors.NotFound();
         
         await using var stream = request.File.OpenReadStream();
         var uploadResult = await fileStorage.UploadAsync(

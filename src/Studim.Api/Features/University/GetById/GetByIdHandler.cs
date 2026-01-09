@@ -17,7 +17,7 @@ public class GetByIdHandler(AppDbContext dbContext) : IGetByIdHandler
     {
         var university = await dbContext.Universities.FindAsync([id], ct);
         if (university is null)
-            return UniversityErrors.NotFound();
+            return UniversityErrors.NotFound(id);
 
         return university.ToResponse();
     }

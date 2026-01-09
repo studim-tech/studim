@@ -38,7 +38,7 @@ public class UpdateStateHandler(
                 .Include(d => d.StateHistory)
             .FirstOrDefaultAsync(d => d.Id == documentId, ct);
         if (document is null)
-            return DocumentErrors.DocumentNotFound(documentId);
+            return DocumentErrors.NotFound(documentId);
 
         var previousState = document.State;
         if (!document.ChangeState(request.State))

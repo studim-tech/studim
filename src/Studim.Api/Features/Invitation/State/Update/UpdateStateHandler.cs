@@ -37,7 +37,9 @@ public class UpdateStateHandler(
         if (invitation is null)
             return InvitationErrors.NotFound(id);
     
-        invitation.ChangeState(request.State);
+        if(!invitation.ChangeState(request.State))
+            return InvitationErrors.InvalidStateTransition(id, invitation.State, request.State);
+        
         await dbContext.SaveChangesAsync(ct);
 
         return invitation.ToStateUpdateResponse();

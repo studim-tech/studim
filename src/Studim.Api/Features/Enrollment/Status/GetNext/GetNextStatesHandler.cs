@@ -23,7 +23,7 @@ public class GetNextStatesHandler(AppDbContext dbContext) : IGetNextStatesHandle
             .FirstOrDefaultAsync(e => e.Id == enrollmentId, ct);
 
         if (enrollment is null)
-            return EnrollmentErrors.NotFound();
+            return EnrollmentErrors.NotFound(enrollmentId);
 
         return new EnrollmentStatusNextResponse(
             enrollment.GetAllowedNextStatuses());
