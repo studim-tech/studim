@@ -22,14 +22,18 @@ public class GetAllHandler(AppDbContext dbContext) : IGetAllHandler
     
     public async Task<Result<PaginatedResponse<DocumentListItem>>> HandleAsync(
         PaginationRequest pagination, string? filter, CancellationToken ct)
-        => await dbContext.Documents
+    {
+        var query = dbContext.Documents
             .AsNoTracking()
                 .Include(d => d.Student)
                 .Include(d => d.Type)
-            .ToPaginatedAsync(
-                pagination,
-                    SortConfig,
-                    FilterConfig,
-                filter, 
-                d => d.ToListItem(), ct);
+                .Include(d => d.Files);
+        
+        return await query.ToPaginatedAsync(
+            pagination,
+            SortConfig,
+            FilterConfig,
+            filter, 
+            d => d.ToListItem(), ct);
+    }
 }

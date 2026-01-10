@@ -30,7 +30,6 @@ public class GetAllHandler(AppDbContext dbContext) : IGetAllHandler
         PaginationRequest pagination, string? filter, CancellationToken ct)
         => await dbContext.Enrollments
             .AsNoTracking()
-                .Include(e => e.Student)
                 .Include(e => e.Specialization)
             .ToPaginatedAsync(
                 pagination, 

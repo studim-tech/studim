@@ -47,7 +47,9 @@ public class UpdateMeHandler(
 
         student.Update( 
             firstName: request.FirstName,
-            lastName: request.LastName 
+            lastName: request.LastName,
+            dateOfBirth: request.DateOfBirth,
+            phoneNumber: request.PhoneNumber
         );
 
         dbContext.Students.Update(student);

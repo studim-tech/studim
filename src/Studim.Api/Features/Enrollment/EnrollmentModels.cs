@@ -1,4 +1,6 @@
 using Studim.Api.Domain;
+using Studim.Api.Features.Student;
+using Studim.Api.Features.University;
 
 namespace Studim.Api.Features.Enrollment;
 
@@ -41,10 +43,8 @@ public record EnrollmentResponse(
 public record EnrollmentDetailResponse(
     long Id,
     long StudentId,
-    long SpecializationId,
-    string? SpecializationName,
-    long UniversityId,
-    string? UniversityName,
+    SpecializationResponse Specialization,
+    UniversityResponse University,
     EnrollmentStatus Status,
     DateTime CreatedAt,
     DateTime? UpdatedAt,
@@ -55,10 +55,7 @@ public record EnrollmentDetailResponse(
 /// </summary>
 public record EnrollmentListItem(
     long Id,
-    long StudentId,
-    string StudentName,
-    long SpecializationId,
-    string SpecializationName,
+    SpecializationResponse Specialization,
     EnrollmentStatus Status,
     DateTime CreatedAt,
     DateTime? UpdatedAt,

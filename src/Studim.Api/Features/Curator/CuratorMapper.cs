@@ -1,3 +1,5 @@
+using Studim.Api.Features.User;
+
 namespace Studim.Api.Features.Curator;
 
 public static class CuratorMapper
@@ -19,6 +21,7 @@ public static class CuratorMapper
             curator.Id,
             curator.FirstName,
             curator.LastName,
+            curator.User!.ToResponse(),
             curator.CreatedAt,
             curator.UpdatedAt);
 
@@ -27,6 +30,7 @@ public static class CuratorMapper
             curator.Id,
             curator.FirstName,
             curator.LastName,
+            curator.User!.ToResponse(),
             curator.CreatedAt,
             curator.UpdatedAt);
 }

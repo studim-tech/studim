@@ -17,7 +17,7 @@ public static class GetMeEndpoint
             return result.ToApiResult();
         })
         .WithTags("Me")
-        .Produces<UserResponse>()
+        .Produces<UserDetailResponse>()
         .Produces<ProblemResponse>(StatusCodes.Status401Unauthorized)
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
         .RequireAuthorization(AuthExtensions.Policies.CuratorOrStudent);

@@ -8,16 +8,16 @@ public static class DownloadEndpoint
 {
     public static void MapDownloadEndpoint(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/{documentId:long}/download", async (
-            [FromRoute] long documentId,
+        app.MapGet("/files/{fileId:long}/download", async (
+            [FromRoute] long fileId,
             [FromServices] IDownloadHandler handler,
             CancellationToken ct) =>
         {
-            var result = await handler.HandleAsync(documentId, ct);
+            var result = await handler.HandleAsync(fileId, ct);
             return result.ToApiResult();
         })
         .WithTags("Document")
-        .Produces<DocumentDownloadResponse>()
+        .Produces<DocumentFileDownloadResponse>()
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
         .RequireAuthorization(AuthExtensions.Policies.CuratorOrStudent);
     }

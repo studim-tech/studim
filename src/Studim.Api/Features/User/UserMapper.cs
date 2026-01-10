@@ -5,7 +5,7 @@ namespace Studim.Api.Features.User;
 
 public static class UserMapper
 {
-    public static UserResponse ToResponse(
+    public static UserDetailResponse ToDetailResponse(
         this Domain.User user) => new(
             user.Id,
             user.Email,
@@ -14,4 +14,10 @@ public static class UserMapper
             user.Curator?.ToDetailResponse(),
             user.LastLoginAt,
             user.CreatedAt);
+    
+    public static UserResponse ToResponse(
+        this Domain.User user) => new(
+            user.Id,
+            user.Email,
+            user.Role);
 }

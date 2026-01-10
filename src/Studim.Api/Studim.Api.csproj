@@ -32,6 +32,7 @@
 
     <ItemGroup>
       <Folder Include="Features\Auth\Login\Facebook\" />
+      <Folder Include="Features\Document\Me\Types\GetById\" />
       <Folder Include="Migrations\" />
     </ItemGroup>
 </Project>
