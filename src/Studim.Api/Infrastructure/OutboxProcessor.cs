@@ -99,7 +99,7 @@ public sealed class OutboxProcessor(
                 return;
             }
 
-            await eventPublisher.PublishAsync(@event, ct);
+            // await eventPublisher.PublishAsync(@event, ct);
             message.MarkAsProcessed();
             
             logger.LogDebug("Successfully processed outbox message");
