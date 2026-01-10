@@ -145,7 +145,9 @@ jobs:
           docker network create studim_network 2>/dev/null || true
           
           echo "🐳 Pulling new images..."
-          docker-compose -f docker-compose.prod.yaml pull frontend backend email-service
+          docker pull studim/studim-backend:$TAG
+          docker pull studim/studim-frontend:$TAG
+          docker pull studim/studim-email-service:$TAG
           
           echo "🔄 Recreating containers..."
           # Stop and remove containers
