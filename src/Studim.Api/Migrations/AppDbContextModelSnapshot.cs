@@ -244,6 +244,9 @@ namespace Studim.Api.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<long>("SpecializationId")
+                        .HasColumnType("bigint");
+
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
@@ -253,17 +256,14 @@ namespace Studim.Api.Migrations
                     b.Property<long>("StudentId")
                         .HasColumnType("bigint");
 
-                    b.Property<long>("UniversityId")
-                        .HasColumnType("bigint");
-
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("StudentId");
+                    b.HasIndex("SpecializationId");
 
-                    b.HasIndex("UniversityId");
+                    b.HasIndex("StudentId");
 
                     b.ToTable("Enrollments");
                 });
@@ -596,21 +596,21 @@ namespace Studim.Api.Migrations
 
             modelBuilder.Entity("Studim.Api.Domain.Enrollment", b =>
                 {
+                    b.HasOne("Studim.Api.Domain.Specialization", "Specialization")
+                        .WithMany()
+                        .HasForeignKey("SpecializationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("Studim.Api.Domain.Student", "Student")
                         .WithMany()
                         .HasForeignKey("StudentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Studim.Api.Domain.University", "University")
-                        .WithMany()
-                        .HasForeignKey("UniversityId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Navigation("Specialization");
 
                     b.Navigation("Student");
-
-                    b.Navigation("University");
                 });
 
             modelBuilder.Entity("Studim.Api.Domain.EnrollmentStatusHistory", b =>

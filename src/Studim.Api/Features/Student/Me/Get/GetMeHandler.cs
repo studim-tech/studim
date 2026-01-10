@@ -28,6 +28,8 @@ public class GetMeMeHandler(AppDbContext dbContext) : IGetMeHandler
             return AuthErrors.UserNotAuthorized();
 
         var student = await dbContext.Students
+            .AsNoTracking()
+                .Include(x => x.User)
             .FirstOrDefaultAsync(s => s.UserId == userId, ct);
         
         if (student is null)

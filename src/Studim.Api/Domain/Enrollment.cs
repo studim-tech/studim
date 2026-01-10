@@ -34,7 +34,7 @@ public class Enrollment
     public long StudentId { get; private init; }
 
     [Required]
-    public long UniversityId { get; private set; }
+    public long SpecializationId { get; private set; }
     
     [Required]
     public EnrollmentStatus Status { get; private set; }
@@ -53,7 +53,7 @@ public class Enrollment
     /// <summary>
     /// The university associated with this record.
     /// </summary>
-    public virtual University? University { get; init; }
+    public virtual Specialization? Specialization { get; init; }
     
     /// <summary>
     /// The history of status changes for this enrollment.
@@ -65,9 +65,9 @@ public class Enrollment
     #region Domain Methods
     
     public void Update(
-        long? universityId)
+        long? specializationId)
     {
-        UniversityId = universityId ?? UniversityId;
+        SpecializationId = specializationId ?? SpecializationId;
         UpdatedAt = DateTime.UtcNow;
     }
 
@@ -118,11 +118,11 @@ public class Enrollment
 
     public static Enrollment Create(
         long studentId,
-        long universityId,
+        long specializationId,
         EnrollmentStatus status = EnrollmentStatus.Enrolled) => new()
     {
         StudentId = studentId,
-        UniversityId = universityId,
+        SpecializationId = specializationId,
         Status = status,
         CreatedAt = DateTime.UtcNow
     };

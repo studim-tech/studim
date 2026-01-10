@@ -33,18 +33,17 @@ public class UpdateHandler(
         if (enrollment is null)
             return EnrollmentErrors.NotFound(id);
 
-        if (request.UniversityId.HasValue)
+        if (request.SpecializationId.HasValue)
         {
-            var university = await dbContext.Universities
+            var specialization = await dbContext.Specializations
                 .AsNoTracking()
-                .FirstOrDefaultAsync(u => u.Id == request.UniversityId, ct);
-            
-            if (university is null)
-                return UniversityErrors.NotFound(request.UniversityId.Value);
+                .FirstOrDefaultAsync(u => u.Id == request.SpecializationId, ct);
+            if (specialization is null)
+                return SpecializationErrors.NotFound(request.SpecializationId.Value);
         }
 
         enrollment.Update(
-            universityId: request.UniversityId);
+            specializationId: request.SpecializationId);
         
         await dbContext.SaveChangesAsync(ct);
         return enrollment.ToResponse();

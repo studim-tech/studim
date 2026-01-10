@@ -17,7 +17,7 @@ public static class GetByIdEndpoint
             return enrollment.ToApiResult();
         })
         .WithTags("Enrollments")
-        .Produces<EnrollmentResponse>()
+        .Produces<EnrollmentDetailResponse>()
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
         .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);
     }

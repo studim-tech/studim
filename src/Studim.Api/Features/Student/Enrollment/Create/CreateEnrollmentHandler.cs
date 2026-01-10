@@ -39,17 +39,17 @@ public class CreateEnrollmentHandler(
         if (student is null)
             return StudentErrors.NotFound();
 
-        var universityExists = await dbContext.Universities
-            .AnyAsync(u => u.Id == request.UniversityId, ct);
-        if (!universityExists)
-            return UniversityErrors.NotFound(request.UniversityId);
+        var specializationExists = await dbContext.Specializations
+            .AnyAsync(u => u.Id == request.SpecializationId, ct);
+        if (!specializationExists)
+            return SpecializationErrors.NotFound(request.SpecializationId);
 
         var existingEnrollment = await dbContext.Enrollments
             .AnyAsync(e => e.StudentId == studentId 
-                          && e.UniversityId == request.UniversityId 
+                          && e.SpecializationId == request.SpecializationId 
                           && e.Status == EnrollmentStatus.Enrolled, ct);
         if (existingEnrollment)
-            return EnrollmentErrors.AlreadyEnrolled(studentId, request.UniversityId);
+            return EnrollmentErrors.AlreadyEnrolled(studentId, request.SpecializationId);
 
         var enrollment = request.ToDomain(studentId);
 
