@@ -51,6 +51,7 @@
         condition: service_healthy
     restart: unless-stopped
     
+    
   rabbitmq:
     image: rabbitmq:3.12-management
     container_name: studim_rabbitmq_dev
@@ -68,6 +69,19 @@
       interval: 10s
       timeout: 5s
       retries: 5
+      
+  ai:
+    container_name: studim_ai_dev
+    build:
+      context: ./src/Studim.Ai
+      dockerfile: app/Dockerfile
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: guest
+      RABBITMQ_PASS: guest
+    depends_on:
+      - rabbitmq
+    restart: unless-stopped
       
   minio:
     image: minio/minio

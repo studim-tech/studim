@@ -118,7 +118,7 @@ public sealed class RabbitMqPublisher : IEventPublisher, IDisposable
 
     /// <summary>
     /// Generates routing key from event type name.
-    /// Example: EmailNotificationEvent -> email.notification
+    /// Example: EmailSentEvent -> email.notification
     /// </summary>
     private static string GetRoutingKey(string eventType)
     {

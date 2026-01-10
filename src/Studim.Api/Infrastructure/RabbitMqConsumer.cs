@@ -156,7 +156,7 @@ public sealed class RabbitMqConsumer<T> : BackgroundService, IDisposable
 
     /// <summary>
     /// Generates routing key from event type name.
-    /// Exaample: EmailNotificationEvent -> email.notification
+    /// Exaample: EmailSentEvent -> email.notification
     /// </summary>
     private static string GetRoutingKey(string eventType)
     {

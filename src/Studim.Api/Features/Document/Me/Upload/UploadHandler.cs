@@ -3,7 +3,9 @@ using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Extensions;
 using Studim.Api.Common.Interfaces;
+using Studim.Api.Common.Messaging.Events;
 using Studim.Api.Common.Result;
+using Studim.Api.Domain;
 using Studim.Api.Features.Auth;
 using Studim.Api.Features.Student;
 using Studim.Api.Infrastructure;
@@ -65,6 +67,17 @@ public class UploadHandler(
             blobUri: uploadResult.BlobUri);
         
         dbContext.Documents.Add(document);
+        dbContext.OutboxMessages.Add(
+            OutboxMessage.Create(
+                content: new DocumentUploadedEvent(
+                    DocumentId: document.Id,
+                    BlobUri: document.BlobUri,
+                    
+                    // For now it fixed tenant id, in future we can extend invitation with tenant info
+                    TenantId: "fixed_service_tenant_1",
+                    OccurredAt:  DateTime.UtcNow),
+                type: nameof(DocumentUploadedEvent)));
+        
         await dbContext.SaveChangesAsync(ct);
         return document.ToResponse();
     }

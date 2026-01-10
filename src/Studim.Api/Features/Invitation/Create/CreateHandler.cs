@@ -43,9 +43,8 @@ internal sealed class CreateHandler(
         dbContext.Invitations.Add(invitation);
         dbContext.OutboxMessages.Add(
             OutboxMessage.Create(
-                content: new EmailNotificationEvent(
+                content: new EmailSendRequestedEvent(
                     Email: invitation.Email,
-                    OccurredAt: DateTime.UtcNow,
                     Data: new Dictionary<string, string>
                     {
                         { "InvitationId", invitation.Id.ToString() },
@@ -53,8 +52,12 @@ internal sealed class CreateHandler(
                         // Link we don't need because we handle it during login, we validate invitation by email there
                         // { "Link", $"https://studim.example.com/invitations/accept?token={invitation.Token}" }
                     },
-                    Type: nameof(Domain.Invitation)),
-                type: nameof(EmailNotificationEvent)));
+                    Type: nameof(Domain.Invitation),
+                    
+                    // For now it fixed tenant id, in future we can extend invitation with tenant info
+                    TenantId: "fixed_service_tenant_1",
+                    OccurredAt: DateTime.UtcNow),
+                type: nameof(EmailSendRequestedEvent)));
         
         await dbContext.SaveChangesAsync(ct);
         return invitation.ToResponse();
