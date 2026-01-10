@@ -93,12 +93,25 @@ jobs:
           cache-from: type=registry,ref=studim/studim-frontend:latest
           cache-to: type=inline
       
+      - name: Build and Push Email Service
+        uses: docker/build-push-action@v5
+        with:
+          context: src/Studim.Email/email-service
+          file: src/Studim.Email/email-service/Dockerfile
+          push: true
+          tags: |
+            studim/studim-email-service:${{ steps.generate_tag.outputs.tag }}
+            studim/studim-email-service:latest
+          cache-from: type=registry,ref=studim/studim-email-service:latest
+          cache-to: type=inline
+      
       - name: Summary
         run: |
           echo "### ✅ Images Built and Pushed" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "- **Backend:** \`studim/studim-backend:${{ steps.generate_tag.outputs.tag }}\`" >> $GITHUB_STEP_SUMMARY
           echo "- **Frontend:** \`studim/studim-frontend:${{ steps.generate_tag.outputs.tag }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **Email Service:** \`studim/studim-email-service:${{ steps.generate_tag.outputs.tag }}\`" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "🚀 Awaiting deployment approval..." >> $GITHUB_STEP_SUMMARY
   
@@ -125,20 +138,22 @@ jobs:
           sed -i "s|FRONTEND_IMAGE=.*|FRONTEND_IMAGE=studim/studim-frontend:$TAG|" .env || echo "FRONTEND_IMAGE=studim/studim-frontend:$TAG" >> .env
           sed -i "s/BACKEND_TAG=.*/BACKEND_TAG=$TAG/" .env || echo "BACKEND_TAG=$TAG" >> .env
           sed -i "s|BACKEND_IMAGE=.*|BACKEND_IMAGE=studim/studim-backend:$TAG|" .env || echo "BACKEND_IMAGE=studim/studim-backend:$TAG" >> .env
+          sed -i "s/EMAIL_SERVICE_TAG=.*/EMAIL_SERVICE_TAG=$TAG/" .env || echo "EMAIL_SERVICE_TAG=$TAG" >> .env
+          sed -i "s|EMAIL_SERVICE_IMAGE=.*|EMAIL_SERVICE_IMAGE=studim/studim-email-service:$TAG|" .env || echo "EMAIL_SERVICE_IMAGE=studim/studim-email-service:$TAG" >> .env
           
           echo "🐳 Pulling new images..."
-          docker-compose -f docker-compose.prod.yaml pull frontend backend
+          docker-compose -f docker-compose.prod.yaml pull frontend backend email-service
           
           echo "🔄 Recreating containers..."
           # Stop and remove containers
-          docker rm -f studim_frontend studim_backend 2>/dev/null || true
-          docker-compose -f docker-compose.prod.yaml rm -f backend frontend
+          docker rm -f studim_frontend studim_backend email-service 2>/dev/null || true
+          docker-compose -f docker-compose.prod.yaml rm -f backend frontend email-service
           
           # Ensure network exists
           docker network create studim_network 2>/dev/null || true
           
           # Start services
-          docker-compose -f docker-compose.prod.yaml up -d backend frontend
+          docker-compose -f docker-compose.prod.yaml up -d backend frontend email-service
           
           echo "🧹 Cleaning up..."
           docker image prune -f

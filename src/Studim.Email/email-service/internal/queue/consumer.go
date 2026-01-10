@@ -91,42 +91,6 @@ func (c *Consumer) Close() error {
 }
 
 func (c *Consumer) declareQueue() error {
-	err := c.channel.ExchangeDeclare(
-		c.cfg.Exchange,
-		"topic",
-		true,
-		false,
-		false,
-		false,
-		nil,
-	)
-	if err != nil {
-		return err
-	}
-
-	_, err = c.channel.QueueDeclare(
-		c.cfg.QueueName,
-		true,
-		false,
-		false,
-		false,
-		nil,
-	)
-	if err != nil {
-		return err
-	}
-
-	err = c.channel.QueueBind(
-		c.cfg.QueueName,
-		c.cfg.RoutingKey,
-		c.cfg.Exchange,
-		false,
-		nil,
-	)
-	if err != nil {
-		return err
-	}
-
 	return c.channel.Qos(c.workerCfg.Count, 0, false)
 }
 

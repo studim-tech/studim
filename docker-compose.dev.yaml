@@ -71,6 +71,29 @@
       timeout: 5s
       retries: 5
       
+  email-service:
+    container_name: studim_email_service_dev
+    build:
+      context: ../../../email-service/email-service
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      RABBITMQ_EXCHANGE: studim_exchange
+      RABBITMQ_QUEUE: studim.notifications.email
+      RABBITMQ_ROUTING_KEY: email.notification
+      SMTP_HOST: smtp.gmail.com
+      SMTP_PORT: 587
+      SMTP_USERNAME: studim.tech@gmail.com
+      SMTP_PASSWORD:
+      SMTP_FROM_EMAIL: studim.tech@gmail.com
+      SMTP_FROM_NAME: Studim Dev
+      WORKER_COUNT: 3
+      MAX_RETRIES: 3
+      LOG_LEVEL: info
+    depends_on:
+      - rabbitmq
+      
       
   ai:
     container_name: studim_ai_dev
@@ -85,30 +108,6 @@
       - rabbitmq
     restart: unless-stopped
       
-      
-  # todo: refactor email service for dev environment
-  email-service:
-    build: ./email-service
-    container_name: email-service
-    restart: unless-stopped
-    environment:
-      # RabbitMQ Configuration
-      RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER}:${RABBITMQ_DEFAULT_PASS}@${RABBITMQ_HOST:-rabbitmq}:5672/
-      RABBITMQ_EXCHANGE: studim_exchange
-      RABBITMQ_QUEUE: studim.notifications.email
-      RABBITMQ_ROUTING_KEY: email.notification
-      
-      # Gmail SMTP Configuration (Production)
-      SMTP_HOST: smtp.gmail.com
-      SMTP_PORT: 587
-      SMTP_USERNAME: ${SMTP_USERNAME}
-      SMTP_PASSWORD: ${SMTP_PASSWORD}
-      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL}
-      SMTP_FROM_NAME: ${SMTP_FROM_NAME:-Email Service}
-      
-      WORKER_COUNT: 3
-      MAX_RETRIES: 3
-      LOG_LEVEL: info
     
   minio:
     image: minio/minio
@@ -122,20 +121,6 @@
       # is it possible to create bucket on startup?
     volumes:
       - minio_data:/data
-
-#  minio-init:
-#    image: minio/mc
-#    depends_on:
-#      - minio
-#    entrypoint: >
-#      /bin/sh -c "
-#      until mc alias set myminio http://minio:9000 admin password123; do
-#        echo 'Waiting for MinIO...';
-#        sleep 2;
-#      done;
-#      mc mb --ignore-existing myminio/my-bucket;
-#      mc policy set public myminio/my-bucket;
-#      exit 0;"
   
 volumes:
   db_data_dev:
