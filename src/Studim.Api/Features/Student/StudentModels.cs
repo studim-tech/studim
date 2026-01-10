@@ -40,6 +40,7 @@ public record StudentDetailResponse(
     long Id,
     string FirstName,
     string LastName,
+    string Email,
     StudentStatus Status,
     DateTime? StatusChangedAt,
     DateTime CreatedAt,
@@ -51,6 +52,7 @@ public record StudentDetailResponse(
 public record StudentListItem(
     long Id,
     string Email,
+    StudentStatus Status,
     string FirstName,
     string LastName);
 

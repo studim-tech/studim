@@ -23,6 +23,7 @@ public static class StudentMapper
             student.Id,
             student.FirstName,
             student.LastName,
+            student.User!.Email,
             student.Status,
             student.StatusChangedAt,
             student.CreatedAt,
@@ -32,6 +33,7 @@ public static class StudentMapper
         => new(
             student.Id,
             student.User!.Email,
+            student.Status,
             student.FirstName,
             student.LastName);
 

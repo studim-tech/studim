@@ -6,9 +6,9 @@ public class CreateEnrollmentValidator : AbstractValidator<EnrollmentCreateReque
 {
     public CreateEnrollmentValidator()
     {
-        RuleFor(x => x.UniversityId)
+        RuleFor(x => x.SpecializationId)
             .GreaterThan(0)
-                .WithMessage("UniversityId must be greater than 0.");
+                .WithMessage("SpecializationId must be greater than 0.");
     }
 }
 
@@ -16,10 +16,10 @@ public class UpdateEnrollmentValidator : AbstractValidator<EnrollmentUpdateReque
 {
     public UpdateEnrollmentValidator()
     {
-        RuleFor(x => x.UniversityId)
+        RuleFor(x => x.SpecializationId)
             .GreaterThan(0)
-                .WithMessage("UniversityId must be greater than 0.")
-            .When(x => x.UniversityId.HasValue);
+                .WithMessage("SpecializationId must be greater than 0.")
+            .When(x => x.SpecializationId.HasValue);
     }
 }
 

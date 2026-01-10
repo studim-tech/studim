@@ -27,7 +27,7 @@ public class GetAllEnrollmentsHandler(AppDbContext dbContext) : IGetAllEnrollmen
             return StudentErrors.NotFound();
 
         var enrollments = await dbContext.Enrollments
-            .Include(e => e.University)
+                .Include(e => e.Specialization)
             .Where(e => e.StudentId == studentId)
             .Select(e => e.ToListItem())
             .ToListAsync(ct);

@@ -12,18 +12,21 @@ public interface IGetByIdHandler
     /// <param name="id"></param>
     /// <param name="ct"></param>
     /// <returns></returns>
-    Task<Result<StudentResponse>> HandleAsync(
+    Task<Result<StudentDetailResponse>> HandleAsync(
         long id, CancellationToken ct);
 }
 
 public class GetByIdHandler(AppDbContext dbContext) : IGetByIdHandler
 {
-    public async Task<Result<StudentResponse>> HandleAsync(long id, CancellationToken ct)
+    public async Task<Result<StudentDetailResponse>> HandleAsync(long id, CancellationToken ct)
     {
-        var student = await dbContext.Students.FindAsync([id], ct);
+        var student = await dbContext.Students
+            .AsNoTracking()
+                .Include(x => x.User)
+            .FirstOrDefaultAsync(s => s.Id == id, ct);
         if (student is null)
             return StudentErrors.NotFound();
 
-        return student.ToResponse();
+        return student.ToDetailResponse();
     }
 }

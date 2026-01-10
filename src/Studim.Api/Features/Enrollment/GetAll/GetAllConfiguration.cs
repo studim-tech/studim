@@ -9,7 +9,7 @@ public class EnrollmentSortConfiguration : SortConfiguration<Domain.Enrollment>
     {
         MapSort("id", e => e.Id);
         MapSort("studentId", e => e.StudentId);
-        MapSort("universityId", e => e.UniversityId);
+        MapSort("specializationId", e => e.SpecializationId);
         MapSort("status", e => e.Status);
         MapSort("createdAt", e => e.CreatedAt);
         MapSort("updatedAt", e => e.UpdatedAt);
@@ -25,13 +25,13 @@ public class EnrollmentFilterConfiguration : FilterConfiguration<Domain.Enrollme
         MapFilter("studentId", e => e.StudentId)
             .AllowOperators(FilterOperator.Equal, FilterOperator.In);
         
-        MapFilter("universityId", e => e.UniversityId)
+        MapFilter("specializationId", e => e.SpecializationId)
             .AllowOperators(FilterOperator.Equal, FilterOperator.In);
         
         MapFilter("status", e => e.Status)
             .AllowOperators(FilterOperator.Equal, FilterOperator.In);
         
-        MapFilter("universityName", e => e.University!.Name)
+        MapFilter("specializationName", e => e.Specialization!.Name)
             .AllowOperators(
                 FilterOperator.Contains,
                 FilterOperator.Equal,

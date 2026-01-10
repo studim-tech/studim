@@ -31,7 +31,7 @@ public class GetAllHandler(AppDbContext dbContext) : IGetAllHandler
         => await dbContext.Enrollments
             .AsNoTracking()
                 .Include(e => e.Student)
-                .Include(e => e.University)
+                .Include(e => e.Specialization)
             .ToPaginatedAsync(
                 pagination, 
                     SortConfig,

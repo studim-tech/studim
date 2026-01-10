@@ -1,0 +1,220 @@
+services:
+  # Infrastructure Services
+  postgres:
+    image: postgres:18
+    container_name: studim_postgres_dev
+    restart: unless-stopped
+    command: postgres -c wal_level=logical
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - studim_network
+
+  minio:
+    image: minio/minio:latest
+    container_name: studim_minio_dev
+    restart: unless-stopped
+    entrypoint: /bin/sh
+    command: 
+      - -c
+      - |
+        mkdir -p /data/${MINIO_BUCKET_NAME}
+        minio server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME}
+    volumes:
+      - minio_data:/data
+    ports:
+      - "9000:9000"  # API
+      - "9001:9001"  # Console UI
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+    networks:
+      - studim_network
+
+  rabbitmq:
+    image: rabbitmq:3.12-management
+    container_name: studim_rabbitmq_dev
+    restart: unless-stopped
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: rabbitmq-diagnostics -q ping
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - studim_network
+
+  rabbitmq-init:
+    image: curlimages/curl:latest
+    container_name: studim_rabbitmq_init_dev
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      RABBITMQ_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_PASS: ${RABBITMQ_DEFAULT_PASS}
+    volumes:
+      - ./rabbitmq/definitions.json:/tmp/definitions.json:ro
+    command: >
+      sh -c "
+        echo 'Waiting for RabbitMQ management API...' &&
+        until curl -u $$RABBITMQ_USER:$$RABBITMQ_PASS -sf http://rabbitmq:15672/api/overview >/dev/null 2>&1; do
+          echo 'Still waiting...' && sleep 2
+        done &&
+        echo 'Importing definitions...' &&
+        curl -u $$RABBITMQ_USER:$$RABBITMQ_PASS -X POST -H 'Content-Type: application/json' -d @/tmp/definitions.json http://rabbitmq:15672/api/definitions &&
+        echo 'Definitions imported successfully!'
+      "
+    networks:
+      - studim_network
+    restart: "no"
+
+  debezium:
+    image: debezium/server:2.7.3.Final
+    container_name: studim_debezium_dev
+    restart: unless-stopped
+    depends_on:
+      - postgres
+      - rabbitmq
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
+    volumes:
+      - ./debezium/application.properties:/debezium/conf/application.properties:ro
+      - debezium_data:/debezium/data
+    networks:
+      - studim_network
+
+  # Application Services
+  backend:
+    container_name: studim_backend_dev
+    build:
+      context: ../
+      dockerfile: src/Studim.Api/Dockerfile
+    restart: unless-stopped
+    environment:
+      # Database
+      - Database__ConnectionString=Host=postgres;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+      - Database__AutoMigrate=true
+      
+      # Minio File Storage
+      - FileStorage__Minio__Endpoint=${MINIO_ENDPOINT}
+      - FileStorage__Minio__AccessKey=${MINIO_ROOT_USER}
+      - FileStorage__Minio__SecretKey=${MINIO_ROOT_PASSWORD}
+      - FileStorage__Minio__BucketName=${MINIO_BUCKET_NAME}
+      - FileStorage__Minio__UseSsl=false
+      - FileStorage__Minio__PresignedUrlExpiration=01:00:00
+      
+      # Authentication
+      - Authentication__Google__ClientId=${GOOGLE_CLIENT_ID}
+      - Authentication__Google__ClientSecret=${GOOGLE_CLIENT_SECRET}
+      - Authentication__Google__CallbackPath=/signin-google
+      - Authentication__Google__FrontendRedirectUrl=${FRONTEND_URL}
+      - Authentication__Google__ErrorRedirectUrl=${FRONTEND_URL}/login?error=auth_failed
+      
+      # CORS
+      - Cors__AllowedOrigins__0=${FRONTEND_URL}
+      
+      # RabbitMQ
+      - MessageBroker__RabbitMQ__ConnectionString=amqp://${RABBITMQ_DEFAULT_USER}:${RABBITMQ_DEFAULT_PASS}@rabbitmq:5672/
+      - MessageBroker__RabbitMQ__ExchangeName=studim_exchange
+      
+      # ASP.NET Environment
+      - ASPNETCORE_ENVIRONMENT=Docker
+      - ASPNETCORE_URLS=http://+:8080
+    ports:
+      - "5049:8080"
+    volumes:
+      - ../src/Studim.Api:/app/src
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - studim_network
+
+  frontend:
+    container_name: studim_frontend_dev
+    build:
+      context: ../src/Studim.Client.Ui/
+      dockerfile: Dockerfile.dev
+    restart: unless-stopped
+    ports:
+      - "3000:5173"
+    volumes:
+      - ../src/Studim.Client.Ui:/app
+      - /app/node_modules
+    env_file:
+      - ../src/Studim.Client.Ui/.env.docker
+    depends_on:
+      - backend
+    networks:
+      - studim_network
+
+  email-service:
+    container_name: studim_email_service_dev
+    build:
+      context: ../src/Studim.Email/email-service
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER}:${RABBITMQ_DEFAULT_PASS}@rabbitmq:5672/
+      RABBITMQ_EXCHANGE: studim_exchange
+      RABBITMQ_QUEUE: studim.notifications.email
+      RABBITMQ_ROUTING_KEY: email.notification
+      SMTP_HOST: smtp.gmail.com
+      SMTP_PORT: 587
+      SMTP_USERNAME: ${SMTP_USERNAME}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
+      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL}
+      SMTP_FROM_NAME: ${SMTP_FROM_NAME}
+      WORKER_COUNT: 3
+      MAX_RETRIES: 3
+      LOG_LEVEL: info
+    depends_on:
+      - rabbitmq
+    networks:
+      - studim_network
+
+volumes:
+  postgres_data:
+    driver: local
+  minio_data:
+    driver: local
+  rabbitmq_data:
+    driver: local
+  debezium_data:
+    driver: local
+
+networks:
+  studim_network:
+    name: studim_network_dev
+    driver: bridge

@@ -8,14 +8,14 @@ namespace Studim.Api.Features.Enrollment;
 /// Request for creating a new enrollment.
 /// </summary>
 public record EnrollmentCreateRequest(
-    long UniversityId);
+    long SpecializationId);
 
 /// <summary>
 /// Request for updating an existing enrollment.
 /// All fields are optional for partial updates.
 /// </summary>
 public record EnrollmentUpdateRequest(
-    long? UniversityId);
+    long? SpecializationId);
 
 #endregion
 
@@ -28,7 +28,7 @@ public record EnrollmentUpdateRequest(
 public record EnrollmentResponse(
     long Id,
     long StudentId,
-    long UniversityId,
+    long SpecializationId,
     EnrollmentStatus Status,
     DateTime CreatedAt,
     DateTime? UpdatedAt,
@@ -41,6 +41,8 @@ public record EnrollmentResponse(
 public record EnrollmentDetailResponse(
     long Id,
     long StudentId,
+    long SpecializationId,
+    string? SpecializationName,
     long UniversityId,
     string? UniversityName,
     EnrollmentStatus Status,
@@ -55,8 +57,8 @@ public record EnrollmentListItem(
     long Id,
     long StudentId,
     string StudentName,
-    long UniversityId,
-    string UniversityName,
+    long SpecializationId,
+    string SpecializationName,
     EnrollmentStatus Status,
     DateTime CreatedAt,
     DateTime? UpdatedAt,

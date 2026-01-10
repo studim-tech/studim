@@ -8,8 +8,8 @@ public static class EnrollmentErrors
     public static Error NotFound(long id) 
         => Error.NotFound($"Enrollment with ID '{id}' was not found.");
     
-    public static Error AlreadyEnrolled(long studentId, long universityId) 
-        => Error.Conflict($"Student with ID: '{studentId}' is already enrolled at university '{universityId}'.");
+    public static Error AlreadyEnrolled(long studentId, long specializationId) 
+        => Error.Conflict($"Student with ID: '{studentId}' is already enrolled at specialization '{specializationId}'.");
     
     public static Error InvalidStatusTransition(long enrollmentId, EnrollmentStatus fromStatus, EnrollmentStatus toStatus) 
         => Error.Validation($"Invalid status transition for enrollment ID '{enrollmentId}': from '{fromStatus}' to '{toStatus}'.");

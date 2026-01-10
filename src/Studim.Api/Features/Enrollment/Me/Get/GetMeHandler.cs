@@ -34,7 +34,8 @@ public class GetMeHandler(AppDbContext dbContext) : IGetMeHandler
             return StudentErrors.NotFound();
 
         var enrollments = await dbContext.Enrollments
-            .Include(e => e.University)
+                .Include(e => e.Specialization)
+                    .ThenInclude(s => s!.University)
             .Where(e => e.StudentId == student.Id)
             .Select(e => e.ToDetailResponse())
             .ToListAsync(ct);

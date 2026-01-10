@@ -21,7 +21,7 @@ public sealed class OutboxProcessor(
 
     private static readonly Dictionary<string, Type> EventTypeRegistry = new()
     {
-        [nameof(Common.Messaging.Events.EmailNotificationEvent)] = typeof(Common.Messaging.Events.EmailNotificationEvent)
+        [nameof(Common.Messaging.Events.EmailSendRequestedEvent)] = typeof(Common.Messaging.Events.EmailSendRequestedEvent)
     };
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -99,7 +99,7 @@ public sealed class OutboxProcessor(
                 return;
             }
 
-            await eventPublisher.PublishAsync(@event, ct);
+            // await eventPublisher.PublishAsync(@event, ct);
             message.MarkAsProcessed();
             
             logger.LogDebug("Successfully processed outbox message");

@@ -37,7 +37,7 @@ public class Document
         [DocumentState.Uploaded] = [DocumentState.Sent, DocumentState.Approved, DocumentState.Rejected],
         [DocumentState.Sent] = [DocumentState.Received],
         [DocumentState.Received] = [DocumentState.Approved, DocumentState.Rejected],
-        [DocumentState.Approved] = [],
+        [DocumentState.Approved] = [DocumentState.Uploaded], // temporary re-upload allowed
         [DocumentState.Rejected] = [DocumentState.Uploaded]
     };
 

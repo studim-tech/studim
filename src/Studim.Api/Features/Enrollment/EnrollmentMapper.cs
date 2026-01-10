@@ -9,13 +9,13 @@ public static class EnrollmentMapper
     public static Domain.Enrollment ToDomain(this EnrollmentCreateRequest request, long studentId)
         => Domain.Enrollment.Create(
             studentId,
-            request.UniversityId);
+            request.SpecializationId);
      
     public static EnrollmentResponse ToResponse(this Domain.Enrollment enrollment)
         => new(
             enrollment.Id,
             enrollment.StudentId,
-            enrollment.UniversityId,
+            enrollment.SpecializationId,
             enrollment.Status,
             enrollment.CreatedAt,
             enrollment.UpdatedAt,
@@ -25,8 +25,10 @@ public static class EnrollmentMapper
         => new(
             enrollment.Id,
             enrollment.StudentId,
-            enrollment.UniversityId,
-            enrollment.University?.Name,
+            enrollment.SpecializationId,
+            enrollment.Specialization?.Name,
+            enrollment.Specialization!.UniversityId,
+            enrollment.Specialization.University?.Name,
             enrollment.Status,
             enrollment.CreatedAt,
             enrollment.UpdatedAt,
@@ -37,8 +39,8 @@ public static class EnrollmentMapper
             enrollment.Id,
             enrollment.Student!.Id,
             enrollment.Student!.FullName,
-            enrollment.University!.Id,
-            enrollment.University!.Name,
+            enrollment.Specialization!.Id,
+            enrollment.Specialization!.Name,
             enrollment.Status,
             enrollment.CreatedAt,
             enrollment.UpdatedAt,
