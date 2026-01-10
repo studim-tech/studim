@@ -3,22 +3,13 @@ import { Link, useLocation } from 'react-router-dom';
 import { 
   CheckSquare, 
   User, 
-  HelpCircle, 
-  Bell, 
   LogOut,
   Menu,
   X
 } from 'lucide-react';
-import { Button } from '../../shared/button';
 import { Avatar, AvatarFallback } from '../../shared/avatar';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '../../shared/dropdown-menu';
-import { currentStudent, currentParent } from '../../shared/api/parentMockData';
+import { StudentGuard } from './auth-guard';
+import { useCurrentUser, useLogout, UserRole } from '../../shared/api/users';
 
 interface ParentLayoutProps {
   children: React.ReactNode;
@@ -32,13 +23,33 @@ const navItems = [
 export function ParentLayout({ children }: ParentLayoutProps) {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { data: user } = useCurrentUser();
+  const logout = useLogout();
+
+  const handleLogout = () => {
+    logout.mutate();
+  };
+
+  // Get user display info
+  const displayName = user?.student 
+    ? `${user.student.firstName} ${user.student.lastName}`.trim()
+    : user?.email.split('@')[0] || '';
+  
+  const userEmail = user?.email || '';
+  
+  const roleLabel = user?.role === UserRole.Student ? 'Студент' : '';
 
   const getInitials = (name: string) => {
     const parts = name.split(' ');
-    return parts.length >= 2 ? `${parts[0][0]}${parts[1][0]}` : name.substring(0, 2);
+    return parts.length >= 2 ? `${parts[0][0]}${parts[1][0]}`.toUpperCase() : name.substring(0, 2).toUpperCase();
   };
 
+  const initials = user?.student 
+    ? `${user.student.firstName?.[0] || ''}${user.student.lastName?.[0] || ''}`.toUpperCase()
+    : user?.email.slice(0, 2).toUpperCase() || '';
+
   return (
+    <StudentGuard>
     <div className="flex h-screen bg-[#F4F5F7]">
       {/* Side Navigation - matching admin sidebar */}
       <aside className="w-60 bg-white flex flex-col border-r border-gray-300 hidden lg:flex">
@@ -103,43 +114,22 @@ export function ParentLayout({ children }: ParentLayoutProps) {
           {/* Right side - matching admin pattern */}
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-3 pl-3 border-l border-gray-300">
-              <div className="text-right hidden md:block">
-                <div className="text-xs text-[#172B4D]">{currentParent.fullName}</div>
-                <div className="text-xs text-[#5E6C84]">Батько</div>
+              <div className="text-right">
+                <div className="text-xs text-[#172B4D]">{displayName}</div>
+                <div className="text-xs text-[#5E6C84]">{roleLabel}</div>
               </div>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button className="hover:opacity-80 transition-opacity">
-                    <Avatar className="w-8 h-8">
-                      <AvatarFallback className="bg-[#0052CC] text-white text-xs">
-                        {getInitials(currentParent.fullName)}
-                      </AvatarFallback>
-                    </Avatar>
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56 bg-white border-[#DFE1E6]">
-                  <div className="px-2 py-1.5">
-                    <p className="text-sm text-[#172B4D]">{currentParent.fullName}</p>
-                    <p className="text-xs text-[#5E6C84]">{currentParent.email}</p>
-                  </div>
-                  <DropdownMenuSeparator className="bg-[#DFE1E6]" />
-                  <DropdownMenuItem asChild>
-                    <Link to="/parent/profile" className="text-[#172B4D] cursor-pointer">
-                      <User className="w-4 h-4 mr-2" />
-                      Профіль
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className="text-[#172B4D] cursor-pointer">
-                    <HelpCircle className="w-4 h-4 mr-2" />
-                    Допомога
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator className="bg-[#DFE1E6]" />
-                  <DropdownMenuItem className="text-[#DE350B] cursor-pointer">
-                    <LogOut className="w-4 h-4 mr-2" />
-                    Вийти
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <Avatar className="w-8 h-8">
+                <AvatarFallback className="bg-[#0052CC] text-white text-xs">
+                  {initials}
+                </AvatarFallback>
+              </Avatar>
+              <button
+                onClick={handleLogout}
+                className="p-2 text-[#5E6C84] hover:text-[#172B4D] hover:bg-gray-100 rounded-md transition-colors"
+                title="Вийти"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
             </div>
           </div>
         </header>
@@ -178,5 +168,6 @@ export function ParentLayout({ children }: ParentLayoutProps) {
         </main>
       </div>
     </div>
+    </StudentGuard>
   );
 }

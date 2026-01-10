@@ -1,13 +1,16 @@
-import { useCurrentUser } from '../../shared/api/users';
+import { Navigate, useLocation } from 'react-router-dom';
+import { useCurrentUser, UserRole } from '../../shared/api/users';
 
 const API_URL = import.meta.env.VITE_API_URL || '';
 
 interface AuthGuardProps {
   children: React.ReactNode;
+  allowedRoles?: UserRole[];
 }
 
-export function AuthGuard({ children }: AuthGuardProps) {
+export function AuthGuard({ children, allowedRoles }: AuthGuardProps) {
   const { data: user, isLoading } = useCurrentUser();
+  const location = useLocation();
 
   const handleGoogleLogin = () => {
     window.location.href = `${API_URL}/auth/google/login`;
@@ -67,6 +70,31 @@ export function AuthGuard({ children }: AuthGuardProps) {
     );
   }
 
-  // Authenticated - render children
+  // Check role-based access
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
+    // Redirect based on user's role
+    if (user.role === UserRole.Curator) {
+      // Curator trying to access student routes - redirect to admin
+      if (location.pathname.startsWith('/parent')) {
+        return <Navigate to="/" replace />;
+      }
+    } else if (user.role === UserRole.Student) {
+      // Student trying to access admin routes - redirect to parent portal
+      if (!location.pathname.startsWith('/parent')) {
+        return <Navigate to="/parent/checklist" replace />;
+      }
+    }
+  }
+
+  // Authenticated and authorized - render children
   return <>{children}</>;
+}
+
+// Specific guards for convenience
+export function CuratorGuard({ children }: { children: React.ReactNode }) {
+  return <AuthGuard allowedRoles={[UserRole.Curator]}>{children}</AuthGuard>;
+}
+
+export function StudentGuard({ children }: { children: React.ReactNode }) {
+  return <AuthGuard allowedRoles={[UserRole.Student]}>{children}</AuthGuard>;
 }

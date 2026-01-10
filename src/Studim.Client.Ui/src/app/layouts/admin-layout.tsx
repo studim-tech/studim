@@ -1,7 +1,7 @@
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Users, AlertCircle } from "lucide-react";
 import { TopBar } from './top-bar';
-import { AuthGuard } from './auth-guard';
+import { CuratorGuard } from './auth-guard';
 import {useHealthCheck} from "../../hooks/useHealthCheck";
 
 const menuItems = [
@@ -23,7 +23,7 @@ export function AdminLayout() {
   };
 
   return (
-    <AuthGuard>
+    <CuratorGuard>
       <div className="flex h-screen bg-[#F4F5F7]">
       {/* Sidebar */}
       <div className="w-60 bg-white flex flex-col border-r border-gray-300">
@@ -87,6 +87,6 @@ export function AdminLayout() {
         </main>
       </div>
     </div>
-    </AuthGuard>
+    </CuratorGuard>
   );
 }
