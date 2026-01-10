@@ -152,7 +152,6 @@ jobs:
           echo "🔄 Recreating containers..."
           # Stop and remove containers
           docker rm -f studim_frontend studim_backend email-service 2>/dev/null || true
-          docker-compose -f docker-compose.prod.yaml rm -f backend frontend email-service
           
           # Start services
           docker-compose -f docker-compose.prod.yaml up -d backend frontend email-service
