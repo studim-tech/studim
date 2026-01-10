@@ -8,6 +8,8 @@ import {
   AvailableStatusesResponse,
   UpdateStudentStatusRequest,
   UpdateStudentStatusResponse,
+  AddressResponse,
+  CreateAddressRequest,
 } from "./types";
 
 const STUDENTS_ENDPOINT = "/students";
@@ -79,6 +81,26 @@ export const studentsApi = {
   updateStudentStatus: (id: number, data: UpdateStudentStatusRequest) => {
     return apiClient.patch<UpdateStudentStatusResponse>(
       `${STUDENTS_ENDPOINT}/${id}/statuses`,
+      data
+    );
+  },
+
+  // Address endpoints
+  getStudentAddressesQueryOptions: (studentId: number) => {
+    return queryOptions({
+      queryKey: [studentsApi.baseKey, "addresses", studentId] as const,
+      queryFn: ({ signal }) =>
+        apiClient.get<AddressResponse[]>(
+          `${STUDENTS_ENDPOINT}/${studentId}/addresses`,
+          { signal }
+        ),
+      enabled: studentId > 0,
+    });
+  },
+
+  createStudentAddress: (studentId: number, data: CreateAddressRequest) => {
+    return apiClient.post<AddressResponse>(
+      `${STUDENTS_ENDPOINT}/${studentId}/addresses`,
       data
     );
   },

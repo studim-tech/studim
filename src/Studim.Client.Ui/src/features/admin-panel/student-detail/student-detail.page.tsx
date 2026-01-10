@@ -96,10 +96,6 @@ export function StudentDetail() {
     console.log("Document added:", documentData, "for student:", studentId);
   };
 
-  const handleAddAddress = (addressData: unknown) => {
-    console.log("Address added:", addressData, "for student:", studentId);
-  };
-
   // Get full student name
   const studentFullName = getStudentFullName(student);
 
@@ -195,9 +191,8 @@ export function StudentDetail() {
         <AddAddressModal
           isOpen={modal.type === "addAddress"}
           onClose={closeModal}
-          onAdd={handleAddAddress}
           studentName={studentFullName}
-          studentId={String(student.id)}
+          studentId={student.id}
         />
       )}
     </div>

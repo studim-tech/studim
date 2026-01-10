@@ -12,11 +12,7 @@ using Studim.Api.Infrastructure;
 namespace Studim.Api.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-<<<<<<<< HEAD:src/Studim.Api/Migrations/20260106103637_Init.Designer.cs
-    [Migration("20260106103637_Init")]
-========
     [Migration("20260109123112_Init")]
->>>>>>>> main:src/Studim.Api/Migrations/20260109123112_Init.Designer.cs
     partial class Init
     {
         /// <inheritdoc />

@@ -16,67 +16,62 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../../shared/select";
+import { useCreateStudentAddress, AddressType } from "../../../shared/api/students";
+import { Loader2 } from "lucide-react";
 
 interface AddAddressModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onAdd: (addressData: any) => void;
   studentName: string;
-  studentId: string;
+  studentId: number;
 }
+
+const initialFormData = {
+  type: AddressType.Slovak,
+  street: "",
+  city: "",
+  state: "",
+  zipCode: "",
+  country: "Slovakia",
+};
 
 export function AddAddressModal({
   isOpen,
   onClose,
-  onAdd,
   studentName,
   studentId,
 }: AddAddressModalProps) {
-
-  const [formData, setFormData] = useState({
-    type: "Slovak" as "Slovak" | "Ukrainian" | "Other",
-    street: "",
-    city: "",
-    postalCode: "",
-    country: "Slovakia",
-    dormName: "",
-    validFrom: "",
-    validTo: "",
-  });
+  const [formData, setFormData] = useState(initialFormData);
+  const createAddress = useCreateStudentAddress();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onAdd({
-      ...formData,
-      studentId,
-      id: `a${Date.now()}`,
-    });
-    // Reset form
-    setFormData({
-      type: "Slovak",
-      street: "",
-      city: "",
-      postalCode: "",
-      country: "Slovakia",
-      dormName: "",
-      validFrom: "",
-      validTo: "",
-    });
-    onClose();
+    createAddress.mutate(
+      {
+        studentId,
+        data: formData,
+      },
+      {
+        onSuccess: () => {
+          setFormData(initialFormData);
+          onClose();
+        },
+      }
+    );
   };
 
   const handleCancel = () => {
-    setFormData({
-      type: "Slovak",
-      street: "",
-      city: "",
-      postalCode: "",
-      country: "Slovakia",
-      dormName: "",
-      validFrom: "",
-      validTo: "",
-    });
+    setFormData(initialFormData);
     onClose();
+  };
+
+  const handleTypeChange = (value: string) => {
+    const type = Number(value) as AddressType;
+    setFormData({
+      ...formData,
+      type,
+      country: type === AddressType.Slovak ? "Slovakia" : type === AddressType.Ukrainian ? "Ukraine" : formData.country,
+    });
   };
 
   return (
@@ -96,21 +91,16 @@ export function AddAddressModal({
               Тип адреси
             </Label>
             <Select
-              value={formData.type}
-              onValueChange={(value: string) =>
-                setFormData({
-                  ...formData,
-                  type: value as "Slovak" | "Ukrainian" | "Other",
-                })
-              }
+              value={String(formData.type)}
+              onValueChange={handleTypeChange}
             >
               <SelectTrigger className="bg-[#FAFBFC] border-[#DFE1E6] text-[#172B4D]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="Slovak">Словацька адреса</SelectItem>
-                <SelectItem value="Ukrainian">Українська адреса</SelectItem>
-                <SelectItem value="Other">Інша адреса</SelectItem>
+                <SelectItem value={String(AddressType.Slovak)}>Словацька адреса</SelectItem>
+                <SelectItem value={String(AddressType.Ukrainian)}>Українська адреса</SelectItem>
+                <SelectItem value={String(AddressType.Other)}>Інша адреса</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -152,9 +142,9 @@ export function AddAddressModal({
                 Поштовий індекс
               </Label>
               <Input
-                value={formData.postalCode}
+                value={formData.zipCode}
                 onChange={(e) =>
-                  setFormData({ ...formData, postalCode: e.target.value })
+                  setFormData({ ...formData, zipCode: e.target.value })
                 }
                 placeholder="Поштовий індекс"
                 className="bg-[#FAFBFC] border-[#DFE1E6] text-[#172B4D]"
@@ -177,49 +167,18 @@ export function AddAddressModal({
             </div>
           </div>
 
-          {formData.type === "Slovak" && (
-            <div>
-              <Label className="text-xs text-[#5E6C84] mb-2 block uppercase tracking-wide">
-                Назва гуртожитку (опціонально)
-              </Label>
-              <Input
-                value={formData.dormName}
-                onChange={(e) =>
-                  setFormData({ ...formData, dormName: e.target.value })
-                }
-                placeholder="Назва гуртожитку"
-                className="bg-[#FAFBFC] border-[#DFE1E6] text-[#172B4D]"
-              />
-            </div>
-          )}
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label className="text-xs text-[#5E6C84] mb-2 block uppercase tracking-wide">
-                Дійсно з (опціонально)
-              </Label>
-              <Input
-                type="date"
-                value={formData.validFrom}
-                onChange={(e) =>
-                  setFormData({ ...formData, validFrom: e.target.value })
-                }
-                className="bg-[#FAFBFC] border-[#DFE1E6] text-[#172B4D]"
-              />
-            </div>
-            <div>
-              <Label className="text-xs text-[#5E6C84] mb-2 block uppercase tracking-wide">
-                Дійсно до (опціонально)
-              </Label>
-              <Input
-                type="date"
-                value={formData.validTo}
-                onChange={(e) =>
-                  setFormData({ ...formData, validTo: e.target.value })
-                }
-                className="bg-[#FAFBFC] border-[#DFE1E6] text-[#172B4D]"
-              />
-            </div>
+          <div>
+            <Label className="text-xs text-[#5E6C84] mb-2 block uppercase tracking-wide">
+              Область (опціонально)
+            </Label>
+            <Input
+              value={formData.state}
+              onChange={(e) =>
+                setFormData({ ...formData, state: e.target.value })
+              }
+              placeholder="Область"
+              className="bg-[#FAFBFC] border-[#DFE1E6] text-[#172B4D]"
+            />
           </div>
 
           <div className="flex justify-end gap-3 pt-4">
@@ -227,15 +186,24 @@ export function AddAddressModal({
               type="button"
               variant="outline"
               onClick={handleCancel}
+              disabled={createAddress.isPending}
               className="bg-white border-[#DFE1E6] text-[#172B4D] hover:bg-[#F4F5F7]"
             >
               Скасувати
             </Button>
             <Button
               type="submit"
+              disabled={createAddress.isPending}
               className="bg-[#0052CC] hover:bg-[#0747A6] text-white"
             >
-              Додати адресу
+              {createAddress.isPending ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Додавання...
+                </>
+              ) : (
+                "Додати адресу"
+              )}
             </Button>
           </div>
         </form>

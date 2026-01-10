@@ -79,6 +79,32 @@ export function getStudentFullName(student: StudentResponse): string {
   return parts.length > 0 ? parts.join(" ") : "Невідомий студент";
 }
 
+// Address types
+export enum AddressType {
+  Slovak = 1,
+  Ukrainian = 2,
+  Other = 3,
+}
+
+export interface AddressResponse {
+  id: number;
+  type: AddressType;
+  street: string;
+  city: string;
+  state: string;
+  zipCode: string;
+  country: string;
+}
+
+export interface CreateAddressRequest {
+  type: AddressType;
+  street: string;
+  city: string;
+  state: string;
+  zipCode: string;
+  country: string;
+}
+
 // Helper to get student status label
 export function getStudentStatusLabel(status: StudentStatus): string {
   const labels: Record<StudentStatus, string> = {

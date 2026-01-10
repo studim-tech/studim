@@ -1,17 +1,30 @@
-import { ChevronRight, Plus } from "lucide-react";
+import { ChevronRight, Plus, Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "../../../shared/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../../../shared/collapsible";
 import { Button } from "../../../shared/button";
 import { useState } from "react";
-import { getAddressesByStudentId } from "../../../shared/api/mockData";
+import { useStudentAddresses, AddressType } from "../../../shared/api/students";
 import { useParams } from "react-router-dom";
+
+function getAddressTypeLabel(type: AddressType): string {
+    switch (type) {
+        case AddressType.Slovak:
+            return "Словацька";
+        case AddressType.Ukrainian:
+            return "Українська";
+        case AddressType.Other:
+            return "Інша";
+        default:
+            return "Невідомо";
+    }
+}
 
 export function AddressCard({onAddClick}: {onAddClick: () => void}){
     const [isAddressesOpen, setIsAddressesOpen] = useState(true);
     const { studentId } = useParams<{ studentId: string }>();
+    
+    const { data: addresses = [], isLoading, isError } = useStudentAddresses(Number(studentId) || 0);
 
-
-    const addresses = getAddressesByStudentId(studentId || "");
     return (
         <Collapsible open={isAddressesOpen} onOpenChange={setIsAddressesOpen}>
             <Card className="bg-white border border-[#DFE1E6]">
@@ -38,7 +51,15 @@ export function AddressCard({onAddClick}: {onAddClick: () => void}){
                 </CollapsibleTrigger>
                 <CollapsibleContent>
                     <CardContent className="pt-6">
-                    {addresses.length > 0 ? (
+                    {isLoading ? (
+                        <div className="flex justify-center py-4">
+                            <Loader2 className="w-6 h-6 animate-spin text-[#5E6C84]" />
+                        </div>
+                    ) : isError ? (
+                        <p className="text-sm text-red-500 text-center py-4">
+                            Помилка завантаження адрес
+                        </p>
+                    ) : addresses.length > 0 ? (
                         <div className="space-y-4">
                         {addresses.map((addr) => (
                             <div
@@ -47,13 +68,8 @@ export function AddressCard({onAddClick}: {onAddClick: () => void}){
                             >
                             <div className="flex items-center justify-between mb-2">
                                 <span className="inline-flex items-center px-2 py-1 text-xs uppercase tracking-wide border bg-white text-[#0052CC] border-[#0052CC]">
-                                {addr.type}
+                                {getAddressTypeLabel(addr.type)}
                                 </span>
-                                {addr.dormName && (
-                                <span className="text-xs text-[#5E6C84]">
-                                    {addr.dormName}
-                                </span>
-                                )}
                             </div>
                             <div className="space-y-2">
                                 <div>
@@ -73,21 +89,25 @@ export function AddressCard({onAddClick}: {onAddClick: () => void}){
                                     <p className="text-xs text-[#5E6C84] uppercase tracking-wide mb-1">
                                     Поштовий індекс
                                     </p>
-                                    <p className="text-sm text-[#172B4D]">{addr.postalCode}</p>
+                                    <p className="text-sm text-[#172B4D]">{addr.zipCode}</p>
                                 </div>
                                 </div>
+                                <div className="grid grid-cols-2 gap-2">
                                 <div>
-                                <p className="text-xs text-[#5E6C84] uppercase tracking-wide mb-1">
+                                    <p className="text-xs text-[#5E6C84] uppercase tracking-wide mb-1">
                                     Країна
-                                </p>
-                                <p className="text-sm text-[#172B4D]">{addr.country}</p>
+                                    </p>
+                                    <p className="text-sm text-[#172B4D]">{addr.country}</p>
                                 </div>
-                                {addr.validFrom && (
-                                <div className="text-xs text-[#5E6C84] pt-2 border-t border-[#DFE1E6]">
-                                    Дійсно: {addr.validFrom}
-                                    {addr.validTo && ` - ${addr.validTo}`}
+                                {addr.state && (
+                                <div>
+                                    <p className="text-xs text-[#5E6C84] uppercase tracking-wide mb-1">
+                                    Область
+                                    </p>
+                                    <p className="text-sm text-[#172B4D]">{addr.state}</p>
                                 </div>
                                 )}
+                                </div>
                             </div>
                             </div>
                         ))}

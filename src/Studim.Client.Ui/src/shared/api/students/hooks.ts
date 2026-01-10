@@ -1,6 +1,10 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { studentsApi, GetStudentsParams } from "./api";
-import { UpdateStudentRequest, UpdateStudentStatusRequest } from "./types";
+import {
+  UpdateStudentRequest,
+  UpdateStudentStatusRequest,
+  CreateAddressRequest,
+} from "./types";
 
 export function useStudents(params?: GetStudentsParams) {
   return useQuery({
@@ -54,6 +58,32 @@ export function useUpdateStudentStatus() {
     async onSettled() {
       await queryClient.invalidateQueries({
         queryKey: [studentsApi.baseKey],
+      });
+    },
+  });
+}
+
+// Address hooks
+export function useStudentAddresses(studentId: number) {
+  return useQuery({
+    ...studentsApi.getStudentAddressesQueryOptions(studentId),
+  });
+}
+
+export function useCreateStudentAddress() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      studentId,
+      data,
+    }: {
+      studentId: number;
+      data: CreateAddressRequest;
+    }) => studentsApi.createStudentAddress(studentId, data),
+    async onSettled(_data, _error, variables) {
+      await queryClient.invalidateQueries({
+        queryKey: [studentsApi.baseKey, "addresses", variables.studentId],
       });
     },
   });
