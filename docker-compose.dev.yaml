@@ -52,6 +52,7 @@
     restart: unless-stopped
     
     
+    
   rabbitmq:
     image: rabbitmq:3.12-management
     container_name: studim_rabbitmq_dev
@@ -70,6 +71,7 @@
       timeout: 5s
       retries: 5
       
+      
   ai:
     container_name: studim_ai_dev
     build:
@@ -83,6 +85,31 @@
       - rabbitmq
     restart: unless-stopped
       
+      
+  # todo: refactor email service for dev environment
+  email-service:
+    build: ./email-service
+    container_name: email-service
+    restart: unless-stopped
+    environment:
+      # RabbitMQ Configuration
+      RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER}:${RABBITMQ_DEFAULT_PASS}@${RABBITMQ_HOST:-rabbitmq}:5672/
+      RABBITMQ_EXCHANGE: studim_exchange
+      RABBITMQ_QUEUE: studim.notifications.email
+      RABBITMQ_ROUTING_KEY: email.notification
+      
+      # Gmail SMTP Configuration (Production)
+      SMTP_HOST: smtp.gmail.com
+      SMTP_PORT: 587
+      SMTP_USERNAME: ${SMTP_USERNAME}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
+      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL}
+      SMTP_FROM_NAME: ${SMTP_FROM_NAME:-Email Service}
+      
+      WORKER_COUNT: 3
+      MAX_RETRIES: 3
+      LOG_LEVEL: info
+    
   minio:
     image: minio/minio
     command: server /data --console-address ":9001"
