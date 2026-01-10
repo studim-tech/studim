@@ -25,8 +25,8 @@ public class Enrollment
     private static readonly Dictionary<EnrollmentStatus, EnrollmentStatus[]> AllowedTransitions = new()
     {
         [EnrollmentStatus.Enrolled] = [EnrollmentStatus.Graduated, EnrollmentStatus.Withdrawn],
-        [EnrollmentStatus.Graduated] = [],
-        [EnrollmentStatus.Withdrawn] = []
+        [EnrollmentStatus.Graduated] = [EnrollmentStatus.Enrolled], // temporary re-enrollment allowed
+        [EnrollmentStatus.Withdrawn] = [EnrollmentStatus.Enrolled] // temporary re-enrollment allowed
     };
     public long Id { get; init; }
 

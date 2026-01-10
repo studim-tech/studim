@@ -34,7 +34,7 @@ public class Student
         [StudentStatus.Application] = [StudentStatus.Relocation, StudentStatus.Completed],
         [StudentStatus.Relocation] = [StudentStatus.Legalization, StudentStatus.Completed],
         [StudentStatus.Legalization] = [StudentStatus.Completed],
-        [StudentStatus.Completed] = [] 
+        [StudentStatus.Completed] = [StudentStatus.Application] // temporary reset allowed 
     };
 
     public long Id { get; init; }
