@@ -22,7 +22,7 @@ export enum StudentStatus {
 }
 
 export interface AvailableStatusesResponse {
-  availableStatuses: StudentStatus[];
+  statuses: StudentStatus[];
 }
 
 export interface UpdateStudentStatusRequest {
