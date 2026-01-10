@@ -1,9 +1,11 @@
 ﻿using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Result;
+using Studim.Api.Domain;
+using Studim.Api.Features.Address;
 using Studim.Api.Infrastructure;
 
-namespace Studim.Api.Features.Address.Update;
+namespace Studim.Api.Features.Student.Address.Update;
 
 public interface IUpdateAddressHandler
 {
@@ -12,6 +14,7 @@ public interface IUpdateAddressHandler
     /// </summary>
     Task<Result<AddressResponse>> HandleAsync(
         long id,
+        long studentId,
         AddressUpdateRequest request,
         CancellationToken ct);
 }
@@ -21,14 +24,18 @@ public class UpdateAddressHandler(
     AppDbContext dbContext) : IUpdateAddressHandler
 {
     public async Task<Result<AddressResponse>> HandleAsync(
-        long id, AddressUpdateRequest request, CancellationToken ct)
+        long id, 
+        long studentId,
+        AddressUpdateRequest request, CancellationToken ct)
     {
         var validationResult = await validator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)
             return validationResult.ToError();
 
         var address = await dbContext.Addresses
-            .FirstOrDefaultAsync(a => a.Id == id, ct);
+            .FirstOrDefaultAsync(a => a.Id == id && 
+                                      a.StudentId == studentId &&
+                                      a.Type != AddressType.University, ct);
         if (address is null)
             return AddressErrors.NotFound(id);
 

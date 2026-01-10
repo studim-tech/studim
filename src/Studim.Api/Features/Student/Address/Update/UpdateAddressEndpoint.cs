@@ -1,23 +1,25 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Studim.Api.Common.Result;
+using Studim.Api.Features.Address;
 using Studim.Api.Features.Auth;
 
-namespace Studim.Api.Features.Address.Update;
+namespace Studim.Api.Features.Student.Address.Update;
 
-public static class UpdateEndpoint
+public static class UpdateAddressEndpoint
 {
     public static void MapUpdateAddressEndpoint(this IEndpointRouteBuilder app)
     {
-        app.MapPut("/{id:long}", async (
+        app.MapPut("/{studentId:long}/addresses/{id:long}", async (
+            [FromRoute] long studentId,
             [FromRoute] long id,
             [FromBody] AddressUpdateRequest request,
             [FromServices] IUpdateAddressHandler handler,
             CancellationToken ct) =>
         {
-            var result = await handler.HandleAsync(id, request, ct);
+            var result = await handler.HandleAsync(id, studentId, request, ct);
             return result.ToApiResult();
         })
-        .WithTags("Addresses")
+        .WithTags("Students")
         .Produces<AddressResponse>()
         .Produces<ProblemResponse>(StatusCodes.Status400BadRequest)
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
