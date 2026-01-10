@@ -58,10 +58,8 @@ services:
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
-      RABBITMQ_MANAGEMENT_LOAD_DEFINITIONS: /etc/rabbitmq/definitions.json
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
-      - ./rabbitmq/definitions.json:/etc/rabbitmq/definitions.json:ro
     healthcheck:
       test: rabbitmq-diagnostics -q ping
       interval: 10s
@@ -69,6 +67,31 @@ services:
       retries: 5
     networks:
       - studim_network
+
+  rabbitmq-init:
+    image: curlimages/curl:latest
+    container_name: studim_rabbitmq_init_dev
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      RABBITMQ_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_PASS: ${RABBITMQ_DEFAULT_PASS}
+    volumes:
+      - ./rabbitmq/definitions.json:/tmp/definitions.json:ro
+    command: >
+      sh -c "
+        echo 'Waiting for RabbitMQ management API...' &&
+        until curl -u $$RABBITMQ_USER:$$RABBITMQ_PASS -sf http://rabbitmq:15672/api/overview >/dev/null 2>&1; do
+          echo 'Still waiting...' && sleep 2
+        done &&
+        echo 'Importing definitions...' &&
+        curl -u $$RABBITMQ_USER:$$RABBITMQ_PASS -X POST -H 'Content-Type: application/json' -d @/tmp/definitions.json http://rabbitmq:15672/api/definitions &&
+        echo 'Definitions imported successfully!'
+      "
+    networks:
+      - studim_network
+    restart: "no"
 
   debezium:
     image: debezium/server:2.7.3.Final
