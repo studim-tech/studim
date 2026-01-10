@@ -141,6 +141,9 @@ jobs:
           sed -i "s/EMAIL_SERVICE_TAG=.*/EMAIL_SERVICE_TAG=$TAG/" .env || echo "EMAIL_SERVICE_TAG=$TAG" >> .env
           sed -i "s|EMAIL_SERVICE_IMAGE=.*|EMAIL_SERVICE_IMAGE=studim/studim-email-service:$TAG|" .env || echo "EMAIL_SERVICE_IMAGE=studim/studim-email-service:$TAG" >> .env
           
+          echo "🌐 Ensuring network exists..."
+          docker network create studim_network 2>/dev/null || true
+          
           echo "🐳 Pulling new images..."
           docker-compose -f docker-compose.prod.yaml pull frontend backend email-service
           
@@ -148,9 +151,6 @@ jobs:
           # Stop and remove containers
           docker rm -f studim_frontend studim_backend email-service 2>/dev/null || true
           docker-compose -f docker-compose.prod.yaml rm -f backend frontend email-service
-          
-          # Ensure network exists
-          docker network create studim_network 2>/dev/null || true
           
           # Start services
           docker-compose -f docker-compose.prod.yaml up -d backend frontend email-service
