@@ -1,4 +1,5 @@
 using Studim.Api.Common.Filtering;
+using Studim.Api.Common.Searching;
 using Studim.Api.Common.Sorting;
 
 namespace Studim.Api.Features.Enrollment.GetAll;
@@ -15,6 +16,16 @@ public class EnrollmentSortConfiguration : SortConfiguration<Domain.Enrollment>
         MapSort("updatedAt", e => e.UpdatedAt);
         MapSort("statusChangedAt", e => e.StatusChangedAt);
         SetDefaultSort("id");
+    }
+}
+
+public class EnrollmentSearchConfiguration : SearchConfiguration<Domain.Enrollment>
+{
+    protected override void Configure()
+    {
+        MapSearchField(e => e.Specialization!.Name);
+        MapSearchField(e => e.Student!.FirstName);
+        MapSearchField(e => e.Student!.LastName);
     }
 }
 

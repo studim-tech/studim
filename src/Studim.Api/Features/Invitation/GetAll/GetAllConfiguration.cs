@@ -1,8 +1,17 @@
 using Studim.Api.Common.Filtering;
 using Studim.Api.Common.Pagination;
+using Studim.Api.Common.Searching;
 using Studim.Api.Common.Sorting;
 
 namespace Studim.Api.Features.Invitation.GetAll;
+
+public class InvitationSearchConfiguration : SearchConfiguration<Domain.Invitation>
+{
+    protected override void Configure()
+    {
+        MapSearchField(i => i.Email);
+    }
+}
 
 public class InvitationFilterConfiguration : FilterConfiguration<Domain.Invitation>
 {

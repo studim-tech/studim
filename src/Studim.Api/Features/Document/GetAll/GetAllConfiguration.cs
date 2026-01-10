@@ -1,8 +1,20 @@
-﻿using Studim.Api.Common.Filtering;
+﻿﻿using Studim.Api.Common.Filtering;
 using Studim.Api.Common.Pagination;
+using Studim.Api.Common.Searching;
 using Studim.Api.Common.Sorting;
 
 namespace Studim.Api.Features.Document.GetAll;
+
+public class DocumentSearchConfiguration : SearchConfiguration<Domain.Document>
+{
+    protected override void Configure()
+    {
+        MapSearchField(d => d.Type!.Name);
+        MapSearchField(d => d.Type!.Code);
+        MapSearchField(d => d.Student!.FirstName);
+        MapSearchField(d => d.Student!.LastName);
+    }
+}
 
 public class DocumentFilterConfiguration : FilterConfiguration<Domain.Document>
 {

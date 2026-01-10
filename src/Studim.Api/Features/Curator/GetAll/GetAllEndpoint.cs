@@ -12,10 +12,11 @@ public static class GetAllEndpoint
         app.MapGet("/", async (
             [AsParameters] PaginationRequest pagination,
             [FromQuery] string? filter,
+            [FromQuery] string? searchTerm,
             [FromServices] IGetAllHandler handler,
             CancellationToken ct) =>
         {
-            var response = await handler.HandleAsync(pagination, filter, ct);
+            var response = await handler.HandleAsync(pagination, filter, searchTerm, ct);
             return response.ToApiResult();
         })
         .WithTags("Curators")

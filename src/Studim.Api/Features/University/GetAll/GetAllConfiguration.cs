@@ -1,4 +1,5 @@
 using Studim.Api.Common.Filtering;
+using Studim.Api.Common.Searching;
 using Studim.Api.Common.Sorting;
 
 namespace Studim.Api.Features.University.GetAll;
@@ -12,6 +13,14 @@ public class UniversitySortConfiguration : SortConfiguration<Domain.University>
         MapSort("createdAt", u => u.CreatedAt);
         MapSort("updatedAt", u => u.UpdatedAt);
         SetDefaultSort("id");
+    }
+}
+
+public class UniversitySearchConfiguration : SearchConfiguration<Domain.University>
+{
+    protected override void Configure()
+    {
+        MapSearchField(u => u.Name);
     }
 }
 

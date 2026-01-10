@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Filtering;
 using Studim.Api.Common.Pagination;
+using Studim.Api.Common.Searching;
 using Studim.Api.Common.Sorting;
 
 namespace Studim.Api.Common.Extensions;
@@ -69,6 +70,30 @@ public static class QueryableExtensions
     {
         // Apply filters first
         query = query.ApplyFilters(filterItems, filterConfig);
+
+        // Then apply sorting and pagination
+        return await query.ToPaginatedAsync(request, sortConfig, mapper, ct);
+    }
+
+    /// <summary>
+    /// Applies search, filtering, pagination, sorting, and mapping to a queryable.
+    /// </summary>
+    public static async Task<PaginatedResponse<TResult>> ToPaginatedAsync<TEntity, TResult>(
+        this IQueryable<TEntity> query,
+        PaginationRequest request,
+        SortConfiguration<TEntity> sortConfig,
+        FilterConfiguration<TEntity> filterConfig,
+        SearchConfiguration<TEntity> searchConfig,
+        string? filterString,
+        string? searchTerm,
+        Func<TEntity, TResult> mapper,
+        CancellationToken ct = default)
+    {
+        // Apply search first
+        query = query.ApplySearch(searchTerm, searchConfig);
+
+        // Then apply filters
+        query = query.ApplyFilters(filterString, filterConfig);
 
         // Then apply sorting and pagination
         return await query.ToPaginatedAsync(request, sortConfig, mapper, ct);

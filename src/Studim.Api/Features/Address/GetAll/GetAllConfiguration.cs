@@ -1,4 +1,5 @@
-﻿using Studim.Api.Common.Filtering;
+﻿﻿using Studim.Api.Common.Filtering;
+using Studim.Api.Common.Searching;
 using Studim.Api.Common.Sorting;
 
 namespace Studim.Api.Features.Address.GetAll;
@@ -15,6 +16,18 @@ public class AddressSortConfiguration : SortConfiguration<Domain.Address>
         MapSort("country", a => a.Country);
         MapSort("type", a => a.Type);
         SetDefaultSort("id");
+    }
+}
+
+public class AddressSearchConfiguration : SearchConfiguration<Domain.Address>
+{
+    protected override void Configure()
+    {
+        MapSearchField(a => a.Street);
+        MapSearchField(a => a.City);
+        MapSearchField(a => a.State);
+        MapSearchField(a => a.ZipCode);
+        MapSearchField(a => a.Country);
     }
 }
 

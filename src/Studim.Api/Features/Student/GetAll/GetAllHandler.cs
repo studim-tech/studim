@@ -22,29 +22,20 @@ public class GetAllHandler(AppDbContext dbContext) : IGetAllHandler
 {
     private static readonly StudentSortConfiguration SortConfig = new();
     private static readonly StudentFilterConfiguration FilterConfig = new();
+    private static readonly StudentSearchConfiguration SearchConfig = new();
     
     public async Task<Result<PaginatedResponse<StudentListItem>>> HandleAsync(
         PaginationRequest pagination, string? filter, string? searchTerm, CancellationToken ct = default)
-    {
-        IQueryable<Domain.Student> query = dbContext.Students
+     => await dbContext.Students
             .AsNoTracking()
-            .Include(s => s.User);
-        
-        if (!string.IsNullOrWhiteSpace(searchTerm))
-        {
-            var search = searchTerm.Trim();
-            query = query.Where(s => 
-                s.FirstName.Contains(search) ||
-                s.LastName.Contains(search) ||
-                s.User!.Email.Contains(search));
-        }
-
-        return await query.ToPaginatedAsync(
+            .Include(s => s.User)
+            .ToPaginatedAsync(
             pagination, 
             SortConfig,
             FilterConfig,
-            filter, 
+            SearchConfig,
+            filter,
+            searchTerm,
             s => s.ToListItem(), 
             ct);
-    }
 }
