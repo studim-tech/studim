@@ -4,6 +4,7 @@ import {
   UpdateStudentRequest,
   UpdateStudentStatusRequest,
   CreateAddressRequest,
+  CreateStudentProfileRequest,
 } from "./types";
 
 export function useStudents(params?: GetStudentsParams) {
@@ -84,6 +85,24 @@ export function useCreateStudentAddress() {
     async onSettled(_data, _error, variables) {
       await queryClient.invalidateQueries({
         queryKey: [studentsApi.baseKey, "addresses", variables.studentId],
+      });
+    },
+  });
+}
+
+export function useCreateStudentProfile() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: CreateStudentProfileRequest) =>
+      studentsApi.createStudentProfile(data),
+    async onSettled() {
+      // Invalidate current user to refresh student data
+      await queryClient.invalidateQueries({
+        queryKey: ["currentUser"],
+      });
+      await queryClient.invalidateQueries({
+        queryKey: [studentsApi.baseKey],
       });
     },
   });

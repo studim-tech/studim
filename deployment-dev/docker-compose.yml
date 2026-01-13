@@ -119,18 +119,25 @@ services:
       context: ../
       dockerfile: src/Studim.Api/Dockerfile
     restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
     environment:
       # Database
       - Database__ConnectionString=Host=postgres;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
-      - Database__AutoMigrate=true
+      - Database__AutoMigrate=${AUTO_MIGRATE:-true}
       
       # Minio File Storage
-      - FileStorage__Minio__Endpoint=${MINIO_ENDPOINT}
-      - FileStorage__Minio__AccessKey=${MINIO_ROOT_USER}
-      - FileStorage__Minio__SecretKey=${MINIO_ROOT_PASSWORD}
-      - FileStorage__Minio__BucketName=${MINIO_BUCKET_NAME}
-      - FileStorage__Minio__UseSsl=false
-      - FileStorage__Minio__PresignedUrlExpiration=01:00:00
+      - FileStorage__Minio__Endpoint=${MINIO_ENDPOINT:-minio:9000}
+      - FileStorage__Minio__AccessKey=${MINIO_ACCESS_KEY}
+      - FileStorage__Minio__SecretKey=${MINIO_SECRET_KEY}
+      - FileStorage__Minio__BucketName=${MINIO_BUCKET_NAME:-studim-documents}
+      - FileStorage__Minio__UseSsl=${MINIO_USE_SSL:-false}
+      - FileStorage__Minio__PresignedUrlExpiration=${MINIO_PRESIGNED_EXPIRATION:-01:00:00}
       
       # Authentication
       - Authentication__Google__ClientId=${GOOGLE_CLIENT_ID}
@@ -143,23 +150,22 @@ services:
       - Cors__AllowedOrigins__0=${FRONTEND_URL}
       
       # RabbitMQ
-      - MessageBroker__RabbitMQ__ConnectionString=amqp://${RABBITMQ_DEFAULT_USER}:${RABBITMQ_DEFAULT_PASS}@rabbitmq:5672/
+      - MessageBroker__RabbitMQ__ConnectionString=amqp://${RABBITMQ_DEFAULT_USER}:${RABBITMQ_DEFAULT_PASS}@${RABBITMQ_HOST:-rabbitmq}:${RABBITMQ_PORT:-5672}/
       - MessageBroker__RabbitMQ__ExchangeName=studim_exchange
       
       # ASP.NET Environment
       - ASPNETCORE_ENVIRONMENT=Docker
       - ASPNETCORE_URLS=http://+:8080
     ports:
-      - "5049:8080"
-    volumes:
-      - ../src/Studim.Api:/app/src
-    depends_on:
-      postgres:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
+      - "${BACKEND_PORT:-5049}:8080"
     networks:
       - studim_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
 
   frontend:
     container_name: studim_frontend_dev
@@ -168,7 +174,7 @@ services:
       dockerfile: Dockerfile.dev
     restart: unless-stopped
     ports:
-      - "3000:5173"
+      - "3000:3000"
     volumes:
       - ../src/Studim.Client.Ui:/app
       - /app/node_modules

@@ -7,6 +7,22 @@ export interface StudentResponse {
   lastName: string;
 }
 
+export interface CreateStudentProfileRequest {
+  firstName: string;
+  lastName: string;
+  dateOfBirth: string;
+  phoneNumber: string;
+}
+
+export interface CreateStudentProfileResponse {
+  id: number;
+  dateOfBirth: string;
+  phoneNumber: string;
+  curatorId: number;
+  firstName: string;
+  lastName: string;
+}
+
 export interface UpdateStudentRequest {
   firstName: string;
   lastName: string;

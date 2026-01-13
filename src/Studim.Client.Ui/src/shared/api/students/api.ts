@@ -4,6 +4,8 @@ import { PaginatedResponse, PaginationParams } from "../types";
 import {
   StudentResponse,
   UpdateStudentRequest,
+  CreateStudentProfileRequest,
+  CreateStudentProfileResponse,
   StudentDocumentsResponse,
   AvailableStatusesResponse,
   UpdateStudentStatusRequest,
@@ -101,6 +103,13 @@ export const studentsApi = {
   createStudentAddress: (studentId: number, data: CreateAddressRequest) => {
     return apiClient.post<AddressResponse>(
       `${STUDENTS_ENDPOINT}/${studentId}/addresses`,
+      data
+    );
+  },
+
+  createStudentProfile: (data: CreateStudentProfileRequest) => {
+    return apiClient.post<CreateStudentProfileResponse>(
+      `${STUDENTS_ENDPOINT}/me`,
       data
     );
   },

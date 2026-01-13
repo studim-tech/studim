@@ -2,6 +2,7 @@
 
 export interface CreateInvitationRequest {
   email: string;
+  role: number;
 }
 
 export interface InvitationResponse {
