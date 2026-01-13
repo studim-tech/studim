@@ -25,6 +25,7 @@ public class GetAllHandler(AppDbContext dbContext) : IGetAllHandler
         PaginationRequest pagination, string? filter, CancellationToken ct = default)  
         => await dbContext.Curators
             .AsNoTracking()
+                .Include(x => x.User)
             .ToPaginatedAsync(
                 pagination, 
                     SortConfig,

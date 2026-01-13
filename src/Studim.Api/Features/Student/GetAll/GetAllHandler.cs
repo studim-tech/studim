@@ -26,6 +26,7 @@ public class GetAllHandler(AppDbContext dbContext) : IGetAllHandler
         => await dbContext.Students
             .AsNoTracking()
                 .Include(s => s.User)
+                .Include(s=> s.Curator)
             .ToPaginatedAsync(
                 pagination, 
                     SortConfig,

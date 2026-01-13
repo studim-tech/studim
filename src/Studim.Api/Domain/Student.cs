@@ -41,6 +41,8 @@ public class Student
     
     [Required]
     public long UserId { get; private init; }
+    
+    public long? CuratorId { get; private set; }
 
     [Required]
     [MaxLength(100)]
@@ -52,6 +54,14 @@ public class Student
     
     [Required]
     public StudentStatus Status { get; private set; } = StudentStatus.Application;
+
+    [Phone]
+    [Required]
+    [MaxLength(20)]
+    public string PhoneNumber { get; private set; } = null!;
+    
+    [Required]
+    public DateOnly DateOfBirth { get; private set; }
     
     public DateTime CreatedAt { get; private init; }
     public DateTime? UpdatedAt { get; private set; }
@@ -63,6 +73,11 @@ public class Student
     /// Associated user account
     /// </summary>
     public virtual User? User { get; init; }
+    
+    /// <summary>
+    /// Assigned curator
+    /// </summary>
+    public virtual Curator? Curator { get; init; }
     
     /// <summary>
     /// History of all status transitions
@@ -86,6 +101,8 @@ public class Student
     public static Student CreateFromInvitation(
         string firstName,
         string lastName,
+        string phoneNumber,
+        DateOnly dateOfBirth,
         long userId)
     {
         var now = DateTime.UtcNow;
@@ -94,6 +111,8 @@ public class Student
             UserId = userId,
             FirstName = firstName.Trim(),
             LastName = lastName.Trim(),
+            PhoneNumber = phoneNumber.Trim(),
+            DateOfBirth = dateOfBirth,
             Status = StudentStatus.Application,
             CreatedAt = now,
             StatusChangedAt = now
@@ -111,10 +130,21 @@ public class Student
     /// </summary>
     /// <param name="firstName"></param>
     /// <param name="lastName"></param>
-    public void Update(string? firstName, string? lastName)
+    /// <param name="phoneNumber"></param>
+    /// <param name="dateOfBirth"></param>
+    /// <param name="curatorId"></param>
+    public void Update(
+        string? firstName, 
+        string? lastName,
+        string? phoneNumber,
+        DateOnly? dateOfBirth,
+        long? curatorId = null)
     {
         FirstName = firstName?.Trim() ?? FirstName;
         LastName = lastName?.Trim() ?? LastName;
+        PhoneNumber = phoneNumber?.Trim() ?? PhoneNumber;
+        DateOfBirth = dateOfBirth ?? DateOfBirth;
+        CuratorId = curatorId ?? CuratorId;
         UpdatedAt = DateTime.UtcNow;
     }
 

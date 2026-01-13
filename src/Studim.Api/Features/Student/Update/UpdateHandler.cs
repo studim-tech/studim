@@ -1,6 +1,7 @@
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Result;
+using Studim.Api.Features.Curator;
 using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Student.Update;
@@ -36,9 +37,20 @@ public class UpdateHandler(
         if (student is null)
             return StudentErrors.NotFound();
 
+        if (request.CuratorId.HasValue)
+        {
+            var curatorExists = await dbContext.Curators
+                .AnyAsync(c => c.Id == request.CuratorId.Value, ct);
+            if (!curatorExists)
+                return CuratorErrors.NotFound(request.CuratorId.Value);
+        }
+        
         student.Update(
             firstName: request.FirstName, 
-            lastName: request.LastName
+            lastName: request.LastName,
+            dateOfBirth: request.DateOfBirth,
+            phoneNumber: request.PhoneNumber,
+            curatorId: request.CuratorId
         );
         await dbContext.SaveChangesAsync(ct);
         return student.ToResponse();

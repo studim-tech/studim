@@ -40,6 +40,8 @@ public class CreateTypeHandler(
         var documentType = DocumentType.Create(
             name: request.Name,
             code: request.Code,
+            stage: request.Stage,
+            deadlineAt: request.DeadlineAt,
             description: request.Description);
 
         dbContext.DocumentTypes.Add(documentType);

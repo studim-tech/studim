@@ -105,7 +105,7 @@ public static class DatabaseExtensions
         if (seedData is null || seedData.Count == 0)
             return;
         
-        var documentTypes = seedData.Select(s => DocumentType.Create(s.Name, s.Code, s.Description));
+        var documentTypes = seedData.Select(s => DocumentType.Create(s.Name, s.Code, s.Stage, s.Description, s.DeadlineAt));
         dbContext.DocumentTypes.AddRange(documentTypes);
         await dbContext.SaveChangesAsync();
     }
@@ -115,7 +115,7 @@ public static class DatabaseExtensions
     
     private record UniversitySeed(long Id, string Name);
     private record SpecializationSeed(long Id, long UniversityId, string Name);
-    private record DocumentTypeSeed(long Id, string Name, string Code, string? Description);
+    private record DocumentTypeSeed(long Id, string Name, string Code, string Stage, DateOnly? DeadlineAt, string? Description);
     
     #endregion
 }

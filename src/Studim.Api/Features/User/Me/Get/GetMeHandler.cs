@@ -15,13 +15,13 @@ public interface IGetMeHandler
     /// <param name="user">The claims principal representing the authenticated user</param>
     /// <param name="ct">Cancellation token</param>
     /// <returns>Result containing the user's information or an error</returns>
-    Task<Result<UserResponse>> HandleAsync(
+    Task<Result<UserDetailResponse>> HandleAsync(
         ClaimsPrincipal user, CancellationToken ct);
 }
 
 public class GetMeHandler(AppDbContext dbContext) : IGetMeHandler
 {
-    public async Task<Result<UserResponse>> HandleAsync(
+    public async Task<Result<UserDetailResponse>> HandleAsync(
         ClaimsPrincipal user, CancellationToken ct)
     {
         var userId = user.TryGetUserId();
@@ -35,6 +35,6 @@ public class GetMeHandler(AppDbContext dbContext) : IGetMeHandler
         if (dbUser is null)
             return AuthErrors.UserNotAuthorized();
         
-        return dbUser.ToResponse();
+        return dbUser.ToDetailResponse();
     }
 }

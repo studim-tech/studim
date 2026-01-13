@@ -12,6 +12,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<StudentStatusHistory> StudentStatusHistory { get; init; }
     public DbSet<DocumentType> DocumentTypes { get; init; }
     public DbSet<Document> Documents { get; init; }
+    public DbSet<DocumentFile> DocumentFiles { get; init; }
     public DbSet<DocumentStateHistory> DocumentStateHistory { get; init; }
     public DbSet<Address> Addresses { get; init; }
     public DbSet<University> Universities { get; init; }

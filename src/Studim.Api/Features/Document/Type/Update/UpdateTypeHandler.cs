@@ -40,7 +40,11 @@ public class UpdateTypeHandler(
 
         documentType.Update(
             name: request.Name,
+            code: request.Code,
+            stage: request.Stage,
+            deadlineAt: request.DeadlineAt,
             description: request.Description);
+        
         await dbContext.SaveChangesAsync(ct);
         return documentType.ToResponse();
     }

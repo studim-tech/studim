@@ -19,6 +19,6 @@ public static class GetAllSpecializationsEndpoint
         .WithTags("Universities")
         .Produces<IEnumerable<SpecializationListItem>>()
         .Produces<ProblemResponse>(StatusCodes.Status404NotFound)
-        .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);
+        .RequireAuthorization(AuthExtensions.Policies.CuratorOrStudent);
     }
 }

@@ -4,6 +4,6 @@ namespace Studim.Api.Features.Curator;
 
 public static class CuratorErrors
 {
-    public static Error NotFound() 
-        => Error.NotFound($"Curator was not found.");
+    public static Error NotFound(long? curatorId) 
+        => Error.NotFound($"Curator with ID {curatorId} was not found.");
 }

@@ -27,11 +27,12 @@ public class GetMeHandler(AppDbContext dbContext) : IGetMeHandler
             return AuthErrors.UserNotAuthorized();
 
         var curator = await dbContext.Curators
+                .Include(x => x.User)
             .AsNoTracking()
             .FirstOrDefaultAsync(c => c.Id == curatorId, ct);
         
         if (curator is null)
-            return CuratorErrors.NotFound();
+            return CuratorErrors.NotFound(curatorId);
 
         return curator.ToDetailResponse();        
     }

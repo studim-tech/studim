@@ -20,6 +20,6 @@ public static class GetAllEndpoint
         })
         .WithTags("Universities")
         .Produces<PaginatedResponse<UniversityListItem>>()
-        .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);
+        .RequireAuthorization(AuthExtensions.Policies.CuratorOrStudent);
     }
 }

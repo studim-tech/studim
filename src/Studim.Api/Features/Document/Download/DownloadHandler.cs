@@ -8,34 +8,34 @@ namespace Studim.Api.Features.Document.Download;
 public interface IDownloadHandler
 {
     /// <summary>
-    /// Gets a presigned download URL for a document.
+    /// Gets a presigned download URL for a document file.
     /// </summary>
-    Task<Result<DocumentDownloadResponse>> HandleAsync(long documentId, CancellationToken ct);
+    Task<Result<DocumentFileDownloadResponse>> HandleAsync(long fileId, CancellationToken ct);
 }
 
 public class DownloadHandler(
     AppDbContext dbContext,
     IFileStorage fileStorage) : IDownloadHandler
 {
-    public async Task<Result<DocumentDownloadResponse>> HandleAsync(long documentId, CancellationToken ct)
+    public async Task<Result<DocumentFileDownloadResponse>> HandleAsync(long fileId, CancellationToken ct)
     {
-        var document = await dbContext.Documents
+        var file = await dbContext.DocumentFiles
             .AsNoTracking()
-            .FirstOrDefaultAsync(d => d.Id == documentId, ct);
+            .FirstOrDefaultAsync(f => f.Id == fileId, ct);
 
-        if (document is null)
-            return DocumentErrors.NotFound(documentId);
+        if (file is null)
+            return DocumentErrors.FileNotFound(fileId);
 
         var downloadUrl = await fileStorage.GetPresignedUrlAsync(
-            document.BlobUri,
+            file.BlobUri,
             TimeSpan.FromMinutes(15),
             ct);
 
-        return new DocumentDownloadResponse(
-            document.Id,
-            document.FileName,
-            document.ContentType,
-            document.SizeInBytes,
+        return new DocumentFileDownloadResponse(
+            file.Id,
+            file.FileName,
+            file.ContentType,
+            file.SizeInBytes,
             downloadUrl);
     }
 }
