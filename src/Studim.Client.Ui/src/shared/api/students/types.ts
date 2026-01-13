@@ -2,9 +2,21 @@
 
 export interface StudentResponse {
   id: number;
-  email: string;
   firstName: string;
   lastName: string;
+  dateOfBirth: string;
+  phoneNumber: string;
+  status: number;
+  user: {
+    id: number;
+    email: string;
+    role: number;
+  };
+  curator: {
+    id: number;
+    firstName: string;
+    lastName: string;
+  } | null;
 }
 
 export interface CreateStudentProfileRequest {
