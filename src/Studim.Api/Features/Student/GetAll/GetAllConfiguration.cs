@@ -21,9 +21,9 @@ public class StudentSearchConfiguration : SearchConfiguration<Domain.Student>
 {
     protected override void Configure()
     {
-        MapSearchField(s => s.FirstName);
-        MapSearchField(s => s.LastName);
-        MapSearchField(s => s.User!.Email);
+        MapSearchField<string>("firstName", s => s.FirstName);
+        MapSearchField<string>("lastName", s => s.LastName);
+        MapSearchField<string>("email", s => s.User!.Email);
     }
 }
 

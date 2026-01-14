@@ -23,9 +23,9 @@ public class EnrollmentSearchConfiguration : SearchConfiguration<Domain.Enrollme
 {
     protected override void Configure()
     {
-        MapSearchField(e => e.Specialization!.Name);
-        MapSearchField(e => e.Student!.FirstName);
-        MapSearchField(e => e.Student!.LastName);
+        MapSearchField<string>("specializationName", e => e.Specialization!.Name);
+        MapSearchField<string>("studentFirstName", e => e.Student!.FirstName);
+        MapSearchField<string>("studentLastName", e => e.Student!.LastName);
     }
 }
 

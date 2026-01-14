@@ -20,8 +20,8 @@ public class CuratorSearchConfiguration : SearchConfiguration<Domain.Curator>
 {
     protected override void Configure()
     {
-        MapSearchField(c => c.FirstName);
-        MapSearchField(c => c.LastName);
+        MapSearchField<string>("firstName", c => c.FirstName);
+        MapSearchField<string>("lastName", c => c.LastName);
     }
 }
 

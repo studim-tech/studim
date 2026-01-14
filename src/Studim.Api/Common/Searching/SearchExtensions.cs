@@ -18,32 +18,37 @@ public static class SearchExtensions
         if (string.IsNullOrWhiteSpace(searchTerm) || !searchConfig.HasSearchFields)
             return query;
 
-        var search = searchTerm.Trim();
-        var searchExpressions = searchConfig.GetSearchExpressions();
-
-        if (searchExpressions.Count == 0)
+        var searchTerms = searchTerm.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (searchTerms.Length == 0)
             return query;
-        
+
+        var mappings = searchConfig.GetAllMappings();
+        if (mappings.Count == 0)
+            return query;
+
         var parameter = Expression.Parameter(typeof(TEntity), "entity");
         Expression? combinedPredicate = null;
 
-        foreach (var fieldExpression in searchExpressions)
+        foreach (var term in searchTerms)
         {
-            var visitor = new ParameterReplacementVisitor(fieldExpression.Parameters[0], parameter);
-            var body = visitor.Visit(fieldExpression.Body);
-            
-            var nullConstant = Expression.Constant(null, typeof(string));
-            var notNullCheck = Expression.NotEqual(body, nullConstant);
-            
-            var containsMethod = typeof(string).GetMethod(nameof(string.Contains), new[] { typeof(string) })!;
-            var searchConstant = Expression.Constant(search);
-            var containsCall = Expression.Call(body, containsMethod, searchConstant);
-            
-            var safeContainsCheck = Expression.AndAlso(notNullCheck, containsCall);
-            
-            combinedPredicate = combinedPredicate == null
-                ? safeContainsCheck
-                : Expression.OrElse(combinedPredicate, safeContainsCheck);
+            Expression? termPredicate = null;
+
+            // can be optimized
+            foreach (var mapping in mappings)
+            {
+                var fieldPredicate = BuildFieldPredicate(parameter, mapping.PropertySelector, term);
+                
+                termPredicate = termPredicate == null
+                    ? fieldPredicate
+                    : Expression.OrElse(termPredicate, fieldPredicate);
+            }
+
+            if (termPredicate != null)
+            {
+                combinedPredicate = combinedPredicate == null
+                    ? termPredicate
+                    : Expression.AndAlso(combinedPredicate, termPredicate);
+            }
         }
 
         if (combinedPredicate == null)
@@ -51,6 +56,53 @@ public static class SearchExtensions
 
         var lambda = Expression.Lambda<Func<TEntity, bool>>(combinedPredicate, parameter);
         return query.Where(lambda);
+    }
+
+    /// <summary>
+    /// Builds a predicate for searching a single field.
+    /// </summary>
+    private static Expression BuildFieldPredicate(
+        ParameterExpression parameter,
+        LambdaExpression fieldSelector,
+        string searchTerm)
+    {
+        var visitor = new ParameterReplacementVisitor(fieldSelector.Parameters[0], parameter);
+        var fieldBody = visitor.Visit(fieldSelector.Body);
+        var searchTermLower = searchTerm.ToLower();
+
+        if (fieldBody.Type == typeof(string))
+        {
+            var nullConstant = Expression.Constant(null, typeof(string));
+            var notNullCheck = Expression.NotEqual(fieldBody, nullConstant);
+
+            var toLowerMethod = typeof(string).GetMethod(nameof(string.ToLower), Type.EmptyTypes)!;
+            var fieldBodyLower = Expression.Call(fieldBody, toLowerMethod);
+
+            var containsMethod = typeof(string).GetMethod(nameof(string.Contains), new[] { typeof(string) })!;
+            var searchConstant = Expression.Constant(searchTermLower);
+            var containsCall = Expression.Call(fieldBodyLower, containsMethod, searchConstant);
+
+            return Expression.AndAlso(notNullCheck, containsCall);
+        }
+
+        var toStringMethod = fieldBody.Type.GetMethod(nameof(ToString), Type.EmptyTypes);
+        if (toStringMethod is not null)
+        {
+            var toStringCall = Expression.Call(fieldBody, toStringMethod);
+            var toLowerMethod = typeof(string).GetMethod(nameof(string.ToLower), Type.EmptyTypes)!;
+            var toStringLower = Expression.Call(toStringCall, toLowerMethod);
+            var containsMethod = typeof(string).GetMethod(nameof(string.Contains), new[] { typeof(string) })!;
+            var searchConstant = Expression.Constant(searchTermLower);
+            return Expression.Call(toStringLower, containsMethod, searchConstant);
+        }
+
+        var nullCheckFallback = Expression.NotEqual(fieldBody, Expression.Constant(null));
+        var toLowerMethodFallback = typeof(string).GetMethod(nameof(string.ToLower), Type.EmptyTypes)!;
+        var fieldBodyLowerFallback = Expression.Call(fieldBody, toLowerMethodFallback);
+        var containsMethodFallback = typeof(string).GetMethod(nameof(string.Contains), new[] { typeof(string) })!;
+        var searchConstantFallback = Expression.Constant(searchTermLower);
+        var containsCallFallback = Expression.Call(fieldBodyLowerFallback, containsMethodFallback, searchConstantFallback);
+        return Expression.AndAlso(nullCheckFallback, containsCallFallback);
     }
 
     /// <summary>

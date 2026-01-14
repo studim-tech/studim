@@ -20,7 +20,7 @@ public class UniversitySearchConfiguration : SearchConfiguration<Domain.Universi
 {
     protected override void Configure()
     {
-        MapSearchField(u => u.Name);
+        MapSearchField<string>("name", u => u.Name);
     }
 }
 

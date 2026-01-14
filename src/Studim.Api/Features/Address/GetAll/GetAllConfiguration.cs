@@ -1,4 +1,4 @@
-﻿﻿using Studim.Api.Common.Filtering;
+﻿using Studim.Api.Common.Filtering;
 using Studim.Api.Common.Searching;
 using Studim.Api.Common.Sorting;
 
@@ -23,11 +23,11 @@ public class AddressSearchConfiguration : SearchConfiguration<Domain.Address>
 {
     protected override void Configure()
     {
-        MapSearchField(a => a.Street);
-        MapSearchField(a => a.City);
-        MapSearchField(a => a.State);
-        MapSearchField(a => a.ZipCode);
-        MapSearchField(a => a.Country);
+        MapSearchField<string>("street", a => a.Street);
+        MapSearchField<string>("city", a => a.City);
+        MapSearchField<string>("state", a => a.State);
+        MapSearchField<string>("zipCode", a => a.ZipCode);
+        MapSearchField<string>("country", a => a.Country);
     }
 }
 
@@ -81,6 +81,8 @@ public class AddressFilterConfiguration : FilterConfiguration<Domain.Address>
             .AllowStringOperators();
 
         MapFilter("type", a => a.Type)
-            .AllowOperators(FilterOperator.Equal, FilterOperator.In);
+            .AllowOperators(
+                FilterOperator.Equal, 
+                FilterOperator.In);
     }
 }

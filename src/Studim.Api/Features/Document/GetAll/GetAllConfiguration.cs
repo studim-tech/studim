@@ -9,10 +9,10 @@ public class DocumentSearchConfiguration : SearchConfiguration<Domain.Document>
 {
     protected override void Configure()
     {
-        MapSearchField(d => d.Type!.Name);
-        MapSearchField(d => d.Type!.Code);
-        MapSearchField(d => d.Student!.FirstName);
-        MapSearchField(d => d.Student!.LastName);
+        MapSearchField<string>("typeName", d => d.Type!.Name);
+        MapSearchField<string>("typeCode", d => d.Type!.Code);
+        MapSearchField<string>("studentFirstName", d => d.Student!.FirstName);
+        MapSearchField<string>("studentLastName", d => d.Student!.LastName);
     }
 }
 

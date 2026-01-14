@@ -9,7 +9,7 @@ public class InvitationSearchConfiguration : SearchConfiguration<Domain.Invitati
 {
     protected override void Configure()
     {
-        MapSearchField(i => i.Email);
+        MapSearchField<string>("email", i => i.Email);
     }
 }
 
