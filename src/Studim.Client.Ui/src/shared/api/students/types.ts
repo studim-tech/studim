@@ -2,7 +2,35 @@
 
 export interface StudentResponse {
   id: number;
-  email: string;
+  firstName: string;
+  lastName: string;
+  dateOfBirth: string;
+  phoneNumber: string;
+  status: number;
+  user: {
+    id: number;
+    email: string;
+    role: number;
+  };
+  curator: {
+    id: number;
+    firstName: string;
+    lastName: string;
+  } | null;
+}
+
+export interface CreateStudentProfileRequest {
+  firstName: string;
+  lastName: string;
+  dateOfBirth: string;
+  phoneNumber: string;
+}
+
+export interface CreateStudentProfileResponse {
+  id: number;
+  dateOfBirth: string;
+  phoneNumber: string;
+  curatorId: number;
   firstName: string;
   lastName: string;
 }
@@ -22,7 +50,7 @@ export enum StudentStatus {
 }
 
 export interface AvailableStatusesResponse {
-  availableStatuses: StudentStatus[];
+  statuses: StudentStatus[];
 }
 
 export interface UpdateStudentStatusRequest {
@@ -77,6 +105,32 @@ export interface StudentDocumentsResponse {
 export function getStudentFullName(student: StudentResponse): string {
   const parts = [student.firstName, student.lastName].filter(Boolean);
   return parts.length > 0 ? parts.join(" ") : "Невідомий студент";
+}
+
+// Address types
+export enum AddressType {
+  Slovak = 1,
+  Ukrainian = 2,
+  Other = 3,
+}
+
+export interface AddressResponse {
+  id: number;
+  type: AddressType;
+  street: string;
+  city: string;
+  state: string;
+  zipCode: string;
+  country: string;
+}
+
+export interface CreateAddressRequest {
+  type: AddressType;
+  street: string;
+  city: string;
+  state: string;
+  zipCode: string;
+  country: string;
 }
 
 // Helper to get student status label

@@ -1,7 +1,10 @@
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Users, AlertCircle } from "lucide-react";
 import { TopBar } from './top-bar';
-import {useHealthCheck} from "../../hooks/useHealthCheck";
+import { CuratorGuard } from './auth-guard';
+import { useHealthCheck } from "../../hooks/useHealthCheck";
+import { useCurrentUser, UserRole } from '../../shared/api/users';
+import { AdminRegistration } from '../../features/admin-panel/admin-registration';
 
 const menuItems = [
   { id: "/", path: "/", label: "Студенти", icon: Users },
@@ -10,6 +13,7 @@ const menuItems = [
 
 export function AdminLayout() {
   const { isHealthy, isLoading, error } = useHealthCheck();
+  const { data: user } = useCurrentUser();
   
   const location = useLocation();
   const navigate = useNavigate();
@@ -21,8 +25,18 @@ export function AdminLayout() {
     return location.pathname.startsWith(path);
   };
 
+  // Show registration form if admin profile is not created yet
+  if (user && user.role === UserRole.Curator && !user.curator) {
+    return (
+      <CuratorGuard>
+        <AdminRegistration />
+      </CuratorGuard>
+    );
+  }
+
   return (
-    <div className="flex h-screen bg-[#F4F5F7]">
+    <CuratorGuard>
+      <div className="flex h-screen bg-[#F4F5F7]">
       {/* Sidebar */}
       <div className="w-60 bg-white flex flex-col border-r border-gray-300">
         <div className="p-5 border-b border-gray-300">
@@ -85,5 +99,6 @@ export function AdminLayout() {
         </main>
       </div>
     </div>
+    </CuratorGuard>
   );
 }

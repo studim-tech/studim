@@ -1,6 +1,11 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { studentsApi, GetStudentsParams } from "./api";
-import { UpdateStudentRequest, UpdateStudentStatusRequest } from "./types";
+import {
+  UpdateStudentRequest,
+  UpdateStudentStatusRequest,
+  CreateAddressRequest,
+  CreateStudentProfileRequest,
+} from "./types";
 
 export function useStudents(params?: GetStudentsParams) {
   return useQuery({
@@ -52,6 +57,50 @@ export function useUpdateStudentStatus() {
       data: UpdateStudentStatusRequest;
     }) => studentsApi.updateStudentStatus(id, data),
     async onSettled() {
+      await queryClient.invalidateQueries({
+        queryKey: [studentsApi.baseKey],
+      });
+    },
+  });
+}
+
+// Address hooks
+export function useStudentAddresses(studentId: number) {
+  return useQuery({
+    ...studentsApi.getStudentAddressesQueryOptions(studentId),
+  });
+}
+
+export function useCreateStudentAddress() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      studentId,
+      data,
+    }: {
+      studentId: number;
+      data: CreateAddressRequest;
+    }) => studentsApi.createStudentAddress(studentId, data),
+    async onSettled(_data, _error, variables) {
+      await queryClient.invalidateQueries({
+        queryKey: [studentsApi.baseKey, "addresses", variables.studentId],
+      });
+    },
+  });
+}
+
+export function useCreateStudentProfile() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: CreateStudentProfileRequest) =>
+      studentsApi.createStudentProfile(data),
+    async onSettled() {
+      // Invalidate current user to refresh student data
+      await queryClient.invalidateQueries({
+        queryKey: ["currentUser"],
+      });
       await queryClient.invalidateQueries({
         queryKey: [studentsApi.baseKey],
       });

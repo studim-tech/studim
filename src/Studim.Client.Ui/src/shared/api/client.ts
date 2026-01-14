@@ -56,6 +56,7 @@ export const apiClient = {
 
     const response = await fetch(url, {
       method: "GET",
+      credentials: "include",
       headers: {
         "Content-Type": "application/json",
         ...fetchOptions?.headers,
@@ -76,6 +77,7 @@ export const apiClient = {
 
     const response = await fetch(url, {
       method: "POST",
+      credentials: "include",
       headers: {
         "Content-Type": "application/json",
         ...fetchOptions?.headers,
@@ -97,6 +99,7 @@ export const apiClient = {
 
     const response = await fetch(url, {
       method: "PUT",
+      credentials: "include",
       headers: {
         "Content-Type": "application/json",
         ...fetchOptions?.headers,
@@ -118,6 +121,7 @@ export const apiClient = {
 
     const response = await fetch(url, {
       method: "PATCH",
+      credentials: "include",
       headers: {
         "Content-Type": "application/json",
         ...fetchOptions?.headers,
@@ -135,6 +139,7 @@ export const apiClient = {
 
     const response = await fetch(url, {
       method: "DELETE",
+      credentials: "include",
       headers: {
         "Content-Type": "application/json",
         ...fetchOptions?.headers,

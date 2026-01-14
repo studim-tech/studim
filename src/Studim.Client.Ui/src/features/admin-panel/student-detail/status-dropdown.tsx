@@ -28,7 +28,7 @@ export function StatusDropdown({ studentId, currentStatus }: StatusDropdownProps
   const { data, isLoading: isLoadingStatuses } = useAvailableStatuses(studentId);
   const updateStatusMutation = useUpdateStudentStatus();
 
-  const availableStatuses = data?.availableStatuses ?? [];
+  const availableStatuses = data?.statuses ?? [];
 
   const handleStatusChange = (value: string) => {
     const status = parseInt(value, 10) as StudentStatus;

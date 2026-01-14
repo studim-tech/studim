@@ -34,7 +34,7 @@ export function AddStudentModal({ open, onClose, onSuccess }: AddStudentModalPro
     }
 
     try {
-      await createInvitation.mutateAsync({ email });
+      await createInvitation.mutateAsync({ email, role: 1 });
       setEmail('');
       setError('');
       onSuccess?.();
