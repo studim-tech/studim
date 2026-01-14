@@ -204,12 +204,6 @@ export function ExpiringDocuments() {
                     Ім'я студента
                   </th>
                   <th className="text-left py-3 px-4 text-xs text-[#5E6C84] uppercase tracking-wide">
-                    ID Вимоги
-                  </th>
-                  <th className="text-left py-3 px-4 text-xs text-[#5E6C84] uppercase tracking-wide">
-                    Файли
-                  </th>
-                  <th className="text-left py-3 px-4 text-xs text-[#5E6C84] uppercase tracking-wide">
                     <div className="flex items-center">
                       Статус
                       <ColumnFilterDropdown
@@ -259,15 +253,6 @@ export function ExpiringDocuments() {
                               ID: {doc.studentId}
                             </div>
                           </button>
-                        </td>
-                        <td className="py-3 px-4 text-sm text-[#172B4D]">
-                          #{doc.requirementId}
-                          {doc.isMandatory && (
-                            <span className="ml-2 text-xs text-red-500">(Обов'язковий)</span>
-                          )}
-                        </td>
-                        <td className="py-3 px-4 text-sm text-[#5E6C84]">
-                          {doc.blobCount} файл(ів)
                         </td>
                         <td className="py-3 px-4">
                           <StatusBadge

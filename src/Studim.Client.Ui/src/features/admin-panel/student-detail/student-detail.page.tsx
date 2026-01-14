@@ -17,7 +17,6 @@ import {
 import { useStudent, getStudentFullName } from "../../../shared/api/students";
 import { StudentInfoCard } from "./student-info-card";
 import { DocumentsCard } from "./documents-card";
-import { ActivityHistoryCard } from "./activity-history-card";
 import { AddressCard } from "./address-card";
 import { ErrorCard } from "../../../shared/error-card";
 import { StatusDropdown } from "./status-dropdown";
@@ -115,10 +114,7 @@ export function StudentDetail() {
             <span className="text-[#172B4D]">{studentFullName}</span>
           </div>
           <div className="flex items-center gap-4">
-            <StatusDropdown studentId={student.id} />
-            <span className="text-sm text-[#5E6C84]">
-              ID: #{student.id}
-            </span>
+            <StatusDropdown studentId={student.id} currentStatus={student.status} />
           </div>
         </div>
       </div>
@@ -133,10 +129,10 @@ export function StudentDetail() {
                 studentId={student.id}
                 firstName={student.firstName}
                 lastName={student.lastName}
-                email={student.email}
+                email={student.user.email}
+                phoneNumber={student.phoneNumber}
               />
               <DocumentsCard studentId={student.id} onAddClick={openAddDocument} />
-              <ActivityHistoryCard />
             </div>
 
             {/* Right Column - 1/3 width */}

@@ -41,3 +41,51 @@ export interface DocumentResponse {
   updatedAt: string | null;
   stateChangedAt: string | null;
 }
+
+export type DocumentStage =
+  | "application"
+  | "enrollment"
+  | "relocation"
+  | "legalization"
+  | "archive"
+  | string;
+
+export interface DocumentFileResponse {
+  id: number;
+  documentId: number;
+  fileName: string;
+  contentType: string;
+  sizeInBytes: number;
+  blobUri: string;
+  createdAt: string;
+}
+
+export interface DocumentResponse {
+  id: number;
+  studentId: number;
+  typeId: number;
+  state: DocumentState;
+  createdAt: string;
+  updatedAt: string | null;
+  files: DocumentFileResponse[];
+}
+
+export interface DocumentUploadResponse {
+  id: number;
+  studentId: number;
+  typeId: number;
+  state: DocumentState;
+  createdAt: string;
+  updatedAt: string | null;
+  files: DocumentFileResponse[];
+}
+
+export interface DocumentTypeMeResponse {
+  id: number;
+  name: string;
+  code: string;
+  stage: DocumentStage;
+  description: string;
+  deadlineAt: string | null;
+  document: DocumentResponse | null;
+}

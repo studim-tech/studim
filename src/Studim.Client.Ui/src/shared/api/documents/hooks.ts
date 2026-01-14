@@ -1,4 +1,9 @@
-import { useQuery, UseQueryOptions } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  UseQueryOptions,
+} from "@tanstack/react-query";
 import { documentsApi, GetDocumentsParams } from "./api";
 import { DocumentResponse } from "./types";
 import { PaginatedResponse } from "../types";
@@ -35,5 +40,26 @@ export function useDocument(
     queryFn: () => documentsApi.getById(id),
     enabled: id > 0,
     ...options,
+  });
+}
+
+export function useMyDocumentTypes() {
+  return useQuery({
+    ...documentsApi.getMyDocumentTypesQueryOptions(),
+  });
+}
+
+export function useUpdateMyDocumentTypeFiles() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ typeId, files }: { typeId: number; files: File[] }) =>
+      documentsApi.updateMyDocumentTypes(typeId, files),
+
+    async onSettled() {
+      await queryClient.invalidateQueries({
+        queryKey: [documentsApi.baseKey, "types", "me"],
+      });
+    },
   });
 }

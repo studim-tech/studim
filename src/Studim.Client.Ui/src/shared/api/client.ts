@@ -149,6 +149,28 @@ export const apiClient = {
 
     return handleResponse<T>(response);
   },
+
+  async putForm<T>(
+    endpoint: string,
+    formData: FormData,
+    options?: RequestOptions
+  ): Promise<T> {
+    const { params, ...fetchOptions } = options || {};
+    const url = buildUrl(endpoint, params);
+
+    const headers = new Headers(fetchOptions?.headers);
+    headers.delete("Content-Type");
+
+    const response = await fetch(url, {
+      method: "PUT",
+      credentials: "include",
+      headers,
+      body: formData,
+      ...fetchOptions,
+    });
+
+    return handleResponse<T>(response);
+  },
 };
 
 export { API_BASE_URL };
