@@ -6,8 +6,76 @@ on:
   workflow_dispatch:
 
 jobs:
+  detect-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.changes.outputs.backend }}
+      frontend: ${{ steps.changes.outputs.frontend }}
+      email: ${{ steps.changes.outputs.email }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      
+      - name: Detect changes
+        id: changes
+        run: |
+          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+            # Manual trigger - build all
+            echo "backend=true" >> $GITHUB_OUTPUT
+            echo "frontend=true" >> $GITHUB_OUTPUT
+            echo "email=true" >> $GITHUB_OUTPUT
+          else
+            # Get base commit (previous commit on this branch or merge base for PRs)
+            if [ "${{ github.event_name }}" == "pull_request" ]; then
+              BASE="${{ github.event.pull_request.base.sha }}"
+              HEAD="${{ github.event.pull_request.head.sha }}"
+            else
+              # For push events, compare with previous commit
+              BASE="${{ github.event.before }}"
+              HEAD="${{ github.sha }}"
+            fi
+            
+            echo "Comparing $BASE...$HEAD"
+            
+            # Get all changed files in this push/PR
+            CHANGED_FILES=$(git diff --name-only $BASE $HEAD)
+            echo "Changed files:"
+            echo "$CHANGED_FILES"
+            
+            # Check if backend files changed
+            if echo "$CHANGED_FILES" | grep -qE "^(src/Studim\.Api/|src/Studim\.Ai/|domain/|tests/|Studim\.sln)"; then
+              echo "backend=true" >> $GITHUB_OUTPUT
+              echo "Backend changed"
+            else
+              echo "backend=false" >> $GITHUB_OUTPUT
+              echo "⏭Backend unchanged"
+            fi
+            
+            # Check if frontend files changed
+            if echo "$CHANGED_FILES" | grep -qE "^src/Studim\.Client\.Ui/"; then
+              echo "frontend=true" >> $GITHUB_OUTPUT
+              echo "Frontend changed"
+            else
+              echo "frontend=false" >> $GITHUB_OUTPUT
+              echo "Frontend unchanged"
+            fi
+            
+            # Check if email service files changed
+            if echo "$CHANGED_FILES" | grep -qE "^src/Studim\.Email/"; then
+              echo "email=true" >> $GITHUB_OUTPUT
+              echo "Email service changed"
+            else
+              echo "email=false" >> $GITHUB_OUTPUT
+              echo "Email service unchanged"
+            fi
+          fi
+
   test-backend:
     runs-on: ubuntu-latest
+    needs: detect-changes
+    if: needs.detect-changes.outputs.backend == 'true'
     
     steps:
       - name: Checkout code
@@ -36,9 +104,18 @@ jobs:
   
   build-images:
     runs-on: ubuntu-latest
-    needs: test-backend  # Only build if tests pass
+    needs: [detect-changes, test-backend]
+    if: |
+      always() &&
+      (needs.test-backend.result == 'success' || needs.test-backend.result == 'skipped') &&
+      (needs.detect-changes.outputs.backend == 'true' || 
+       needs.detect-changes.outputs.frontend == 'true' || 
+       needs.detect-changes.outputs.email == 'true')
     outputs:
       image-tag: ${{ steps.generate_tag.outputs.tag }}
+      backend-changed: ${{ needs.detect-changes.outputs.backend }}
+      frontend-changed: ${{ needs.detect-changes.outputs.frontend }}
+      email-changed: ${{ needs.detect-changes.outputs.email }}
     
     steps:
       - name: Checkout code
@@ -67,6 +144,7 @@ jobs:
           echo "tag=${sanitized}-${{ steps.sha.outputs.short }}" >> $GITHUB_OUTPUT
       
       - name: Build and Push Backend
+        if: needs.detect-changes.outputs.backend == 'true'
         uses: docker/build-push-action@v5
         with:
           context: .
@@ -79,6 +157,7 @@ jobs:
           cache-to: type=inline
       
       - name: Build and Push Frontend
+        if: needs.detect-changes.outputs.frontend == 'true'
         uses: docker/build-push-action@v5
         with:
           context: src/Studim.Client.Ui
@@ -94,6 +173,7 @@ jobs:
           cache-to: type=inline
       
       - name: Build and Push Email Service
+        if: needs.detect-changes.outputs.email == 'true'
         uses: docker/build-push-action@v5
         with:
           context: src/Studim.Email/email-service
@@ -107,13 +187,19 @@ jobs:
       
       - name: Summary
         run: |
-          echo "### ✅ Images Built and Pushed" >> $GITHUB_STEP_SUMMARY
+          echo "### Images Built and Pushed" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "- **Backend:** \`studim/studim-backend:${{ steps.generate_tag.outputs.tag }}\`" >> $GITHUB_STEP_SUMMARY
-          echo "- **Frontend:** \`studim/studim-frontend:${{ steps.generate_tag.outputs.tag }}\`" >> $GITHUB_STEP_SUMMARY
-          echo "- **Email Service:** \`studim/studim-email-service:${{ steps.generate_tag.outputs.tag }}\`" >> $GITHUB_STEP_SUMMARY
+          if [ "${{ needs.detect-changes.outputs.backend }}" == "true" ]; then
+            echo "- **Backend:** \`studim/studim-backend:${{ steps.generate_tag.outputs.tag }}\`" >> $GITHUB_STEP_SUMMARY
+          fi
+          if [ "${{ needs.detect-changes.outputs.frontend }}" == "true" ]; then
+            echo "- **Frontend:** \`studim/studim-frontend:${{ steps.generate_tag.outputs.tag }}\`" >> $GITHUB_STEP_SUMMARY
+          fi
+          if [ "${{ needs.detect-changes.outputs.email }}" == "true" ]; then
+            echo "- **Email Service:** \`studim/studim-email-service:${{ steps.generate_tag.outputs.tag }}\`" >> $GITHUB_STEP_SUMMARY
+          fi
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "🚀 Awaiting deployment approval..." >> $GITHUB_STEP_SUMMARY
+          echo "Awaiting deployment approval..." >> $GITHUB_STEP_SUMMARY
   
   deploy:
     if: ${{ github.ref == 'refs/heads/main' }}
@@ -127,47 +213,83 @@ jobs:
       - name: Deploy to Production
         run: |
           set -e
-          cd /home/vlad/deployment
+          cd /home/vlad/deploy
           
           TAG="${{ needs.build-images.outputs.image-tag }}"
-          echo "🏷️ Deploying tag: $TAG"
-          echo "📝 Updating configuration..."
+          echo " Deploying tag: $TAG"
+          echo " Updating configuration..."
           
           # Update .env file with new tags
-          sed -i "s/FRONTEND_TAG=.*/FRONTEND_TAG=$TAG/" .env || echo "FRONTEND_TAG=$TAG" >> .env
-          sed -i "s|FRONTEND_IMAGE=.*|FRONTEND_IMAGE=studim/studim-frontend:$TAG|" .env || echo "FRONTEND_IMAGE=studim/studim-frontend:$TAG" >> .env
-          sed -i "s/BACKEND_TAG=.*/BACKEND_TAG=$TAG/" .env || echo "BACKEND_TAG=$TAG" >> .env
-          sed -i "s|BACKEND_IMAGE=.*|BACKEND_IMAGE=studim/studim-backend:$TAG|" .env || echo "BACKEND_IMAGE=studim/studim-backend:$TAG" >> .env
-          sed -i "s/EMAIL_SERVICE_TAG=.*/EMAIL_SERVICE_TAG=$TAG/" .env || echo "EMAIL_SERVICE_TAG=$TAG" >> .env
-          sed -i "s|EMAIL_SERVICE_IMAGE=.*|EMAIL_SERVICE_IMAGE=studim/studim-email-service:$TAG|" .env || echo "EMAIL_SERVICE_IMAGE=studim/studim-email-service:$TAG" >> .env
+          if [ "${{ needs.build-images.outputs.backend-changed }}" == "true" ]; then
+            sed -i "s/BACKEND_TAG=.*/BACKEND_TAG=$TAG/" .env || echo "BACKEND_TAG=$TAG" >> .env
+            sed -i "s|BACKEND_IMAGE=.*|BACKEND_IMAGE=studim/studim-backend:$TAG|" .env || echo "BACKEND_IMAGE=studim/studim-backend:$TAG" >> .env
+          fi
           
-          echo "🌐 Ensuring network exists..."
+          if [ "${{ needs.build-images.outputs.frontend-changed }}" == "true" ]; then
+            sed -i "s/FRONTEND_TAG=.*/FRONTEND_TAG=$TAG/" .env || echo "FRONTEND_TAG=$TAG" >> .env
+            sed -i "s|FRONTEND_IMAGE=.*|FRONTEND_IMAGE=studim/studim-frontend:$TAG|" .env || echo "FRONTEND_IMAGE=studim/studim-frontend:$TAG" >> .env
+          fi
+          
+          if [ "${{ needs.build-images.outputs.email-changed }}" == "true" ]; then
+            sed -i "s/EMAIL_SERVICE_TAG=.*/EMAIL_SERVICE_TAG=$TAG/" .env || echo "EMAIL_SERVICE_TAG=$TAG" >> .env
+            sed -i "s|EMAIL_SERVICE_IMAGE=.*|EMAIL_SERVICE_IMAGE=studim/studim-email-service:$TAG|" .env || echo "EMAIL_SERVICE_IMAGE=studim/studim-email-service:$TAG" >> .env
+          fi
+          
+          echo " Ensuring network exists..."
           docker network create studim_network 2>/dev/null || true
           
-          echo "🐳 Pulling new images..."
-          docker pull studim/studim-backend:$TAG
-          docker pull studim/studim-frontend:$TAG
-          docker pull studim/studim-email-service:$TAG
+          echo " Pulling new images..."
+          if [ "${{ needs.build-images.outputs.backend-changed }}" == "true" ]; then
+            docker pull studim/studim-backend:$TAG
+          fi
+          if [ "${{ needs.build-images.outputs.frontend-changed }}" == "true" ]; then
+            docker pull studim/studim-frontend:$TAG
+          fi
+          if [ "${{ needs.build-images.outputs.email-changed }}" == "true" ]; then
+            docker pull studim/studim-email-service:$TAG
+          fi
           
-          echo "🔄 Recreating containers..."
-          # Stop and remove containers
-          docker rm -f studim_frontend studim_backend email-service 2>/dev/null || true
+          echo " Deploying changed services..."
+          # Deploy only changed services using separate compose files
+          if [ "${{ needs.build-images.outputs.backend-changed }}" == "true" ]; then
+            echo " Deploying backend..."
+            docker compose -f backend.yml pull
+            docker compose -f backend.yml up -d
+          fi
           
-          # Start services
-          docker-compose -f docker-compose.prod.yaml up -d backend frontend email-service
+          if [ "${{ needs.build-images.outputs.frontend-changed }}" == "true" ]; then
+            echo " Deploying frontend..."
+            docker compose -f frontend.yml pull
+            docker compose -f frontend.yml up -d
+          fi
           
-          echo "🧹 Cleaning up..."
+          if [ "${{ needs.build-images.outputs.email-changed }}" == "true" ]; then
+            echo " Deploying email service..."
+            docker compose -f email-service.yml pull
+            docker compose -f email-service.yml up -d
+          fi
+          
+          echo " Cleaning up..."
           docker image prune -f
           
-          echo "✅ Deployment complete!"
+          echo " Deployment complete!"
           docker ps --filter name=studim
       
       - name: Deployment Summary
         if: success()
         run: |
-          echo "### ✅ Deployed to Production" >> $GITHUB_STEP_SUMMARY
+          echo "### Deployed to Production" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "- **Tag:** \`${{ needs.build-images.outputs.image-tag }}\`" >> $GITHUB_STEP_SUMMARY
+          if [ "${{ needs.build-images.outputs.backend-changed }}" == "true" ]; then
+            echo "- **Backend:**  Deployed" >> $GITHUB_STEP_SUMMARY
+          fi
+          if [ "${{ needs.build-images.outputs.frontend-changed }}" == "true" ]; then
+            echo "- **Frontend:**  Deployed" >> $GITHUB_STEP_SUMMARY
+          fi
+          if [ "${{ needs.build-images.outputs.email-changed }}" == "true" ]; then
+            echo "- **Email Service:**  Deployed" >> $GITHUB_STEP_SUMMARY
+          fi
           echo "- **Time:** $(date -u +'%Y-%m-%d %H:%M:%S UTC')" >> $GITHUB_STEP_SUMMARY
           echo "- **Deployed by:** @${{ github.actor }}" >> $GITHUB_STEP_SUMMARY
           echo "- **URL:** https://app.vsakhnenko.uk" >> $GITHUB_STEP_SUMMARY
@@ -175,7 +297,7 @@ jobs:
       - name: Deployment Failed
         if: failure()
         run: |
-          echo "### ❌ Deployment Failed" >> $GITHUB_STEP_SUMMARY
+          echo "###  Deployment Failed" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "Check the logs above for details." >> $GITHUB_STEP_SUMMARY
           exit 1
