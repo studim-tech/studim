@@ -146,7 +146,7 @@ services:
       - Authentication__Google__FrontendRedirectUrl=${FRONTEND_URL}
       - Authentication__Google__ErrorRedirectUrl=${FRONTEND_URL}/login?error=auth_failed
       
-      # CORS
+      #CORS
       - Cors__AllowedOrigins__0=${FRONTEND_URL}
       
       # RabbitMQ

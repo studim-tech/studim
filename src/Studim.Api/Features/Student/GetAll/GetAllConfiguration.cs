@@ -1,4 +1,5 @@
 ﻿using Studim.Api.Common.Filtering;
+using Studim.Api.Common.Searching;
 using Studim.Api.Common.Sorting;
 
 namespace Studim.Api.Features.Student.GetAll;
@@ -13,6 +14,16 @@ public class StudentSortConfiguration : SortConfiguration<Domain.Student>
         MapSort("email", s => s.User!.Email);
         MapSort("createdAt", s => s.CreatedAt);
         SetDefaultSort("id");
+    }
+}
+
+public class StudentSearchConfiguration : SearchConfiguration<Domain.Student>
+{
+    protected override void Configure()
+    {
+        MapSearchField<string>("firstName", s => s.FirstName);
+        MapSearchField<string>("lastName", s => s.LastName);
+        MapSearchField<string>("email", s => s.User!.Email);
     }
 }
 
