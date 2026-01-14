@@ -1,4 +1,5 @@
 ﻿using Studim.Api.Common.Filtering;
+using Studim.Api.Common.Searching;
 using Studim.Api.Common.Sorting;
 using Studim.Api.Domain;
 
@@ -12,6 +13,15 @@ public class TypeSortConfiguration : SortConfiguration<DocumentType>
         MapSort("code", t => t.Code);
         MapSort("createdAt", t => t.CreatedAt);
         SetDefaultSort("name");
+    }
+}
+
+public class TypeSearchConfiguration : SearchConfiguration<DocumentType>
+{
+    protected override void Configure()
+    {
+        MapSearchField<string>("name", t => t.Name);
+        MapSearchField<string>("code", t => t.Code);
     }
 }
 

@@ -14,6 +14,7 @@ public interface IGetAllHandler
     Task<Result<PaginatedResponse<CuratorListItem>>> HandleAsync(
         PaginationRequest pagination, 
         string? filter,
+        string? searchTerm,
         CancellationToken ct);
 }
 
@@ -21,15 +22,19 @@ public class GetAllHandler(AppDbContext dbContext) : IGetAllHandler
 {
     private static readonly CuratorSortConfiguration SortConfig = new();
     private static readonly CuratorFilterConfiguration FilterConfig = new();
+    private static readonly CuratorSearchConfiguration SearchConfig = new();
+    
     public async Task<Result<PaginatedResponse<CuratorListItem>>> HandleAsync(
-        PaginationRequest pagination, string? filter, CancellationToken ct = default)  
+        PaginationRequest pagination, string? filter, string? searchTerm, CancellationToken ct = default)  
         => await dbContext.Curators
             .AsNoTracking()
                 .Include(x => x.User)
             .ToPaginatedAsync(
                 pagination, 
-                    SortConfig,
-                    FilterConfig,
+                SortConfig,
+                FilterConfig,
+                SearchConfig,
                 filter,
+                searchTerm,
                 c => c.ToListItem(), ct);
 }

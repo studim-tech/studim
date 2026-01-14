@@ -10,10 +10,11 @@ public static class GetAllEndpoint
         app.MapGet("/", async (
             [AsParameters] PaginationRequest pagination,
             [FromQuery] string? filter,
+            [FromQuery] string? searchTerm,
             [FromServices] IGetAllHandler handler,
             CancellationToken ct) =>
         {
-            var result = await handler.HandleAsync(pagination, filter, ct);
+            var result = await handler.HandleAsync(pagination, filter, searchTerm, ct);
             return Results.Ok(result.Value);
         })
         .WithTags("Invitations")
