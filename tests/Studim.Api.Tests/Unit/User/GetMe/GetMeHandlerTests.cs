@@ -101,6 +101,8 @@ public class GetMeHandlerTests : IDisposable
         var student = Studim.Api.Domain.Student.CreateFromInvitation(
             firstName: "John",
             lastName: "Doe",
+            phoneNumber: "1234567890",
+            dateOfBirth: new DateOnly(2000, 1, 1),
             userId: user.Id);
         
         _dbContext.Students.Add(student);
