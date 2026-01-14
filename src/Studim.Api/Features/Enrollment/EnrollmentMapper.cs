@@ -1,4 +1,7 @@
 using Studim.Api.Domain;
+using Studim.Api.Features.Student;
+using Studim.Api.Features.University;
+using Studim.Api.Features.University.Specialization.Create;
 
 namespace Studim.Api.Features.Enrollment;
 
@@ -25,10 +28,8 @@ public static class EnrollmentMapper
         => new(
             enrollment.Id,
             enrollment.StudentId,
-            enrollment.SpecializationId,
-            enrollment.Specialization?.Name,
-            enrollment.Specialization!.UniversityId,
-            enrollment.Specialization.University?.Name,
+            enrollment.Specialization!.ToResponse(),
+            enrollment.Specialization!.University!.ToResponse(),
             enrollment.Status,
             enrollment.CreatedAt,
             enrollment.UpdatedAt,
@@ -37,10 +38,7 @@ public static class EnrollmentMapper
     public static EnrollmentListItem ToListItem(this Domain.Enrollment enrollment)
         => new(
             enrollment.Id,
-            enrollment.Student!.Id,
-            enrollment.Student!.FullName,
-            enrollment.Specialization!.Id,
-            enrollment.Specialization!.Name,
+            enrollment.Specialization!.ToResponse(),
             enrollment.Status,
             enrollment.CreatedAt,
             enrollment.UpdatedAt,

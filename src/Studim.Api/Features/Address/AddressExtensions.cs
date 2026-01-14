@@ -1,10 +1,9 @@
 ﻿using FluentValidation;
 using Studim.Api.Features.Address.GetAll;
-using Studim.Api.Features.Address.GetById;
 using Studim.Api.Features.Address.Me.Create;
 using Studim.Api.Features.Address.Me.GetAll;
 using Studim.Api.Features.Address.Me.Update;
-using Studim.Api.Features.Address.Update;
+using Studim.Api.Features.Student.Address.GetById;
 
 namespace Studim.Api.Features.Address;
 
@@ -12,9 +11,8 @@ public static class AddressExtensions
 {
     public static void AddAddressServices(this IServiceCollection services)
     {
-        services.AddScoped<IGetByIdHandler, GetByIdHandler>();
+        services.AddScoped<IGetByIdHandler, GetByIdAddressHandler>();
         services.AddScoped<IGetAllHandler, GetAllHandler>();
-        services.AddScoped<IUpdateAddressHandler, UpdateAddressHandler>();
         
         services.AddScoped<ICreateMeAddressHandler, CreateMeAddressHandler>();
         services.AddScoped<IGetAllMeAddressesHandler, GetAllMeAddressesHandler>();
@@ -30,7 +28,6 @@ public static class AddressExtensions
         
         group.MapGetByIdEndpoint();
         group.MapGetAllEndpoint();
-        group.MapUpdateAddressEndpoint();
         
         group.MapCreateMeAddressEndpoint();
         group.MapGetAllMeAddressesEndpoint();

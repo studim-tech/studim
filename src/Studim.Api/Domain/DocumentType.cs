@@ -18,18 +18,31 @@ public class DocumentType
     
     [MaxLength(500)]
     public string? Description { get; private set; }
+    
+    [Required]
+    [MaxLength(100)]
+    public string Stage { get; private set; } = null!;
+    
+    public DateOnly? DeadlineAt { get; private set; }
     public DateTime CreatedAt { get; init; }
     public DateTime? UpdatedAt { get; private set; }
     
     #region Factory Methods
     
-    public static DocumentType Create(string name, string code, string? description = null)
+    public static DocumentType Create(
+        string name, 
+        string code, 
+        string stage,
+        string? description = null,
+        DateOnly? deadlineAt = null)
     {
         return new DocumentType
         {
+            Stage = stage.Trim(),
             Name = name.Trim(),
             Code = code.Trim().ToUpperInvariant(),
             Description = description?.Trim(),
+            DeadlineAt = deadlineAt,
             CreatedAt = DateTime.UtcNow
         };
     }
@@ -38,9 +51,17 @@ public class DocumentType
     
     #region Domain Methods
     
-    public void Update(string? name, string? description)
+    public void Update(
+        string? name,
+        string? code,
+        string? stage,
+        string? description,
+        DateOnly? deadlineAt = null)
     {
         Name = name?.Trim() ?? Name;
+        DeadlineAt = deadlineAt ?? DeadlineAt;
+        Stage = stage?.Trim() ?? Stage;
+        Code = code?.Trim().ToUpperInvariant() ?? Code;
         Description = description?.Trim() ?? Description;
         UpdatedAt = DateTime.UtcNow;
     }

@@ -1,4 +1,6 @@
 using Studim.Api.Domain;
+using Studim.Api.Features.Curator;
+using Studim.Api.Features.User;
 
 namespace Studim.Api.Features.Student;
 
@@ -9,12 +11,17 @@ public static class StudentMapper
     public static Domain.Student ToDomain(this StudentCreateRequest request, long userId)
         => Domain.Student.CreateFromInvitation(
             userId: userId,
+            dateOfBirth: request.DateOfBirth,
+            phoneNumber: request.PhoneNumber,
             firstName: request.FirstName,
             lastName: request.LastName);
 
     public static StudentResponse ToResponse(this Domain.Student student)
         => new(
             student.Id,
+            student.DateOfBirth,
+            student.PhoneNumber,
+            student.CuratorId,
             student.FirstName,
             student.LastName);
 
@@ -23,7 +30,10 @@ public static class StudentMapper
             student.Id,
             student.FirstName,
             student.LastName,
-            student.User!.Email,
+            student.DateOfBirth,
+            student.PhoneNumber,
+            student.User!.ToResponse(),
+            student.Curator?.ToResponse(),
             student.Status,
             student.StatusChangedAt,
             student.CreatedAt,
@@ -32,7 +42,10 @@ public static class StudentMapper
     public static StudentListItem ToListItem(this Domain.Student student)
         => new(
             student.Id,
-            student.User!.Email,
+            student.DateOfBirth,
+            student.PhoneNumber,
+            student.User!.ToResponse(),
+            student.Curator?.ToResponse(),
             student.Status,
             student.FirstName,
             student.LastName);

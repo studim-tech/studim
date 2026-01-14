@@ -30,11 +30,12 @@ public class GetAllHandler(AppDbContext dbContext) : IGetAllHandler
             .AsNoTracking()
                 .Include(d => d.Student)
                 .Include(d => d.Type)
+                .Include(d => d.Files)
             .ToPaginatedAsync(
                 pagination,
-                SortConfig,
-                FilterConfig,
-                SearchConfig,
+                    SortConfig,
+                    FilterConfig,
+                    SearchConfig,
                 filter,
                 searchTerm,
                 d => d.ToListItem(), ct);

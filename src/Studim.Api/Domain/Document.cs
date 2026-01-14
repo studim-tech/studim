@@ -30,6 +30,10 @@ public enum DocumentState
     Rejected
 }
 
+/// <summary>
+/// Represents a document submission for a specific document type by a student.
+/// Contains the state and a collection of files.
+/// </summary>
 public class Document
 {
     private static readonly Dictionary<DocumentState, DocumentState[]> AllowedTransitions = new()
@@ -50,20 +54,8 @@ public class Document
     public long TypeId { get; private init; }
     
     [Required]
-    [MaxLength(255)]
-    public string FileName { get; private set; } = null!;
-    
-    [Required]
-    [MaxLength(100)]
-    public string ContentType { get; private set; } = null!;
-    public long SizeInBytes { get; private set; }
-    
-    [Required]
-    [MaxLength(500)]
-    public string BlobUri { get; private set; } = null!;
-    
-    [Required]
     public DocumentState State { get; private set; }
+    
     public DateTime CreatedAt { get; private init; }
     public DateTime? UpdatedAt { get; private set; }
     public DateTime? StateChangedAt { get; private set; }
@@ -81,6 +73,11 @@ public class Document
     public virtual DocumentType? Type { get; init; }
     
     /// <summary>
+    /// All files uploaded for this document.
+    /// </summary>
+    public virtual ICollection<DocumentFile> Files { get; init; } = [];
+    
+    /// <summary>
     /// History of all state transitions for this document.
     /// </summary>
     public virtual ICollection<DocumentStateHistory> StateHistory { get; init; } = [];
@@ -89,22 +86,12 @@ public class Document
     
     #region Factory Methods
     
-    public static Document Create(
-        long studentId,
-        long typeId,
-        string fileName,
-        string contentType,
-        long sizeInBytes,
-        string blobUri)
+    public static Document Create(long studentId, long typeId)
     {
         return new Document
         {
             StudentId = studentId,
             TypeId = typeId,
-            FileName = fileName.Trim(),
-            ContentType = contentType,
-            SizeInBytes = sizeInBytes,
-            BlobUri = blobUri,
             State = DocumentState.Uploaded,
             CreatedAt = DateTime.UtcNow,
             StateChangedAt = DateTime.UtcNow
@@ -116,20 +103,35 @@ public class Document
     #region Domain Methods
     
     /// <summary>
-    /// Updates the file for this document (re-upload).
+    /// Clears all existing files and returns their blob URIs for deletion from storage.
     /// </summary>
-    public void UpdateFile(string fileName, string contentType, long sizeInBytes, string blobUri)
+    public IReadOnlyList<string> ClearFiles()
     {
-        FileName = fileName.Trim();
-        ContentType = contentType;
-        SizeInBytes = sizeInBytes;
-        BlobUri = blobUri;
+        var blobUris = Files.Select(f => f.BlobUri).ToList();
+        Files.Clear();
+        return blobUris;
+    }
+    
+    /// <summary>
+    /// Adds a new file to this document.
+    /// If the document was rejected, automatically changes state to Uploaded.
+    /// </summary>
+    public DocumentFile AddFile(
+        string fileName, 
+        string contentType, 
+        long sizeInBytes, 
+        string blobUri)
+    {
+        var file = DocumentFile.Create(Id, fileName, contentType, sizeInBytes, blobUri);
+        Files.Add(file);
         UpdatedAt = DateTime.UtcNow;
         
         if (State == DocumentState.Rejected)
         {
             ChangeState(DocumentState.Uploaded);
         }
+        
+        return file;
     }
     
     /// <summary>

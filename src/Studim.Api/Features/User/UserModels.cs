@@ -4,7 +4,7 @@ using Studim.Api.Features.Student;
 
 namespace Studim.Api.Features.User;
 
-public record UserResponse(
+public record UserDetailResponse(
     long Id,
     string Email,
     UserRole Role,
@@ -12,3 +12,8 @@ public record UserResponse(
     CuratorDetailResponse? Curator,
     DateTime? LastLoginAt,
     DateTime CreatedAt);
+
+public record UserResponse(
+    long Id,
+    string Email,
+    UserRole Role);

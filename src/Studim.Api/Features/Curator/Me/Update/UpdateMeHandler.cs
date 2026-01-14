@@ -40,7 +40,7 @@ public class UpdateMeHandler(
         var curator = await dbContext.Curators
             .FirstOrDefaultAsync(s => s.UserId == userId, ct);
         if (curator is null)
-            return CuratorErrors.NotFound();
+            return CuratorErrors.NotFound(null);
         
         curator.Update( 
             firstName: request.FirstName ?? curator.FirstName,

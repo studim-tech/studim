@@ -7,7 +7,6 @@ namespace Studim.Api.Infrastructure;
 
 public sealed class OutboxProcessor(
     IServiceScopeFactory scopeFactory,
-    IEventPublisher eventPublisher,
     ILogger<OutboxProcessor> logger) : BackgroundService
 {
     private static readonly TimeSpan PollingInterval = TimeSpan.FromSeconds(10);

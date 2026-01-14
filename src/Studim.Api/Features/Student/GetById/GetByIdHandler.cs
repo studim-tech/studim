@@ -23,6 +23,7 @@ public class GetByIdHandler(AppDbContext dbContext) : IGetByIdHandler
         var student = await dbContext.Students
             .AsNoTracking()
                 .Include(x => x.User)
+                .Include(x => x.Curator)
             .FirstOrDefaultAsync(s => s.Id == id, ct);
         if (student is null)
             return StudentErrors.NotFound();
