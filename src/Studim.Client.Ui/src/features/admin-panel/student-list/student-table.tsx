@@ -7,7 +7,10 @@ interface StudentTableProps {
         id: number;
         firstName: string;
         lastName: string;
-        email: string;
+        phoneNumber: string;
+        user: {
+            email: string;
+        };
     }>;
     onRowClick: (path: string) => void;
 }
@@ -26,12 +29,13 @@ export function StudentTable({ students, onRowClick }: StudentTableProps) {
                     <th className="text-left py-3 px-4 text-xs text-[#5E6C84] uppercase tracking-wide">ID</th>
                     <th className="text-left py-3 px-4 text-xs text-[#5E6C84] uppercase tracking-wide">Ім'я студента</th>
                     <th className="text-left py-3 px-4 text-xs text-[#5E6C84] uppercase tracking-wide">Email</th>
+                    <th className="text-left py-3 px-4 text-xs text-[#5E6C84] uppercase tracking-wide">Телефон</th>
                     </tr>
                 </thead>
                 <tbody>
                     {students.length === 0 ? (
                     <tr>
-                        <td colSpan={3} className="py-8 text-center text-[#5E6C84] text-sm">
+                        <td colSpan={4} className="py-8 text-center text-[#5E6C84] text-sm">
                         Студентів не знайдено
                         </td>
                     </tr>
@@ -52,7 +56,10 @@ export function StudentTable({ students, onRowClick }: StudentTableProps) {
                             <div className="text-sm text-[#172B4D]">{fullName}</div>
                             </td>
                             <td className="py-3 px-4">
-                            <div className="text-sm text-[#5E6C84]">{student.email}</div>
+                            <div className="text-sm text-[#5E6C84]">{student.user.email}</div>
+                            </td>
+                            <td className="py-3 px-4">
+                            <div className="text-sm text-[#5E6C84]">{student.phoneNumber}</div>
                             </td>
                         </tr>
                         );

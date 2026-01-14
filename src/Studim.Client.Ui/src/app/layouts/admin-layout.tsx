@@ -2,7 +2,9 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Users, AlertCircle } from "lucide-react";
 import { TopBar } from './top-bar';
 import { CuratorGuard } from './auth-guard';
-import {useHealthCheck} from "../../hooks/useHealthCheck";
+import { useHealthCheck } from "../../hooks/useHealthCheck";
+import { useCurrentUser, UserRole } from '../../shared/api/users';
+import { AdminRegistration } from '../../features/admin-panel/admin-registration';
 
 const menuItems = [
   { id: "/", path: "/", label: "Студенти", icon: Users },
@@ -11,6 +13,7 @@ const menuItems = [
 
 export function AdminLayout() {
   const { isHealthy, isLoading, error } = useHealthCheck();
+  const { data: user } = useCurrentUser();
   
   const location = useLocation();
   const navigate = useNavigate();
@@ -21,6 +24,15 @@ export function AdminLayout() {
     }
     return location.pathname.startsWith(path);
   };
+
+  // Show registration form if admin profile is not created yet
+  if (user && user.role === UserRole.Curator && !user.curator) {
+    return (
+      <CuratorGuard>
+        <AdminRegistration />
+      </CuratorGuard>
+    );
+  }
 
   return (
     <CuratorGuard>

@@ -10,6 +10,7 @@ import {
 import { Avatar, AvatarFallback } from '../../shared/avatar';
 import { StudentGuard } from './auth-guard';
 import { useCurrentUser, useLogout, UserRole } from '../../shared/api/users';
+import { ParentRegistration } from '../../features/parent-panel/parent-registration';
 
 interface ParentLayoutProps {
   children: React.ReactNode;
@@ -47,6 +48,15 @@ export function ParentLayout({ children }: ParentLayoutProps) {
   const initials = user?.student 
     ? `${user.student.firstName?.[0] || ''}${user.student.lastName?.[0] || ''}`.toUpperCase()
     : user?.email.slice(0, 2).toUpperCase() || '';
+
+  // Show registration form if student profile is not created yet
+  if (user && user.role === UserRole.Student && !user.student) {
+    return (
+      <StudentGuard>
+        <ParentRegistration />
+      </StudentGuard>
+    );
+  }
 
   return (
     <StudentGuard>

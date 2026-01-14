@@ -82,9 +82,10 @@ export function StudentList() {
     ? students.filter((student) => {
         const query = searchQuery.toLowerCase();
         return (
-          student.email.toLowerCase().includes(query) ||
+          student.user.email.toLowerCase().includes(query) ||
           student.firstName.toLowerCase().includes(query) ||
-          student.lastName.toLowerCase().includes(query)
+          student.lastName.toLowerCase().includes(query) ||
+          student.phoneNumber.toLowerCase().includes(query)
         );
       })
     : students;

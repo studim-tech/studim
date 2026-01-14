@@ -3,60 +3,70 @@
     "id": 1,
     "name": "Паспорт",
     "code": "PASSPORT",
+    "stage": "application",
     "description": "Копія закордонного паспорта"
   },
   {
     "id": 2,
     "name": "Атестат",
     "code": "CERTIFICATE",
+    "stage": "application",
     "description": "Атестат про повну загальну середню освіту"
   },
   {
     "id": 3,
     "name": "Диплом бакалавра",
     "code": "BACHELOR_DIPLOMA",
+    "stage": "application",
     "description": "Диплом бакалавра з додатком"
   },
   {
     "id": 4,
     "name": "Диплом магістра",
     "code": "MASTER_DIPLOMA",
+    "stage": "application",
     "description": "Диплом магістра з додатком"
   },
   {
     "id": 5,
     "name": "Фотографія",
     "code": "PHOTO",
+    "stage": "enrollment",
     "description": "Фотографія 3x4 см"
   },
   {
     "id": 6,
     "name": "Медична довідка",
     "code": "MEDICAL_CERT",
+    "stage": "enrollment",
     "description": "Медична довідка про стан здоров'я"
   },
   {
     "id": 7,
     "name": "Мотиваційний лист",
     "code": "MOTIVATION_LETTER",
+    "stage": "application",
     "description": "Мотиваційний лист для вступу"
   },
   {
     "id": 8,
     "name": "Сертифікат мови",
     "code": "LANGUAGE_CERT",
+    "stage": "application",
     "description": "Сертифікат володіння іноземною мовою"
   },
   {
     "id": 9,
     "name": "Рекомендаційний лист",
     "code": "RECOMMENDATION",
+    "stage": "application",
     "description": "Рекомендаційний лист від викладача або роботодавця"
   },
   {
     "id": 10,
     "name": "Свідоцтво про народження",
     "code": "BIRTH_CERT",
+    "stage": "enrollment",
     "description": "Копія свідоцтва про народження"
   }
 ]
