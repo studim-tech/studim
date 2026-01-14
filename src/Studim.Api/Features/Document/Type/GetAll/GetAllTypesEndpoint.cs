@@ -11,10 +11,11 @@ public static class GetAllTypesEndpoint
         app.MapGet("/types", async (
             [AsParameters] PaginationRequest request,
             [FromQuery] string? filter,
+            [FromQuery] string? searchTerm,
             [FromServices] IGetAllTypesHandler handler,
             CancellationToken ct) =>
         {
-            var result = await handler.HandleAsync(request, filter, ct);
+            var result = await handler.HandleAsync(request, filter, searchTerm, ct);
             return Results.Ok(result.Value);
         })
         .WithTags("Document")
