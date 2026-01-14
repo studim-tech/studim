@@ -8,8 +8,8 @@ public record UserDetailResponse(
     long Id,
     string Email,
     UserRole Role,
-    StudentDetailResponse? Student,
-    CuratorDetailResponse? Curator,
+    StudentResponse? Student,
+    CuratorResponse? Curator,
     DateTime? LastLoginAt,
     DateTime CreatedAt);
 

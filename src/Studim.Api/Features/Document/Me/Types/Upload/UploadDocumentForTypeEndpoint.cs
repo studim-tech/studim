@@ -2,7 +2,6 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Studim.Api.Common.Result;
 using Studim.Api.Features.Auth;
-using Studim.Api.Features.Document.Me.Upload;
 
 namespace Studim.Api.Features.Document.Me.Types.Upload;
 

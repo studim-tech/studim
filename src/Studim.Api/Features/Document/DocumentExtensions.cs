@@ -5,7 +5,6 @@ using Studim.Api.Features.Document.GetAll;
 using Studim.Api.Features.Document.Me.Types.GetAll;
 using Studim.Api.Features.Document.Me.Types.GetById;
 using Studim.Api.Features.Document.Me.Types.Upload;
-using Studim.Api.Features.Document.Me.Upload;
 using Studim.Api.Features.Document.State.GetHistory;
 using Studim.Api.Features.Document.State.GetNext;
 using Studim.Api.Features.Document.State.Update;

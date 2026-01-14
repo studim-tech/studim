@@ -43,6 +43,7 @@ internal sealed class CreateHandler(
         dbContext.Invitations.Add(invitation);
         dbContext.OutboxMessages.Add(
             OutboxMessage.Create(
+                routingKey: OutboxMessage.RoutingKeys.EmailSendRequested,
                 content: new EmailSendRequestedEvent(
                     Email: invitation.Email,
                     Data: new Dictionary<string, string>

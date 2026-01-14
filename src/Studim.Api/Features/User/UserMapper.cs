@@ -10,8 +10,8 @@ public static class UserMapper
             user.Id,
             user.Email,
             user.Role,
-            user.Student?.ToDetailResponse(),
-            user.Curator?.ToDetailResponse(),
+            user.Student?.ToResponse(),
+            user.Curator?.ToResponse(),
             user.LastLoginAt,
             user.CreatedAt);
     

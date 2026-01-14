@@ -24,6 +24,13 @@ public enum OutboxMessageState
 
 public class OutboxMessage
 {
+    public static class RoutingKeys
+    {
+        // In future debezium can map by type of outbox message. But for now it like so
+        public const string DocumentsUploaded = "document.uploaded";
+        public const string EmailSendRequested = "email.notification";
+    }
+
     public Guid Id { get; init; }
     
     [Required]
@@ -37,6 +44,10 @@ public class OutboxMessage
     [MaxLength(255)]
     public string Type { get; private init; } = null!;
 
+    [Required]
+    [MaxLength(255)]
+    public string RoutingKey { get; private init; } = null!;
+    
     [Required]
     public int RetryCount { get; private set; } = 0;
     
@@ -53,13 +64,17 @@ public class OutboxMessage
     /// <summary>
     /// Creates a new OutboxMessage in InProcess state.
     /// </summary>
-    public static OutboxMessage Create(IEvent content, string type)
+    public static OutboxMessage Create(
+        IEvent content, 
+        string type,
+        string routingKey)
     {
         return new OutboxMessage
         {
             Id = Guid.NewGuid(),
             Content = JsonSerializer.Serialize(content, content.GetType()),
             Type = type,
+            RoutingKey = routingKey,
             State = OutboxMessageState.InProcess,
             OccurredAt = DateTime.UtcNow
         };
