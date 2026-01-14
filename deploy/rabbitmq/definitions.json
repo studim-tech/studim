@@ -37,6 +37,23 @@
       "durable": true,
       "auto_delete": false,
       "arguments": {}
+    },
+    {
+      "name": "studim.documents.uploaded",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+          "x-dead-letter-exchange": "studim_exchange.dlx",
+          "x-dead-letter-routing-key": "document.uploaded.dead"
+      }
+    },
+    {
+      "name": "studim.documents.uploaded.dlq",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
     }
   ],
   "bindings": [
@@ -54,6 +71,22 @@
       "destination": "studim.notifications.email.dlq",
       "destination_type": "queue",
       "routing_key": "email.notification.dead",
+      "arguments": {}
+    },
+    {
+      "source": "studim_exchange",
+      "vhost": "/",
+      "destination": "studim.documents.uploaded",
+      "destination_type": "queue",
+      "routing_key": "document.uploaded",
+      "arguments": {}
+    },
+    {
+      "source": "studim_exchange.dlx",
+      "vhost": "/",
+      "destination": "studim.documents.uploaded.dlq",
+      "destination_type": "queue",
+      "routing_key": "document.uploaded.dead",
       "arguments": {}
     }
   ]

@@ -94,7 +94,7 @@ services:
     restart: "no"
 
   debezium:
-    image: debezium/server:2.7.3.Final
+    image: quay.io/debezium/server:3.3.0.Final
     container_name: studim_debezium_dev
     restart: unless-stopped
     depends_on:
@@ -107,7 +107,7 @@ services:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
     volumes:
-      - ./debezium/application.properties:/debezium/conf/application.properties:ro
+      - ./debezium/application.properties:/debezium/config/application.properties:ro
       - debezium_data:/debezium/data
     networks:
       - studim_network

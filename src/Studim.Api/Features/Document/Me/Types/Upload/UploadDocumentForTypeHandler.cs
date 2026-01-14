@@ -10,7 +10,7 @@ using Studim.Api.Features.Auth;
 using Studim.Api.Features.Student;
 using Studim.Api.Infrastructure;
 
-namespace Studim.Api.Features.Document.Me.Upload;
+namespace Studim.Api.Features.Document.Me.Types.Upload;
 
 public interface IUploadHandler
 {
@@ -63,14 +63,14 @@ public class UploadDocumentForTypeHandler(
         }
         else
         {
-            // Clear existing files from storage and database
             var oldBlobUris = document.ClearFiles();
             foreach (var blobUri in oldBlobUris)
             {
                 await fileStorage.DeleteAsync(blobUri, ct);
             }
         }
-        
+
+        IList<string> blobUris = [];
         foreach (var formFile in request.Files)
         {
             await using var stream = formFile.OpenReadStream();
@@ -79,22 +79,23 @@ public class UploadDocumentForTypeHandler(
                 formFile.FileName,
                 formFile.ContentType,
                 folder: $"students/{student.Id}/documents", ct);
-            
-            var file = document.AddFile(
+            document.AddFile(
                 fileName: uploadResult.FileName,
                 contentType: uploadResult.ContentType,
                 sizeInBytes: uploadResult.SizeInBytes,
                 blobUri: uploadResult.BlobUri);
-            
-            dbContext.OutboxMessages.Add(
-                OutboxMessage.Create(
-                    content: new DocumentUploadedEvent(
-                        DocumentId: document.Id,
-                        BlobUri: file.BlobUri,
-                        TenantId: "fixed_service_tenant_1",
-                        OccurredAt: DateTime.UtcNow),
-                    type: nameof(DocumentUploadedEvent)));
+            blobUris.Add(uploadResult.BlobUri);
         }
+        
+        dbContext.OutboxMessages.Add(
+            OutboxMessage.Create(
+                content: new DocumentUploadedEvent(
+                    DocumentId: document.Id,
+                    BlobUris: blobUris,
+                    TenantId: "fixed_service_tenant_1",
+                    OccurredAt: DateTime.UtcNow),
+                type: nameof(DocumentUploadedEvent),
+                routingKey: OutboxMessage.RoutingKeys.DocumentsUploaded));
         
         await dbContext.SaveChangesAsync(ct);
         return document.ToResponse();
