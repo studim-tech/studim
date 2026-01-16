@@ -31,6 +31,7 @@ public class GetMeMeHandler(AppDbContext dbContext) : IGetMeHandler
             .AsNoTracking()
                 .Include(x => x.User)
                 .Include(x => x.Curator)
+                .Include(x => x.Contacts)
             .FirstOrDefaultAsync(s => s.UserId == userId, ct);
         
         if (student is null)

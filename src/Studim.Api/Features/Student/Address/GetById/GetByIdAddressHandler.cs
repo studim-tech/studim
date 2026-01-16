@@ -5,27 +5,35 @@ using Studim.Api.Infrastructure;
 
 namespace Studim.Api.Features.Student.Address.GetById;
 
-public interface IGetByIdHandler
+public interface IGetByIdAddressHandler
 {
     /// <summary>
     /// Gets an address by its ID.
     /// </summary>
-    /// <param name="id"></param>
     /// <param name="studentId"></param>
+    /// <param name="addressId"></param>
     /// <param name="ct"></param>
     /// <returns></returns>
-    Task<Result<AddressResponse>> HandleAsync(long id, long studentId, CancellationToken ct);
+    Task<Result<AddressResponse>> HandleAsync(
+        long studentId, 
+        long addressId, 
+        CancellationToken ct);
 }
 
-public class GetByIdAddressHandler(AppDbContext dbContext) : IGetByIdHandler
+public class GetByIdAddressHandler(AppDbContext dbContext) : IGetByIdAddressHandler
 {
-    public async Task<Result<AddressResponse>> HandleAsync(long id, long studentId, CancellationToken ct)
+    public async Task<Result<AddressResponse>> HandleAsync(
+        long studentId,
+        long addressId, 
+        CancellationToken ct)
     {
         var address = await dbContext.Addresses
             .AsNoTracking()
-            .FirstOrDefaultAsync(a => a.Id == id && a.StudentId == studentId, ct);
+            .FirstOrDefaultAsync(a => a.Id == addressId && 
+                                      a.StudentId == studentId &&
+                                      a.Type != Domain.AddressType.University, ct);
         if (address is null)
-            return AddressErrors.NotFound(id);
+            return AddressErrors.NotFound(addressId);
 
         return address.ToResponse();
     }

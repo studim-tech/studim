@@ -32,7 +32,12 @@
 
     <ItemGroup>
       <Folder Include="Features\Auth\Login\Facebook\" />
+      <Folder Include="Features\Contact\Me\" />
       <Folder Include="Features\Document\Me\Types\GetById\" />
+      <Folder Include="Features\Student\Contact\Create\" />
+      <Folder Include="Features\Student\Contact\GetAll\" />
+      <Folder Include="Features\Student\Contact\GetById\" />
+      <Folder Include="Features\Student\Contact\Update\" />
       <Folder Include="Migrations\" />
     </ItemGroup>
 </Project>

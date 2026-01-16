@@ -1,4 +1,6 @@
 using Studim.Api.Domain;
+using Studim.Api.Features.Address;
+using Studim.Api.Features.Contact;
 using Studim.Api.Features.Curator;
 using Studim.Api.Features.User;
 
@@ -12,8 +14,7 @@ namespace Studim.Api.Features.Student;
 public record StudentCreateRequest(
     string FirstName,
     string LastName,
-    DateOnly DateOfBirth,
-    string PhoneNumber);
+    DateOnly DateOfBirth);
 
 /// <summary>
 /// Request for updating an existing student.
@@ -23,7 +24,6 @@ public record StudentUpdateRequest(
     string? FirstName,
     string? LastName,
     DateOnly? DateOfBirth,
-    string? PhoneNumber,
     long? CuratorId);
 
 #endregion
@@ -37,7 +37,6 @@ public record StudentUpdateRequest(
 public record StudentResponse(
     long Id,
     DateOnly DateOfBirth,
-    string PhoneNumber,
     long? CuratorId,
     string FirstName,
     string LastName);
@@ -51,7 +50,6 @@ public record StudentDetailResponse(
     string FirstName,
     string LastName,
     DateOnly DateOfBirth,
-    string PhoneNumber,
     UserResponse User,
     CuratorResponse? Curator,
     StudentStatus Status,
@@ -65,9 +63,10 @@ public record StudentDetailResponse(
 public record StudentListItem(
     long Id,
     DateOnly DateOfBirth,
-    string PhoneNumber,
     UserResponse User,
     CuratorResponse? Curator,
+    IReadOnlyList<ContactListItem> Contacts,
+    IReadOnlyList<AddressListItem> Addresses,
     StudentStatus Status,
     string FirstName,
     string LastName);
