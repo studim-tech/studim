@@ -233,7 +233,7 @@ export function ExpiringDocuments() {
                       <tr
                         key={doc.id}
                         className="border-b border-[#DFE1E6] hover:bg-[#F4F5F7] cursor-pointer transition-colors"
-                        onClick={() => navigate(`/documents/${doc.id}`)}
+                        onClick={() => navigate(`/documents/${doc.type.id}`)}
                       >
                         <td className="py-3 px-4">
                           <button

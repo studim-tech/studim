@@ -97,3 +97,37 @@ export interface DocumentTypeMeResponse {
   deadlineAt: string | null;
   document: MyDocumentResponse | null;
 }
+
+// Response for /documents/types/{typeId} endpoint
+export interface DocumentTypeDetailResponse {
+  id: number;
+  name: string;
+  code: string;
+  stage: DocumentStage;
+  description: string;
+  deadlineAt: string | null;
+  createdAt: string;
+  updatedAt: string | null;
+}
+
+// Response for /documents/{documentId}/states/next
+export interface AvailableDocumentStatesResponse {
+  states: DocumentState[];
+}
+
+// Request for PATCH /documents/{documentId}/states
+export interface UpdateDocumentStateRequest {
+  state: DocumentState;
+}
+
+// Response for PATCH /documents/{documentId}/states
+export interface UpdateDocumentStateResponse {
+  id: number;
+  state: DocumentState;
+  updatedAt: string;
+}
+
+// Helper function to get document state label
+export function getDocumentStateLabel(state: DocumentState): string {
+  return DocumentStateLabels[state] ?? "Невідомо";
+}
