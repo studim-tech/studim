@@ -24,12 +24,6 @@ function getStatusLabel(state: DocumentState): DocumentStatus {
   return mapping[state];
 }
 
-// Helper to get full student name
-function getStudentFullName(firstName: string | null, lastName: string | null): string {
-  const parts = [firstName, lastName].filter(Boolean);
-  return parts.length > 0 ? parts.join(' ') : 'Невідомий студент';
-}
-
 export function ExpiringDocuments() {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
@@ -204,6 +198,9 @@ export function ExpiringDocuments() {
                     Ім'я студента
                   </th>
                   <th className="text-left py-3 px-4 text-xs text-[#5E6C84] uppercase tracking-wide">
+                    Тип документа
+                  </th>
+                  <th className="text-left py-3 px-4 text-xs text-[#5E6C84] uppercase tracking-wide">
                     <div className="flex items-center">
                       Статус
                       <ColumnFilterDropdown
@@ -228,7 +225,7 @@ export function ExpiringDocuments() {
                   </tr>
                 ) : (
                   filteredDocs.map((doc) => {
-                    const studentName = getStudentFullName(doc.studentFirstName, doc.studentLastName);
+                    const studentName = `${doc.student.firstName} ${doc.student.lastName}`;
                     const statusLabel = getStatusLabel(doc.state);
                     const createdDate = new Date(doc.createdAt).toLocaleDateString('uk-UA');
 
@@ -243,16 +240,21 @@ export function ExpiringDocuments() {
                             className="text-left"
                             onClick={(e) => {
                               e.stopPropagation();
-                              navigate(`/students/${doc.studentId}`);
+                              navigate(`/students/${doc.student.id}`);
                             }}
                           >
                             <div className="text-sm text-[#0052CC] hover:underline">
                               {studentName}
                             </div>
-                            <div className="text-xs text-[#5E6C84]">
-                              ID: {doc.studentId}
-                            </div>
                           </button>
+                        </td>
+                        <td className="py-3 px-4">
+                          <div className="text-sm text-[#172B4D]">
+                            {doc.type.name}
+                          </div>
+                          <div className="text-xs text-[#5E6C84]">
+                            {doc.type.description}
+                          </div>
                         </td>
                         <td className="py-3 px-4">
                           <StatusBadge

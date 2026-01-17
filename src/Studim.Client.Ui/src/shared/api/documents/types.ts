@@ -18,30 +18,6 @@ export const DocumentStateLabels: Record<DocumentState, string> = {
   [DocumentState.Rejected]: "Відхилено",
 };
 
-export interface DocumentBlobSummary {
-  id: number;
-  fileName: string;
-  contentType: string;
-  sizeInBytes: number;
-  uploadedAt: string;
-}
-
-export interface DocumentResponse {
-  id: number;
-  studentId: number;
-  studentFirstName: string | null;
-  studentLastName: string | null;
-  requirementId: number;
-  state: DocumentState;
-  isMandatory: boolean;
-  isRequiredPhysicalCopy: boolean;
-  blobCount: number;
-  blobs: DocumentBlobSummary[];
-  createdAt: string;
-  updatedAt: string | null;
-  stateChangedAt: string | null;
-}
-
 export type DocumentStage =
   | "application"
   | "enrollment"
@@ -60,7 +36,38 @@ export interface DocumentFileResponse {
   createdAt: string;
 }
 
+export interface DocumentStudentSummary {
+  id: number;
+  dateOfBirth: string;
+  phoneNumber: string;
+  curatorId: number | null;
+  firstName: string;
+  lastName: string;
+}
+
+export interface DocumentTypeSummary {
+  id: number;
+  name: string;
+  code: string;
+  stage: DocumentStage;
+  description: string;
+  deadlineAt: string | null;
+  createdAt: string;
+  updatedAt: string | null;
+}
+
 export interface DocumentResponse {
+  id: number;
+  student: DocumentStudentSummary;
+  type: DocumentTypeSummary;
+  state: DocumentState;
+  createdAt: string;
+  updatedAt: string | null;
+  stateChangedAt: string | null;
+  files?: DocumentFileResponse[];
+}
+
+export interface DocumentUploadResponse {
   id: number;
   studentId: number;
   typeId: number;
@@ -70,7 +77,8 @@ export interface DocumentResponse {
   files: DocumentFileResponse[];
 }
 
-export interface DocumentUploadResponse {
+// Document structure inside DocumentTypeMeResponse (parent portal)
+export interface MyDocumentResponse {
   id: number;
   studentId: number;
   typeId: number;
@@ -87,5 +95,5 @@ export interface DocumentTypeMeResponse {
   stage: DocumentStage;
   description: string;
   deadlineAt: string | null;
-  document: DocumentResponse | null;
+  document: MyDocumentResponse | null;
 }
