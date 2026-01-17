@@ -68,15 +68,6 @@ export function DocumentDetailPage() {
 
   const stageLabel = STAGE_LABELS[documentType.stage] || documentType.stage;
 
-  const handleSaveDocumentType = (data: {
-    name: string;
-    description: string;
-    stage: string;
-  }) => {
-    console.log("Document type updated:", data);
-    showToast("Інформацію про тип документа оновлено");
-  };
-
   const handleDownloadFile = (file: { name: string }) => {
     console.log("Downloading file:", file.name);
     showToast("Файл завантажено");
@@ -127,7 +118,6 @@ export function DocumentDetailPage() {
                 deadlineAt={documentType.deadlineAt}
                 createdAt={documentType.createdAt}
                 updatedAt={documentType.updatedAt}
-                onSave={handleSaveDocumentType}
               />
 
               <DocumentHistoryCard />
