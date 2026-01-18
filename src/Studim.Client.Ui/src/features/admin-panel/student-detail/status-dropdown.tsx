@@ -19,7 +19,7 @@ import {
 
 interface StatusDropdownProps {
   studentId: number;
-  currentStatus?: StudentStatus;
+  currentStatus: StudentStatus;
 }
 
 export function StatusDropdown({ studentId, currentStatus }: StatusDropdownProps) {

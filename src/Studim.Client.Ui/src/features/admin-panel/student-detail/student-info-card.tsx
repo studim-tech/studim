@@ -12,9 +12,10 @@ interface StudentInfoCardProps {
     firstName: string;
     lastName: string;
     email: string;
+    phoneNumber: string;
 }
 
-export function StudentInfoCard({ studentId, firstName, lastName, email }: StudentInfoCardProps) {
+export function StudentInfoCard({ studentId, firstName, lastName, email, phoneNumber }: StudentInfoCardProps) {
     const [isEditingInfo, setIsEditingInfo] = useState(false);
     const [editFormData, setEditFormData] = useState({
         firstName: "",
@@ -101,9 +102,15 @@ export function StudentInfoCard({ studentId, firstName, lastName, email }: Stude
                         </div>
                         <div className="col-span-2">
                             <p className="text-xs text-[#5E6C84] uppercase tracking-wide mb-2">
-                            Електронна пошта
+                                Електронна пошта
                             </p>
                             <p className="text-sm text-[#172B4D]">{email}</p>
+                        </div>
+                        <div className="col-span-2">
+                            <p className="text-xs text-[#5E6C84] uppercase tracking-wide mb-2">
+                                Номер телефону
+                            </p>
+                            <p className="text-sm text-[#172B4D]">{phoneNumber || '—'}</p>
                         </div>
                         </div>
                     </>
@@ -112,7 +119,7 @@ export function StudentInfoCard({ studentId, firstName, lastName, email }: Stude
                         <div className="grid grid-cols-2 gap-6">
                         <div>
                             <Label className="text-xs text-[#5E6C84] mb-2 block uppercase tracking-wide">
-                            Ім'я
+                                Ім'я
                             </Label>
                             <Input
                                 value={editFormData.firstName}
@@ -138,6 +145,14 @@ export function StudentInfoCard({ studentId, firstName, lastName, email }: Stude
                             </p>
                             <p className="text-sm text-[#172B4D]">{email}</p>
                         </div>
+
+                        <div className="col-span-2">
+                            <p className="text-xs text-[#5E6C84] uppercase tracking-wide mb-2">
+                            Номер телефону
+                            </p>
+                            <p className="text-sm text-[#172B4D]">{phoneNumber || '—'}</p>
+                        </div>
+                        
                         </div>
                         {updateStudentMutation.isError && (
                             <div className="mt-4 p-3 bg-[#FFEBE6] border border-[#FF8F73] rounded text-sm text-[#DE350B]">
