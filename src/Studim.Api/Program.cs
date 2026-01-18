@@ -1,6 +1,7 @@
 using Studim.Api.Common.Extensions;
 using Studim.Api.Features.Address;
 using Studim.Api.Features.Auth;
+using Studim.Api.Features.Contact;
 using Studim.Api.Features.Curator;
 using Studim.Api.Features.Document;
 using Studim.Api.Features.Enrollment;
@@ -28,6 +29,7 @@ builder.Services.AddCuratorServices();
 builder.Services.AddInvitationServices();
 builder.Services.AddDocumentServices();
 builder.Services.AddAddressServices();
+builder.Services.AddContactServices();
 builder.Services.AddEnrollmentServices();
 builder.Services.AddUniversityServices();
 
@@ -52,6 +54,7 @@ app.MapDocumentEndpoints();
 app.MapAddressEndpoints();
 app.MapEnrollmentEndpoints();
 app.MapUniversityEndpoints();
+app.MapContactEndpoints();
 
 app.Run();
 

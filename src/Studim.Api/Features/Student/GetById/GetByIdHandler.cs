@@ -24,6 +24,8 @@ public class GetByIdHandler(AppDbContext dbContext) : IGetByIdHandler
             .AsNoTracking()
                 .Include(x => x.User)
                 .Include(x => x.Curator)
+                .Include(x => x.Contacts)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(s => s.Id == id, ct);
         if (student is null)
             return StudentErrors.NotFound();

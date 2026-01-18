@@ -20,4 +20,5 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Enrollment> Enrollments { get; init; }
     public DbSet<EnrollmentStatusHistory> EnrollmentStatusHistory { get; init; }
     public DbSet<OutboxMessage> OutboxMessages { get; init; }
+    public DbSet<Contact> Contacts { get; init; }
 }

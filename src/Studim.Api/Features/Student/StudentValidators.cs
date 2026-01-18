@@ -23,12 +23,6 @@ public class StudentCreateValidator : AbstractValidator<StudentCreateRequest>
             .MaximumLength(50)
             .WithMessage("LastName must not exceed 50 characters.");
         
-        RuleFor(x => x.PhoneNumber)
-            .NotEmpty()
-            .WithMessage("PhoneNumber is required.")
-            .MaximumLength(20)
-            .WithMessage("PhoneNumber must not exceed 20 characters.");
-        
         RuleFor(x => x.DateOfBirth)
             .LessThan(DateOnly.FromDateTime(DateTime.Now))
             .WithMessage("DateOfBirth must be in the past.");
@@ -52,13 +46,6 @@ public class StudentUpdateValidator : AbstractValidator<StudentUpdateRequest>
             .MaximumLength(50)
             .WithMessage("LastName must not exceed 50 characters.")
             .When(x => x.LastName is not null);
-        
-        RuleFor(x => x.PhoneNumber)
-            .NotEmpty()
-            .WithMessage("PhoneNumber is required.")
-            .MaximumLength(20)
-            .WithMessage("PhoneNumber must not exceed 20 characters.")
-            .When(x => x.PhoneNumber is not null);
         
         RuleFor(x => x.DateOfBirth)
             .LessThan(DateOnly.FromDateTime(DateTime.Now))

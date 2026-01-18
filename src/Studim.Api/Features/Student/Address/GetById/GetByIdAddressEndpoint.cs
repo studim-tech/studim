@@ -7,15 +7,15 @@ namespace Studim.Api.Features.Student.Address.GetById;
 
 public static class GetByIdAddressEndpoint
 {
-    public static void MapGetByIdEndpoint(this IEndpointRouteBuilder app)
+    public static void MapGetByIdAddressEndpoint(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/{studentId:long}/addresses/{id:long}", async (
-            [FromRoute] long id,
+        app.MapGet("/{studentId:long}/addresses/{addressId:long}", async (
             [FromRoute] long studentId,
-            [FromServices] IGetByIdHandler handler,
+            [FromRoute] long addressId,
+            [FromServices] IGetByIdAddressHandler addressHandler,
             CancellationToken cancellationToken) =>
         {
-            var address = await handler.HandleAsync(id, studentId, cancellationToken);
+            var address = await addressHandler.HandleAsync(studentId, addressId, cancellationToken);
             return address.ToApiResult();
         })
         .WithTags("Students")

@@ -1,7 +1,15 @@
 using FluentValidation;
+using Studim.Api.Features.Contact.Me.Create;
+using Studim.Api.Features.Contact.Me.GetAll;
+using Studim.Api.Features.Contact.Me.Update;
 using Studim.Api.Features.Student.Address.Create;
 using Studim.Api.Features.Student.Address.GetAll;
+using Studim.Api.Features.Student.Address.GetById;
 using Studim.Api.Features.Student.Address.Update;
+using Studim.Api.Features.Student.Contact.Create;
+using Studim.Api.Features.Student.Contact.GetAll;
+using Studim.Api.Features.Student.Contact.GetById;
+using Studim.Api.Features.Student.Contact.Update;
 using Studim.Api.Features.Student.Documents.GetAll;
 using Studim.Api.Features.Student.Documents.Upload;
 using Studim.Api.Features.Student.Enrollment.Create;
@@ -42,6 +50,12 @@ public static class StudentExtensions
         services.AddScoped<ICreateAddressHandler, CreateAddressHandler>();
         services.AddScoped<IGetAllAddressesHandler, GetAllAddressesHandler>();
         services.AddScoped<IUpdateAddressHandler, UpdateAddressHandler>();
+        services.AddScoped<IGetByIdAddressHandler, GetByIdAddressHandler>();
+
+        services.AddScoped<ICreateContactHandler, CreateContactHandler>();
+        services.AddScoped<IGetAllContactsHandler, GetAllContactsHandler>();
+        services.AddScoped<IGetByIdContactHandler, GetByIdContactHandler>();
+        services.AddScoped<IUpdateContactHandler, UpdateContactHandler>();
         
         services.AddScoped<ICreateEnrollmentHandler, CreateEnrollmentHandler>();
         services.AddScoped<IGetAllEnrollmentsHandler, GetAllEnrollmentsHandler>();
@@ -62,7 +76,7 @@ public static class StudentExtensions
         group.MapGetMeEndpoint();
         group.MapUpdateMeEndpoint();
         group.MapGetMeNextStatesEndpoint();
-        group.MapGetMeHistoryStatesEndpoint();
+        group.MapGetMeHistoryStatesEndpoint(); 
         
         group.MapGetByIdEndpoint();
         group.MapGetAllEndpoints();
@@ -71,6 +85,12 @@ public static class StudentExtensions
         group.MapCreateAddressEndpoint();
         group.MapGetAllAddressesEndpoint();
         group.MapUpdateAddressEndpoint();
+        group.MapGetByIdAddressEndpoint();
+        
+        group.MapCreateContactEndpoint();
+        group.MapGetAllContactsEndpoint();
+        group.MapGetByIdContactEndpoint();
+        group.MapUpdateContactEndpoint();
         
         group.MapCreateEnrollmentEndpoint();
         group.MapGetAllEnrollmentsEndpoint();

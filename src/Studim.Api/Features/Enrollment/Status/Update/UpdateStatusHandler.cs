@@ -32,7 +32,8 @@ public class UpdateStatusHandler(
             return validationResult.ToError();
 
         var enrollment = await dbContext.Enrollments
-            .Include(e => e.StatusHistory)
+                .Include(e => e.StatusHistory)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(e => e.Id == id, ct);
         if (enrollment is null)
             return EnrollmentErrors.NotFound(id);
