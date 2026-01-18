@@ -9,14 +9,14 @@ public static class UpdateAddressEndpoint
 {
     public static void MapUpdateAddressEndpoint(this IEndpointRouteBuilder app)
     {
-        app.MapPut("/{studentId:long}/addresses/{id:long}", async (
+        app.MapPut("/{studentId:long}/addresses/{addressId:long}", async (
             [FromRoute] long studentId,
-            [FromRoute] long id,
+            [FromRoute] long addressId,
             [FromBody] AddressUpdateRequest request,
             [FromServices] IUpdateAddressHandler handler,
             CancellationToken ct) =>
         {
-            var result = await handler.HandleAsync(id, studentId, request, ct);
+            var result = await handler.HandleAsync(addressId, studentId, request, ct);
             return result.ToApiResult();
         })
         .WithTags("Students")

@@ -49,9 +49,9 @@ public class UpdateHandler(
             firstName: request.FirstName, 
             lastName: request.LastName,
             dateOfBirth: request.DateOfBirth,
-            phoneNumber: request.PhoneNumber,
             curatorId: request.CuratorId
         );
+        
         await dbContext.SaveChangesAsync(ct);
         return student.ToResponse();
     }

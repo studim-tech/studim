@@ -8,12 +8,12 @@ public static class GetByIdEndpoint
 {
     public static void MapGetByIdEndpoint(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/{id:long}", async (
-            [FromRoute] long id,
+        app.MapGet("/{studentId:long}", async (
+            [FromRoute] long studentId,
             [FromServices] IGetByIdHandler handler,
             CancellationToken ct) =>
         {
-            var response = await handler.HandleAsync(id, ct);
+            var response = await handler.HandleAsync(studentId, ct);
             return response.ToApiResult();
         })
         .WithTags("Students")

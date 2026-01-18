@@ -55,11 +55,6 @@ public class Student
     [Required]
     public StudentStatus Status { get; private set; } = StudentStatus.Application;
 
-    [Phone]
-    [Required]
-    [MaxLength(20)]
-    public string PhoneNumber { get; private set; } = null!;
-    
     [Required]
     public DateOnly DateOfBirth { get; private set; }
     
@@ -85,6 +80,11 @@ public class Student
     public virtual ICollection<StudentStatusHistory> StatusHistory { get; init; } = [];
     
     /// <summary>
+    /// Contacts associated with this student
+    /// </summary>
+    public virtual ICollection<Contact> Contacts { get; init; } = [];
+    
+    /// <summary>
     /// Documents uploaded by this student
     /// </summary>
     public virtual ICollection<Document> Documents { get; init; } = [];
@@ -101,7 +101,6 @@ public class Student
     public static Student CreateFromInvitation(
         string firstName,
         string lastName,
-        string phoneNumber,
         DateOnly dateOfBirth,
         long userId)
     {
@@ -111,7 +110,6 @@ public class Student
             UserId = userId,
             FirstName = firstName.Trim(),
             LastName = lastName.Trim(),
-            PhoneNumber = phoneNumber.Trim(),
             DateOfBirth = dateOfBirth,
             Status = StudentStatus.Application,
             CreatedAt = now,
@@ -130,19 +128,16 @@ public class Student
     /// </summary>
     /// <param name="firstName"></param>
     /// <param name="lastName"></param>
-    /// <param name="phoneNumber"></param>
     /// <param name="dateOfBirth"></param>
     /// <param name="curatorId"></param>
     public void Update(
         string? firstName, 
         string? lastName,
-        string? phoneNumber,
         DateOnly? dateOfBirth,
         long? curatorId = null)
     {
         FirstName = firstName?.Trim() ?? FirstName;
         LastName = lastName?.Trim() ?? LastName;
-        PhoneNumber = phoneNumber?.Trim() ?? PhoneNumber;
         DateOfBirth = dateOfBirth ?? DateOfBirth;
         CuratorId = curatorId ?? CuratorId;
         UpdatedAt = DateTime.UtcNow;

@@ -8,13 +8,13 @@ public static class UpdateEndpoint
 {
     public static void MapUpdateEndpoint(this IEndpointRouteBuilder app)
     {
-        app.MapPut("/{id:long}", async (
-            [FromRoute] long id,
+        app.MapPut("/{studentId:long}", async (
+            [FromRoute] long studentId,
             [FromBody] StudentUpdateRequest request,
             [FromServices] IUpdateHandler handler,
             CancellationToken ct) =>
         {
-            var result = await handler.HandleAsync(id, request, ct);
+            var result = await handler.HandleAsync(studentId, request, ct);
             return result.ToApiResult();
         })
         .WithTags("Students")

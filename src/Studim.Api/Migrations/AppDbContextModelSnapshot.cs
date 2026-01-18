@@ -80,6 +80,47 @@ namespace Studim.Api.Migrations
                     b.ToTable("Addresses");
                 });
 
+            modelBuilder.Entity("Studim.Api.Domain.Contact", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)");
+
+                    b.Property<long>("StudentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudentId");
+
+                    b.ToTable("Contacts");
+                });
+
             modelBuilder.Entity("Studim.Api.Domain.Curator", b =>
                 {
                     b.Property<long>("Id")
@@ -456,11 +497,6 @@ namespace Studim.Api.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
-                    b.Property<string>("PhoneNumber")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
-
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
@@ -598,6 +634,17 @@ namespace Studim.Api.Migrations
                     b.Navigation("Student");
 
                     b.Navigation("University");
+                });
+
+            modelBuilder.Entity("Studim.Api.Domain.Contact", b =>
+                {
+                    b.HasOne("Studim.Api.Domain.Student", "Student")
+                        .WithMany("Contacts")
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Student");
                 });
 
             modelBuilder.Entity("Studim.Api.Domain.Curator", b =>
@@ -747,6 +794,8 @@ namespace Studim.Api.Migrations
             modelBuilder.Entity("Studim.Api.Domain.Student", b =>
                 {
                     b.Navigation("Addresses");
+
+                    b.Navigation("Contacts");
 
                     b.Navigation("Documents");
 
