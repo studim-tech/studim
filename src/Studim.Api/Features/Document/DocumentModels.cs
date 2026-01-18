@@ -39,6 +39,7 @@ public record DocumentListItem(
     StudentResponse Student,
     DocumentTypeResponse Type,
     DocumentState State,
+    int FileCount,
     DateTime CreatedAt,
     DateTime? UpdatedAt,
     DateTime? StateChangedAt);

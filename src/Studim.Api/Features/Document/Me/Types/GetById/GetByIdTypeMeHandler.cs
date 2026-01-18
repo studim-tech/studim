@@ -41,8 +41,9 @@ public sealed class GetByIdTypeMeHandler(AppDbContext dbContext) : IGetByIdTypeM
             return DocumentErrors.TypeNotFound(typeId);
         
         var studentDocument = await dbContext.Documents
-            .Include(d => d.Files)
             .AsNoTracking()
+                .Include(d => d.Files)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(d => d.StudentId == student.Id && d.TypeId == typeId, ct);
         
         return documentType.ToForStudentResponse(studentDocument);

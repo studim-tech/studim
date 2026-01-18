@@ -41,7 +41,8 @@ public class UploadDocumentsHandler(
             return StudentErrors.NotFound();
         
         var document = await dbContext.Documents
-            .Include(d => d.Files)
+                .Include(d => d.Files)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(d => d.StudentId == studentId && 
                                       d.TypeId == request.TypeId, ct);
         if (document is null)

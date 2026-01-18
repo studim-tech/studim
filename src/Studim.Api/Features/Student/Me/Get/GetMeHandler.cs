@@ -32,6 +32,7 @@ public class GetMeMeHandler(AppDbContext dbContext) : IGetMeHandler
                 .Include(x => x.User)
                 .Include(x => x.Curator)
                 .Include(x => x.Contacts)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(s => s.UserId == userId, ct);
         
         if (student is null)

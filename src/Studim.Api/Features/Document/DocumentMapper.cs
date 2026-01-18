@@ -37,6 +37,7 @@ public static class DocumentMapper
             document.Student!.ToResponse(),
             document.Type!.ToResponse(),
             document.State,
+            document.Files.Count,
             document.CreatedAt,
             document.UpdatedAt,
             document.StateChangedAt);

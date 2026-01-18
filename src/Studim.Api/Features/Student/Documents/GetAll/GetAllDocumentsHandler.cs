@@ -27,9 +27,10 @@ public class GetAllDocumentsHandler(AppDbContext dbContext) : IGetAllDocumentsHa
             return StudentErrors.NotFound();
         
         var documents = await dbContext.Documents
+            .AsNoTracking()
                 .Include(x => x.Type)
                 .Include(x => x.Files)
-            .AsNoTracking()
+            .AsSplitQuery()
             .Where(d => d.Student!.Id == id)
             .Select(d => d.ToDetailsListItem())
             .ToListAsync(ct);
