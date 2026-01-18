@@ -31,6 +31,7 @@ public class GetAllHandler(AppDbContext dbContext) : IGetAllHandler
                 .Include(d => d.Student)
                 .Include(d => d.Type)
                 .Include(d => d.Files)
+            .AsSplitQuery()
             .ToPaginatedAsync(
                 pagination,
                     SortConfig,

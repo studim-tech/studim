@@ -36,6 +36,7 @@ public class UpdateStateHandler(
         //improvement: we do not need load whole state history here
         var document = await dbContext.Documents
                 .Include(d => d.StateHistory)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(d => d.Id == documentId, ct);
         if (document is null)
             return DocumentErrors.NotFound(documentId);

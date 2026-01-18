@@ -38,8 +38,9 @@ public sealed class GetAllTypesMeHandler(AppDbContext dbContext) : IGetAllTypesM
             .ToListAsync(ct);
         
         var studentDocuments = await dbContext.Documents
-                .Include(d => d.Files)
             .AsNoTracking()
+                .Include(d => d.Files)
+            .AsSplitQuery()
             .Where(d => d.StudentId == student.Id)
             .ToDictionaryAsync(d => d.TypeId, ct);
         

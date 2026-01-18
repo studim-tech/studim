@@ -31,9 +31,9 @@ public class GetAllHandler(AppDbContext dbContext) : IGetAllHandler
                 .Include(x => x.User)
             .ToPaginatedAsync(
                 pagination, 
-                SortConfig,
-                FilterConfig,
-                SearchConfig,
+                    SortConfig,
+                    FilterConfig,
+                    SearchConfig,
                 filter,
                 searchTerm,
                 c => c.ToListItem(), ct);
