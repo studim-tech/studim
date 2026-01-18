@@ -22,15 +22,7 @@ export function StudentList() {
 
   const debouncedSearch = useDebouncedValue(searchQuery, 300);
 
-
   // Fetch students from API
-    // Build filter in the format expected by backend: field:operator:value
-  const buildSearchFilter = (search: string): string | undefined => {
-    if (!search.trim()) return undefined;
-    // Search by firstName (you can also combine multiple filters if backend supports)
-    return `firstName:contains:${search.trim()}`;
-  };
-
   const {
     data: studentsResponse,
     isLoading,
@@ -41,7 +33,7 @@ export function StudentList() {
   } = useStudents({
     page: currentPage,
     limit: itemsPerPage,
-    filter: buildSearchFilter(debouncedSearch)
+    search: debouncedSearch.trim() || undefined,
   });
 
   // Dynamic items per page calculation
@@ -82,10 +74,10 @@ export function StudentList() {
     ? students.filter((student) => {
         const query = searchQuery.toLowerCase();
         return (
-          student.user.email.toLowerCase().includes(query) ||
-          student.firstName.toLowerCase().includes(query) ||
-          student.lastName.toLowerCase().includes(query) ||
-          student.phoneNumber.toLowerCase().includes(query)
+          (student.user?.email?.toLowerCase().includes(query) ?? false) ||
+          (student.firstName?.toLowerCase().includes(query) ?? false) ||
+          (student.lastName?.toLowerCase().includes(query) ?? false) ||
+          (student.phoneNumber?.toLowerCase().includes(query) ?? false)
         );
       })
     : students;

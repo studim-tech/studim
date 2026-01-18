@@ -31,6 +31,7 @@ export const documentsApi = {
           limit: params?.limit,
           orderBy: params?.orderBy,
           filter: params?.filter,
+          searchTerm: params?.search,
         },
       }
     );

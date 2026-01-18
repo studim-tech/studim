@@ -25,4 +25,5 @@ export interface PaginationParams {
   limit?: number;
   orderBy?: string;
   filter?: string;
+  search?: string;
 }

@@ -33,6 +33,7 @@ export const studentsApi = {
             limit: params?.limit,
             orderBy: params?.orderBy,
             filter: params?.filter,
+            searchTerm: params?.search,
           },
           signal,
         }),

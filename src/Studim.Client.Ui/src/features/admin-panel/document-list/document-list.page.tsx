@@ -10,6 +10,7 @@ import { ColumnFilterDropdown } from "../../../shared/column-filter-dropdown";
 import { Pagination } from "../../../shared/pagination";
 import type { DocumentStatus, DocumentType } from "../../../shared/api/mockData";
 import { students } from "../../../shared/api/mockData";
+import { useDebouncedValue } from "../student-list/useDebouncedValue";
 
 // Helper to convert DocumentState enum to display label
 function getStatusLabel(state: DocumentState): DocumentStatus {
@@ -33,6 +34,8 @@ export function ExpiringDocuments() {
   const containerRef = useRef<HTMLDivElement>(null);
   const tableRef = useRef<HTMLTableElement>(null);
 
+  const debouncedSearch = useDebouncedValue(searchQuery, 300);
+
   // Fetch documents from API
   const { 
     data: documentsResponse, 
@@ -43,7 +46,7 @@ export function ExpiringDocuments() {
   } = useDocuments({
     page: currentPage,
     limit: itemsPerPage,
-    filter: searchQuery || undefined,
+    search: debouncedSearch.trim() || undefined,
   });
 
   // Dynamic items per page calculation
