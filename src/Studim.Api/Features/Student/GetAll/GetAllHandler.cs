@@ -31,7 +31,7 @@ public class GetAllHandler(AppDbContext dbContext) : IGetAllHandler
                 .Include(s => s.User)
                 .Include(s => s.Curator)
                 .Include(s => s.Contacts)
-                .Include(s => s.Addresses)
+            .AsSplitQuery()
             .ToPaginatedAsync(
                 pagination, 
                     SortConfig,

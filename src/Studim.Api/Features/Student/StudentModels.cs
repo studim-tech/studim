@@ -66,7 +66,6 @@ public record StudentListItem(
     UserResponse User,
     CuratorResponse? Curator,
     IReadOnlyList<ContactListItem> Contacts,
-    IReadOnlyList<AddressListItem> Addresses,
     StudentStatus Status,
     string FirstName,
     string LastName);

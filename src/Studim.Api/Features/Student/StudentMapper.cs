@@ -49,7 +49,6 @@ public static class StudentMapper
             student.User!.ToResponse(),
             student.Curator?.ToResponse(),
             student.Contacts.Select(c => c.ToListItem()).ToList(),
-            student.Addresses.Select(c => c.ToListItem()).ToList(),
             student.Status,
             student.FirstName,
             student.LastName);
