@@ -1,6 +1,7 @@
 ﻿using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using Studim.Api.Common.Extensions;
+using Studim.Api.Common.Interfaces;
 using Studim.Api.Common.Result;
 using Studim.Api.Features.Document;
 using Studim.Api.Infrastructure;
@@ -16,7 +17,9 @@ public interface IGetAllDocumentsHandler
         long id, CancellationToken ct);
 }
 
-public class GetAllDocumentsHandler(AppDbContext dbContext) : IGetAllDocumentsHandler
+public class GetAllDocumentsHandler(
+    AppDbContext dbContext,
+    IFileStorage fileStorage) : IGetAllDocumentsHandler
 {
     public async Task<Result<IEnumerable<DocumentDetailsListItem>>> HandleAsync(
         long id, CancellationToken ct)
@@ -25,16 +28,21 @@ public class GetAllDocumentsHandler(AppDbContext dbContext) : IGetAllDocumentsHa
             .AnyAsync(s => s.Id == id, ct);
         if (!studentExists)
             return StudentErrors.NotFound();
-        
+
         var documents = await dbContext.Documents
             .AsNoTracking()
-                .Include(x => x.Type)
-                .Include(x => x.Files)
+            .Include(x => x.Type)
+            .Include(x => x.Files)
             .AsSplitQuery()
             .Where(d => d.Student!.Id == id)
-            .Select(d => d.ToDetailsListItem())
             .ToListAsync(ct);
         
-        return documents;
+        var result = new List<DocumentDetailsListItem>();
+        foreach (var document in documents)
+        {
+            result.Add(await document.ToDetailsListItemAsync(fileStorage, ct));
+        }
+        
+        return result;
     }
 }

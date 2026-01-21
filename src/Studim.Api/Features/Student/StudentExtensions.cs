@@ -1,7 +1,4 @@
 using FluentValidation;
-using Studim.Api.Features.Contact.Me.Create;
-using Studim.Api.Features.Contact.Me.GetAll;
-using Studim.Api.Features.Contact.Me.Update;
 using Studim.Api.Features.Student.Address.Create;
 using Studim.Api.Features.Student.Address.GetAll;
 using Studim.Api.Features.Student.Address.GetById;
@@ -11,7 +8,6 @@ using Studim.Api.Features.Student.Contact.GetAll;
 using Studim.Api.Features.Student.Contact.GetById;
 using Studim.Api.Features.Student.Contact.Update;
 using Studim.Api.Features.Student.Documents.GetAll;
-using Studim.Api.Features.Student.Documents.Upload;
 using Studim.Api.Features.Student.Enrollment.Create;
 using Studim.Api.Features.Student.Enrollment.GetAll;
 using Studim.Api.Features.Student.GetAll;
@@ -61,7 +57,6 @@ public static class StudentExtensions
         services.AddScoped<IGetAllEnrollmentsHandler, GetAllEnrollmentsHandler>();
         
         services.AddScoped<IGetAllDocumentsHandler, GetAllDocumentsHandler>();
-        services.AddScoped<IUploadDocumentsHandler, UploadDocumentsHandler>();
         
         services.AddScoped<IValidator<StudentCreateRequest>, StudentCreateValidator>();
         services.AddScoped<IValidator<StudentUpdateRequest>, StudentUpdateValidator>();
@@ -96,7 +91,6 @@ public static class StudentExtensions
         group.MapGetAllEnrollmentsEndpoint();
         
         group.MapGetAllDocumentsEndpoint();
-        group.MapUploadDocumentsEndpoint();
         
         group.MapUpdateStatusEndpoint();
         group.MapGetNextStatesEndpoint();

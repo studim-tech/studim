@@ -4,25 +4,17 @@ import { Plus, Loader2, AlertCircle } from "lucide-react";
 import { Button } from "../../../shared/button";
 import { Card, CardContent } from "../../../shared/card";
 import { StatusBadge } from "../../../shared/status-badge";
-import { useDocuments, DocumentState } from "../../../shared/api/documents";
 import { AddDocumentModal } from "../student-detail/add-document-modal";
 import { ColumnFilterDropdown } from "../../../shared/column-filter-dropdown";
 import { Pagination } from "../../../shared/pagination";
 import type { DocumentStatus, DocumentType } from "../../../shared/api/mockData";
 import { students } from "../../../shared/api/mockData";
-
-// Helper to convert DocumentState enum to display label
-function getStatusLabel(state: DocumentState): DocumentStatus {
-  const mapping: Record<DocumentState, DocumentStatus> = {
-    [DocumentState.Pending]: 'Завантажено',
-    [DocumentState.Uploaded]: 'Завантажено',
-    [DocumentState.Sent]: 'Надіслано',
-    [DocumentState.Received]: 'Отримано',
-    [DocumentState.Approved]: 'Прийнято',
-    [DocumentState.Rejected]: 'Відхилено',
-  };
-  return mapping[state];
-}
+import {
+  useDocuments,
+  DocumentState,
+  DocumentStateLabels,
+  getDocumentStateLabel,
+} from "../../../shared/api/documents";
 
 export function ExpiringDocuments() {
   const navigate = useNavigate();
@@ -92,13 +84,13 @@ export function ExpiringDocuments() {
   // Client-side filtering for status (backend supports filter param for search)
   const filteredDocs = documents.filter((doc) => {
     if (selectedStatuses.length > 0) {
-      const statusLabel = getStatusLabel(doc.state);
+      const statusLabel = getDocumentStateLabel(doc.state);
       if (!selectedStatuses.includes(statusLabel)) return false;
     }
     return true;
   });
 
-  const statuses: DocumentStatus[] = ['Завантажено', 'Надіслано', 'Отримано', 'Прийнято', 'Відхилено'];
+  const statuses = Object.values(DocumentStateLabels);
 
   const handleAddDocument = (documentData: {
     type: DocumentType;
@@ -226,7 +218,7 @@ export function ExpiringDocuments() {
                 ) : (
                   filteredDocs.map((doc) => {
                     const studentName = `${doc.student.firstName} ${doc.student.lastName}`;
-                    const statusLabel = getStatusLabel(doc.state);
+                    const statusLabel = getDocumentStateLabel(doc.state);
                     const createdDate = new Date(doc.createdAt).toLocaleDateString('uk-UA');
 
                     return (

@@ -13,7 +13,6 @@ public static class GetAllDocumentsEndpoint
         app.MapGet("{studentId:long}/documents", async (
             [FromRoute] int studentId,
             [FromServices] IGetAllDocumentsHandler handler,
-            HttpContext httpContext,
             CancellationToken ct) =>
         {
             var result = await handler.HandleAsync(studentId, ct);

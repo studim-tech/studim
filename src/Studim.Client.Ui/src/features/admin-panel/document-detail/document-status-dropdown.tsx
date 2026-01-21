@@ -8,7 +8,7 @@ import {
   SelectValue,
 } from "../../../shared/select";
 import {
-  useAvailableDocumentStates,
+  useNextStates,
   useUpdateDocumentState,
 } from "../../../shared/api/documents";
 import {
@@ -28,7 +28,7 @@ export function DocumentStatusDropdown({
   const [selectedState, setSelectedState] = useState<string>("");
 
   const { data, isLoading: isLoadingStates } =
-    useAvailableDocumentStates(documentId);
+    useNextStates(documentId);
   const updateStateMutation = useUpdateDocumentState();
 
   const availableStates = data?.states ?? [];
