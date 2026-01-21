@@ -1,4 +1,6 @@
+using Studim.Api.Common.Interfaces;
 using Studim.Api.Domain;
+using Studim.Api.Features.DocumentType;
 using Studim.Api.Features.Student;
 
 namespace Studim.Api.Features.Document;
@@ -7,29 +9,48 @@ public static class DocumentMapper
 {
     #region DocumentFile
 
-    public static DocumentFileResponse ToResponse(this DocumentFile file)
-        => new(
+    public static async Task<DocumentFileResponse> ToResponseAsync(
+        this DocumentFile file,
+        IFileStorage fileStorage,
+        CancellationToken ct = default)
+    {
+        var downloadUrl = await fileStorage.GetPresignedUrlAsync(
+            file.BlobUri,
+            TimeSpan.FromMinutes(15),
+            ct);
+
+        return new DocumentFileResponse(
             file.Id,
-            file.DocumentId,
             file.FileName,
             file.ContentType,
             file.SizeInBytes,
-            file.BlobUri,
-            file.CreatedAt);
+            downloadUrl);
+    }
 
     #endregion
 
     #region Document
 
-    public static DocumentDetailsListItem ToDetailsListItem(this Domain.Document document)
-        => new(
+    public static async Task<DocumentDetailsListItem> ToDetailsListItemAsync(
+        this Domain.Document document,
+        IFileStorage fileStorage,
+        CancellationToken ct = default)
+    {
+        var files = new List<DocumentFileResponse>();
+        foreach (var file in document.Files)
+        {
+            files.Add(await file.ToResponseAsync(fileStorage, ct));
+        }
+
+        return new DocumentDetailsListItem(
             document.Id,
             document.Type!.ToResponse(),
             document.State,
             document.CreatedAt,
             document.UpdatedAt,
             document.StateChangedAt,
-            document.Files.Select(f => f.ToResponse()).ToList());
+            files);
+    }
     
     public static DocumentListItem ToListItem(this Domain.Document document)
         => new(
@@ -42,15 +63,26 @@ public static class DocumentMapper
             document.UpdatedAt,
             document.StateChangedAt);
 
-    public static DocumentResponse ToResponse(this Domain.Document document)
-        => new(
+    public static async Task<DocumentResponse> ToResponseAsync(
+        this Domain.Document document,
+        IFileStorage fileStorage,
+        CancellationToken ct = default)
+    {
+        var files = new List<DocumentFileResponse>();
+        foreach (var file in document.Files)
+        {
+            files.Add(await file.ToResponseAsync(fileStorage, ct));
+        }
+
+        return new DocumentResponse(
             document.Id,
             document.StudentId,
             document.TypeId,
             document.State,
             document.CreatedAt,
             document.UpdatedAt,
-            document.Files.Select(f => f.ToResponse()).ToList());
+            files);
+    }
 
     #endregion
 
@@ -68,49 +100,6 @@ public static class DocumentMapper
             history.FromState,
             history.ToState,
             history.CreatedAt);
-
-    #endregion
-
-    #region DocumentType
-
-    public static DocumentTypeResponse ToResponse(this DocumentType type)
-        => new(
-            type.Id,
-            type.Name,
-            type.Code,
-            type.Stage,
-            type.Description,
-            type.DeadlineAt,
-            type.CreatedAt,
-            type.UpdatedAt);
-
-    public static DocumentTypeListItem ToListItem(this DocumentType type)
-        => new(
-            type.Id,
-            type.Name,
-            type.Code,
-            type.Stage,
-            type.Description,
-            type.DeadlineAt,
-            type.CreatedAt,
-            type.UpdatedAt);
-
-    /// <summary>
-    /// Maps a document type with student's document to a response.
-    /// </summary>
-    public static DocumentTypeForStudentResponse ToForStudentResponse(
-        this DocumentType type,
-        Domain.Document? studentDocument)
-    {
-        return new DocumentTypeForStudentResponse(
-            type.Id,
-            type.Name,
-            type.Code,
-            type.Stage,
-            type.Description,
-            type.DeadlineAt,
-            studentDocument?.ToResponse());
-    }
 
     #endregion
 }

@@ -20,7 +20,7 @@ public static class GetAllEndpoint
             return result.ToApiResult();
         })
         .WithTags("Document")
-        .Produces<PaginatedResponse<DocumentDetailsListItem>>()
+        .Produces<PaginatedResponse<DocumentListItem>>()
         .RequireAuthorization(AuthExtensions.Policies.CuratorOnly);
     }
 }

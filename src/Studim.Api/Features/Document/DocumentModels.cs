@@ -1,4 +1,5 @@
 using Studim.Api.Domain;
+using Studim.Api.Features.DocumentType;
 using Studim.Api.Features.Student;
 
 namespace Studim.Api.Features.Document;
@@ -7,19 +8,29 @@ namespace Studim.Api.Features.Document;
 
 public record DocumentFileResponse(
     long Id,
-    long DocumentId,
-    string FileName,
-    string ContentType,
-    long SizeInBytes,
-    string BlobUri,
-    DateTime CreatedAt);
-
-public record DocumentFileDownloadResponse(
-    long Id,
     string FileName,
     string ContentType,
     long SizeInBytes,
     string DownloadUrl);
+
+public record DocumentFileUploadRequest(
+    IFormFileCollection Files);
+
+/// <summary>
+/// Request for curators to create a document with initial state.
+/// </summary>
+public record CreateDocumentDetailedRequest(
+    long StudentId,
+    long TypeId,
+    DocumentState State,
+    IFormFileCollection Files);
+
+/// <summary>
+/// Request for students to submit or update their document (re-upload files).
+/// </summary>
+public record CreateDocumentRequest(
+    long TypeId,
+    IFormFileCollection Files);
 
 #endregion
 
@@ -44,9 +55,6 @@ public record DocumentListItem(
     DateTime? UpdatedAt,
     DateTime? StateChangedAt);
 
-public record DocumentUploadRequest(
-    long TypeId,
-    IFormFileCollection Files);
 
 public record DocumentResponse(
     long Id,
@@ -80,56 +88,5 @@ public record DocumentStateHistoryItem(
 
 public record DocumentStateHistoryResponse(
     IReadOnlyList<DocumentStateHistoryItem> History);
-
-#endregion
-
-#region DocumentType
-
-public record DocumentTypeCreateRequest(
-    string Name,
-    string Code,
-    string Stage,
-    string? Description,
-    DateOnly? DeadlineAt);
-
-public record DocumentTypeUpdateRequest(
-    string? Name,
-    string? Code,
-    string? Stage,
-    string? Description,
-    DateOnly? DeadlineAt);
-
-public record DocumentTypeResponse(
-    long Id,
-    string Name,
-    string Code,
-    string Stage,
-    string? Description,
-    DateOnly? DeadlineAt,
-    DateTime CreatedAt,
-    DateTime? UpdatedAt);
-
-public record DocumentTypeListItem(
-    long Id,
-    string Name,
-    string Code,
-    string Stage,
-    string? Description,
-    DateOnly? DeadlineAt,
-    DateTime CreatedAt,
-    DateTime? UpdatedAt);
-
-/// <summary>
-/// Response for student's document type with document and files.
-/// Used in "me" endpoint to show document submission status per type.
-/// </summary>
-public record DocumentTypeForStudentResponse(
-    long Id,
-    string Name,
-    string Code,
-    string Stage,
-    string? Description,
-    DateOnly? DeadlineAt,
-    DocumentResponse? Document);
 
 #endregion

@@ -9,10 +9,8 @@ public static class DocumentErrors
         => Error.NotFound($"Document with ID '{documentId}' was not found.");
     public static Error FileNotFound(long fileId) 
         => Error.NotFound($"Document file with ID '{fileId}' was not found.");
-    public static Error TypeNotFound(long typeId) 
-        => Error.NotFound($"Document type with ID '{typeId}' was not found.");
-    public static Error TypeCodeExists(string code) 
-        => Error.Conflict($"Document type with code '{code}' already exists.");
+    public static Error DocumentAlreadyExists(string documentTypeCode) 
+        => Error.Conflict($"A document of type '{documentTypeCode}' already exists for this student.");
     public static Error InvalidStateTransition(long documentId, DocumentState fromState, DocumentState toState) 
         => Error.Validation($"Invalid status transition for document ID '{documentId}': from '{fromState}' to '{toState}'.");
 }

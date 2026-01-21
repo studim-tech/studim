@@ -1,14 +1,16 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { ChevronRight, CheckCircle, Loader2 } from "lucide-react";
 import { useState } from "react";
-import { useDocumentType, DocumentState } from "../../../shared/api/documents";
+import type { DocumentFileResponse } from "../../../shared/api/documents/types";
 import { ErrorCard } from "../../../shared/error-card";
 import { DocumentTypeInfoCard } from "./document-type-info-card";
-import { DocumentHistoryCard } from "./document-history-card";
 import { DocumentFilesCard } from "./document-files-card";
 import { DocumentStatusDropdown } from "./document-status-dropdown";
+import {
+  useDocumentFiles,
+  useDocuments,
+} from "../../../shared/api/documents";
 
-// Stage labels mapping
 const STAGE_LABELS: Record<string, string> = {
   application: "Підготовка",
   enrollment: "Зачислення",
@@ -20,15 +22,24 @@ const STAGE_LABELS: Record<string, string> = {
 export function DocumentDetailPage() {
   const { documentId } = useParams<{ documentId: string }>();
   const navigate = useNavigate();
+  const docId = Number(documentId) || 0;
 
-  // Fetch document type from API
+  // Fetch all documents to find the one we need
   const {
-    data: documentType,
-    isLoading,
-    isError,
-    error,
-    refetch,
-  } = useDocumentType(Number(documentId) || 0);
+    data: documentsResponse,
+    isLoading: isLoadingDocuments,
+    isError: isDocumentsError,
+    error: documentsError,
+  } = useDocuments();
+
+  // Fetch document files
+  const {
+    data: filesResponse,
+    isLoading: isLoadingFiles,
+    isError: isFilesError,
+    error: filesError,
+    refetch: refetchFiles,
+  } = useDocumentFiles(docId);
 
   const [showSuccessToast, setShowSuccessToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
@@ -38,6 +49,10 @@ export function DocumentDetailPage() {
     setShowSuccessToast(true);
     setTimeout(() => setShowSuccessToast(false), 3000);
   };
+
+  const isLoading = isLoadingFiles || isLoadingDocuments;
+  const isError = isFilesError || isDocumentsError;
+  const error = filesError || documentsError;
 
   // Loading state
   if (isLoading) {
@@ -54,26 +69,41 @@ export function DocumentDetailPage() {
   // Error state
   if (isError) {
     return (
-      <ErrorCard error={error instanceof Error ? error : null} refetch={refetch} />
+      <ErrorCard error={error instanceof Error ? error : null} refetch={refetchFiles} />
     );
   }
 
-  if (!documentType) {
+  if (!filesResponse || !documentsResponse) {
     return (
       <div className="p-8">
-        <p className="text-[#5E6C84]">Тип документа не знайдено</p>
+        <p className="text-[#5E6C84]">Документ не знайдено</p>
       </div>
     );
   }
 
-  const stageLabel = STAGE_LABELS[documentType.stage] || documentType.stage;
+  // Find the document by ID
+  const document = documentsResponse.items.find(doc => doc.id === docId);
+  
+  if (!document) {
+    return (
+      <div className="p-8">
+        <p className="text-[#5E6C84]">Документ не знайдено</p>
+      </div>
+    );
+  }
 
-  const handleDownloadFile = (file: { name: string }) => {
-    console.log("Downloading file:", file.name);
+  // Get data from API
+  const files = filesResponse;
+  const { state, student, type } = document;
+  
+  const stageLabel = STAGE_LABELS[type.stage] || type.stage;
+
+  const handleDownloadFile = (file: DocumentFileResponse) => {
+    console.log("Downloading file:", file.fileName);
     showToast("Файл завантажено");
   };
 
-  const handleFilesChange = (files: Array<{ name: string }>) => {
+  const handleFilesChange = (files: DocumentFileResponse[]) => {
     console.log("Files changed:", files.length);
     if (files.length > 0) {
       showToast(`${files.length} файл(ів) завантажено`);
@@ -90,15 +120,22 @@ export function DocumentDetailPage() {
               onClick={() => navigate("/documents")}
               className="text-[#5E6C84] hover:text-[#0052CC] hover:underline"
             >
-              Типи документів
+              Документи
             </button>
             <ChevronRight className="w-4 h-4 text-[#5E6C84]" />
-            <span className="text-[#172B4D]">{documentType.name}</span>
+            <button
+              onClick={() => navigate(`/students/${student.id}`)}
+              className="text-[#5E6C84] hover:text-[#0052CC] hover:underline"
+            >
+              {student.firstName} {student.lastName}
+            </button>
+            <ChevronRight className="w-4 h-4 text-[#5E6C84]" />
+            <span className="text-[#172B4D]">{type.name}</span>
           </div>
           <div className="flex items-center gap-4">
             <DocumentStatusDropdown
-              documentId={Number(documentId) || 0}
-              currentState={DocumentState.Pending}
+              documentId={docId}
+              currentState={state}
             />
           </div>
         </div>
@@ -111,21 +148,22 @@ export function DocumentDetailPage() {
             {/* Left Column - 2/3 width */}
             <div className="lg:col-span-2 space-y-6">
               <DocumentTypeInfoCard
-                name={documentType.name}
-                code={documentType.code}
-                stage={documentType.stage}
-                description={documentType.description}
-                deadlineAt={documentType.deadlineAt}
-                createdAt={documentType.createdAt}
-                updatedAt={documentType.updatedAt}
+                name={type.name}
+                code={type.code}
+                stage={type.stage}
+                description={type.description}
+                deadlineAt={type.deadlineAt}
+                createdAt={type.createdAt}
+                updatedAt={type.updatedAt}
+                studentName={`${student.firstName} ${student.lastName}`}
+                studentId={student.id}
               />
-
-              <DocumentHistoryCard />
             </div>
 
-            {/* Right Column - 1/3 width */}
             <div className="space-y-6">
               <DocumentFilesCard
+                documentId={docId}
+                files={files}
                 onFilesChange={handleFilesChange}
                 onDownload={handleDownloadFile}
               />

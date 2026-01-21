@@ -86,13 +86,27 @@ public class Document
     
     #region Factory Methods
     
+    /// <summary>
+    /// Creates a new document with default Uploaded state (used by students).
+    /// </summary>
     public static Document Create(long studentId, long typeId)
+    {
+        return Create(studentId, typeId, DocumentState.Uploaded);
+    }
+    
+    /// <summary>
+    /// Creates a new document with specified state (used by curators).
+    /// </summary>
+    public static Document Create(
+        long studentId, 
+        long typeId,
+        DocumentState state)
     {
         return new Document
         {
             StudentId = studentId,
             TypeId = typeId,
-            State = DocumentState.Uploaded,
+            State = state,
             CreatedAt = DateTime.UtcNow,
             StateChangedAt = DateTime.UtcNow
         };
@@ -135,6 +149,23 @@ public class Document
     }
     
     /// <summary>
+    /// Removes a specific file from this document.
+    /// Returns the blob URI of the removed file for storage deletion, or null if not found.
+    /// </summary>
+    public string? RemoveFile(long fileId)
+    {
+        var file = Files.FirstOrDefault(f => f.Id == fileId);
+        if (file is null)
+            return null;
+        
+        var blobUri = file.BlobUri;
+        Files.Remove(file);
+        UpdatedAt = DateTime.UtcNow;
+        
+        return blobUri;
+    }
+    
+    /// <summary>
     /// Attempts to change the state of the document.
     /// Returns true if the transition was successful, false otherwise.
     /// </summary>
@@ -168,7 +199,8 @@ public class Document
     /// Checks if transition to target state is allowed from current state.
     /// </summary>
     private bool CanTransitionTo(DocumentState targetState)
-        => AllowedTransitions.TryGetValue(State, out var allowed) && allowed.Contains(targetState);
+        => AllowedTransitions.TryGetValue(State, out var allowed) 
+           && allowed.Contains(targetState);
     
     #endregion
 }

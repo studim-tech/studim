@@ -1,98 +1,158 @@
+
+import { documentsApi, GetDocumentsParams } from "./api";
+import { PaginatedResponse } from "../types";
 import {
   useMutation,
   useQuery,
   useQueryClient,
   UseQueryOptions,
 } from "@tanstack/react-query";
-import { documentsApi, GetDocumentsParams } from "./api";
 import {
+  DocumentDetailsListItem,
+  DocumentListItem,
   DocumentResponse,
-  DocumentTypeDetailResponse,
-  UpdateDocumentStateRequest,
+  DocumentFileResponse,
+  CreateDocumentRequest,
+  CreateDocumentDetailedRequest,
+  DocumentStateUpdateRequest,
+  DocumentStateNextResponse,
+  DocumentStateHistoryResponse,
 } from "./types";
-import { PaginatedResponse } from "../types";
 
-export const documentKeys = {
-  all: ["documents"] as const,
-  lists: () => [...documentKeys.all, "list"] as const,
-  list: (params?: GetDocumentsParams) =>
-    [...documentKeys.lists(), params] as const,
-  details: () => [...documentKeys.all, "detail"] as const,
-  detail: (id: number) => [...documentKeys.details(), id] as const,
-  types: () => [...documentKeys.all, "types"] as const,
-  type: (typeId: number) => [...documentKeys.types(), typeId] as const,
-  states: (documentId: number) =>
-    [...documentKeys.all, "states", documentId] as const,
-};
-
+/**
+ * Get all documents with pagination (Curator only)
+ */
 export function useDocuments(
   params?: GetDocumentsParams,
   options?: Omit<
-    UseQueryOptions<PaginatedResponse<DocumentResponse>>,
+    UseQueryOptions<PaginatedResponse<DocumentListItem>>,
     "queryKey" | "queryFn"
   >
 ) {
   return useQuery({
-    queryKey: documentKeys.list(params),
+    queryKey: [documentsApi.baseKey, "list", params] as const,
     queryFn: () => documentsApi.getAll(params),
     ...options,
   });
 }
 
-export function useDocument(
-  id: number,
-  options?: Omit<UseQueryOptions<DocumentResponse>, "queryKey" | "queryFn">
-) {
-  return useQuery({
-    queryKey: documentKeys.detail(id),
-    queryFn: () => documentsApi.getById(id),
-    enabled: id > 0,
-    ...options,
-  });
-}
-
-export function useDocumentType(
-  typeId: number,
-  options?: Omit<
-    UseQueryOptions<DocumentTypeDetailResponse>,
-    "queryKey" | "queryFn"
-  >
-) {
-  return useQuery({
-    queryKey: documentKeys.type(typeId),
-    queryFn: () => documentsApi.getTypeById(typeId),
-    enabled: typeId > 0,
-    ...options,
-  });
-}
-
-export function useMyDocumentTypes() {
-  return useQuery({
-    ...documentsApi.getMyDocumentTypesQueryOptions(),
-  });
-}
-
-export function useUpdateMyDocumentTypeFiles() {
+/**
+ * Create document for student with custom state (Curator only)
+ */
+export function useCreateDocument() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ typeId, files }: { typeId: number; files: File[] }) =>
-      documentsApi.updateMyDocumentTypes(typeId, files),
-
-    async onSettled() {
+    mutationFn: (data: CreateDocumentDetailedRequest) =>
+      documentsApi.create(data),
+    async onSuccess() {
       await queryClient.invalidateQueries({
-        queryKey: [documentsApi.baseKey, "types", "me"],
+        queryKey: [documentsApi.baseKey],
       });
     },
   });
 }
 
-export function useAvailableDocumentStates(documentId: number) {
+/**
+ * Get all documents for authenticated user
+ */
+export function useDocumentsMe(
+  options?: Omit<
+    UseQueryOptions<DocumentDetailsListItem[]>,
+    "queryKey" | "queryFn"
+  >
+) {
   return useQuery({
-    ...documentsApi.getAvailableStatesQueryOptions(documentId),
+    queryKey: [documentsApi.baseKey, "me"] as const,
+    queryFn: () => documentsApi.getAllMeDocuments(),
+    ...options,
   });
 }
 
+/**
+ * Create or update document for authenticated user
+ */
+export function useCreateMeDocument() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: CreateDocumentRequest) =>
+      documentsApi.createMeDocument(data),
+    async onSuccess() {
+      await queryClient.invalidateQueries({
+        queryKey: [documentsApi.baseKey, "me"],
+      });
+    },
+  });
+}
+
+/**
+ * Get all files for a document
+ */
+export function useDocumentFiles(
+  documentId: number,
+  options?: Omit<UseQueryOptions<DocumentFileResponse[]>, "queryKey" | "queryFn">
+) {
+  return useQuery({
+    queryKey: [documentsApi.baseKey, "files", documentId] as const,
+    queryFn: () => documentsApi.getFiles(documentId),
+    enabled: documentId > 0,
+    ...options,
+  });
+}
+
+/**
+ * Upload files to document (Curator only)
+ */
+export function useUploadFiles() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ documentId, files }: { documentId: number; files: File[] }) =>
+      documentsApi.uploadFiles(documentId, files),
+    async onSuccess(_, variables) {
+      await queryClient.invalidateQueries({
+        queryKey: [documentsApi.baseKey, "files", variables.documentId],
+      });
+      await queryClient.invalidateQueries({
+        queryKey: [documentsApi.baseKey],
+      });
+    },
+  });
+}
+
+/**
+ * Delete file from document (Curator only)
+ */
+export function useDeleteFile() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ documentId, fileId }: { documentId: number; fileId: number }) =>
+      documentsApi.deleteFile(documentId, fileId),
+    async onSuccess(_, variables) {
+      await queryClient.invalidateQueries({
+        queryKey: [documentsApi.baseKey, "files", variables.documentId],
+      });
+      await queryClient.invalidateQueries({
+        queryKey: [documentsApi.baseKey],
+      });
+    },
+  });
+}
+
+/**
+ * Get available next states
+ */
+export function useNextStates(documentId: number) {
+  return useQuery({
+    ...documentsApi.getNextStatesQueryOptions(documentId),
+  });
+}
+
+/**
+ * Update document state (Curator only)
+ */
 export function useUpdateDocumentState() {
   const queryClient = useQueryClient();
 
@@ -102,12 +162,24 @@ export function useUpdateDocumentState() {
       data,
     }: {
       documentId: number;
-      data: UpdateDocumentStateRequest;
-    }) => documentsApi.updateDocumentState(documentId, data),
-    async onSettled() {
+      data: DocumentStateUpdateRequest;
+    }) => documentsApi.updateState(documentId, data),
+    async onSuccess(_, variables) {
       await queryClient.invalidateQueries({
         queryKey: [documentsApi.baseKey],
       });
+      await queryClient.invalidateQueries({
+        queryKey: [documentsApi.baseKey, "states", "history", variables.documentId],
+      });
     },
+  });
+}
+
+/**
+ * Get state change history
+ */
+export function useStateHistory(documentId: number) {
+  return useQuery({
+    ...documentsApi.getStateHistoryQueryOptions(documentId),
   });
 }

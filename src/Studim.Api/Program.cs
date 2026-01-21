@@ -4,6 +4,7 @@ using Studim.Api.Features.Auth;
 using Studim.Api.Features.Contact;
 using Studim.Api.Features.Curator;
 using Studim.Api.Features.Document;
+using Studim.Api.Features.DocumentType;
 using Studim.Api.Features.Enrollment;
 using Studim.Api.Features.Invitation;
 using Studim.Api.Features.Student;
@@ -28,10 +29,11 @@ builder.Services.AddStudentServices();
 builder.Services.AddCuratorServices();
 builder.Services.AddInvitationServices();
 builder.Services.AddDocumentServices();
+builder.Services.AddDocumentTypeServices();
 builder.Services.AddAddressServices();
-builder.Services.AddContactServices();
 builder.Services.AddEnrollmentServices();
 builder.Services.AddUniversityServices();
+builder.Services.AddContactServices();
 
 var app = builder.Build();
 await app.ApplyMigrationsAsync();
@@ -51,6 +53,7 @@ app.MapStudentEndpoints();
 app.MapCuratorEndpoints();
 app.MapInvitationEndpoints();
 app.MapDocumentEndpoints();
+app.MapDocumentTypeEndpoints();
 app.MapAddressEndpoints();
 app.MapEnrollmentEndpoints();
 app.MapUniversityEndpoints();
@@ -58,5 +61,4 @@ app.MapContactEndpoints();
 
 app.Run();
 
-// Make Program class accessible for WebApplicationFactory in tests
 public partial class Program { };
