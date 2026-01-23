@@ -37,11 +37,14 @@ public class DeleteFileHandler(
             .FirstOrDefaultAsync(d => d.Id == documentId, ct);
         if (document is null)
             return DocumentErrors.NotFound(documentId);
-
+        
         var blobUri = document.RemoveFile(fileId);
         if (blobUri is null)
             return DocumentErrors.FileNotFound(fileId);
-
+        
+        if(!document.Files.Any())
+            dbContext.Documents.Remove(document);
+        
         await fileStorage.DeleteAsync(blobUri, ct);
         await dbContext.SaveChangesAsync(ct);
         return Result.Success();
