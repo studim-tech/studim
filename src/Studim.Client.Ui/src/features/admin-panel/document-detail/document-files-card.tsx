@@ -13,7 +13,9 @@ import {
   DialogDescription,
 } from "../../../shared/dialog";
 import { useState } from "react";
-import { useUploadFiles, useDeleteFile } from "../../../shared/api/documents";
+import { useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import { useUploadFiles, useDeleteFile, documentsApi } from "../../../shared/api/documents";
 import type { DocumentFileResponse } from "../../../shared/api/documents/types";
 
 interface DocumentFilesCardProps {
@@ -29,6 +31,8 @@ export function DocumentFilesCard({
   onFilesChange,
   onDownload,
 }: DocumentFilesCardProps) {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [isOpen, setIsOpen] = useState(true);
   const [selectedFileIndex, setSelectedFileIndex] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
@@ -96,15 +100,32 @@ export function DocumentFilesCard({
   };
 
   const handleDeleteFile = (fileId: number) => {
+    const isLastFile = uploadedFiles.length === 1;
+    
     deleteFileMutation.mutate(
       { documentId, fileId },
       {
-        onSuccess: () => {
+        onSuccess: async () => {
+          // Якщо це був останній файл, документ видалений - перенаправляємо негайно
+          if (isLastFile) {
+            navigate("/documents");
+            return;
+          }
+          
+          // Якщо залишились файли - оновлюємо список і invalidуємо queries
           const updatedFiles = uploadedFiles.filter(f => f.id !== fileId);
           onFilesChange?.(updatedFiles);
           if (selectedFileIndex >= updatedFiles.length) {
             setSelectedFileIndex(Math.max(0, updatedFiles.length - 1));
           }
+          
+          // Invalidуємо queries щоб оновити дані
+          await queryClient.invalidateQueries({
+            queryKey: [documentsApi.baseKey, "files", documentId],
+          });
+          await queryClient.invalidateQueries({
+            queryKey: [documentsApi.baseKey],
+          });
         },
       }
     );

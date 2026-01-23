@@ -131,12 +131,8 @@ export function useDeleteFile() {
     mutationFn: ({ documentId, fileId }: { documentId: number; fileId: number }) =>
       documentsApi.deleteFile(documentId, fileId),
     async onSuccess(_, variables) {
-      await queryClient.invalidateQueries({
-        queryKey: [documentsApi.baseKey, "files", variables.documentId],
-      });
-      await queryClient.invalidateQueries({
-        queryKey: [documentsApi.baseKey],
-      });
+      // Не invalidуємо queries - це зробить компонент
+      // після перевірки чи був це останній файл
     },
   });
 }

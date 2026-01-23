@@ -46,7 +46,7 @@ const getStatusBadge = (state?: DocumentState | null) => {
   };
 
   return (
-      <span className={`px-2 py-1 rounded-md text-xs ${styles[state]}`}>
+    <span className={`px-2 py-1 rounded-md text-xs ${styles[state]}`}>
       {documentStateLabel(state)}
     </span>
   );
